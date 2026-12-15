@@ -11,7 +11,6 @@ __pycache__/
 *.bmp
 *.exe
 *.o
-/mods/
 /jogo/
 texcache/
 texturas_recentes.txt
@@ -44,7 +43,6 @@ texturas_despejo/
 /START HERE.txt
 /FFMPEG-LGPL.txt
 /*.dll
-/tcc/
 /include/
 /tools/python/
 /tools/translator_version.txt
