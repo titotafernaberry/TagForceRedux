@@ -48,7 +48,7 @@ if [ -z "$OUT" ]; then
   mkdir -p $PKG/assets/ui
   cp -u assets/ui/*.png $PKG/assets/ui/
   cp $PKG/TagForceRecomp.exe $PKG/TagForceRecomp_bg.exe 2>/dev/null || echo "note: TagForceRecomp_bg.exe is in use (a replay is running?): replays keep the previous build"
-  # the repo root is also a ready-to-run install (plug and play): exe plus the runtime pieces the release zip carries (all git-ignored)
+  # the repo root is also a ready-to-run install (plug and play): exe plus the runtime pieces the release zip carries
   for d in tcc include tools/python; do [ -d $PKG/$d ] && mkdir -p ./$d && cp -ru $PKG/$d/. ./$d/; done
   mkdir -p ./assets/ui
   cp -u $PKG/assets/ui/*.png ./assets/ui/
@@ -56,9 +56,10 @@ if [ -z "$OUT" ]; then
   cp -u assets/branding/yugioh.png ./ 2>/dev/null   # title-screen thumbnail the launcher loads next to the exe
   cp -u $PKG/tools/translator_version.txt ./tools/ 2>/dev/null
   cp $PKG/TagForceRecomp.exe ./TagForceRecomp.exe 2>/dev/null || echo "note: ./TagForceRecomp.exe is in use; root copy not updated"
+  cp $PKG/TagForceRecomp.exe ./TagForceRecomp_bg.exe 2>/dev/null || echo "note: ./TagForceRecomp_bg.exe is in use; root replay copy not updated"
   # Some local setups keep a second runnable copy beside TagForceRecomp/jogo/.
   # Keep that executable current too, so it doesn't run stale decomp code.
-  if [ -d ./TagForceRecomp ]; then
+  if [ -f ./TagForceRecomp/jogo/_disco.tsv ]; then
     cp $PKG/TagForceRecomp.exe ./TagForceRecomp/TagForceRecomp.exe 2>/dev/null || echo "note: ./TagForceRecomp/TagForceRecomp.exe is in use; nested copy not updated"
   fi
   # the game data is installed from your ISO once; native title assets are applied above.

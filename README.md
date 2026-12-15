@@ -1,4 +1,4 @@
-# Tag Force Recomp
+# TagForceRedux
 
 <p align="center"><img src="assets/branding/banner.png" alt="RECOMP banner: Yu-Gi-Oh! GX Tag Force, native PC port" width="800"></p>
 
@@ -14,9 +14,21 @@ the game's AI plays and which decks the duelists use.
 
 > **Preview release.** This is an early public preview, not a finished product. It plays the game from start to finish in our
 > testing, but it has had limited testing (mostly one machine, one game version and one save), some features are marked
-> *experimental*, and **APIs, file formats, settings and folder names may still change without notice**. A ready-to-run zip is on
+> *experimental*, and **APIs, file formats, settings and folder names may still change without notice**. The upstream project provides a ready-to-run zip on
 > the Releases page (see [Download and play](#download-and-play)); developers can also [build from source](#build-from-source-developers).
 > Expect rough edges and please [report them](CONTRIBUTING.md#reporting-a-bug). See [`docs/PREVIEW.md`](docs/PREVIEW.md) for what is and is not covered.
+
+## TagForceRedux
+
+This fork adds an **Island Ranking** entry to the PDA and shows the **Status** screen's win, loss and draw icons and totals on the Story Mode map. Existing installations can also use the locally edited Alexis sprites. The sprite files live with the local game data and are installed separately from the executable.
+
+### Run this checkout
+
+- **TagForceRecomp.exe** in the project root is the launcher for your local game. It uses the adjacent jogo/ and ms0/ folders for game data and saves.
+- **TagForceRecomp_bg.exe** is the matching executable for automated replays. Development scripts also use copies under gen/pkg/TagForceRecomp/.
+- A fresh clone needs a build and an installation from your own ISO. Follow the build steps below to create the executables.
+
+Keep a local backup of jogo/ and ms0/ when moving your installation. Compiling recreates the executables. The edited sprites and saves need to be copied separately.
 
 ## What works
 
@@ -79,7 +91,7 @@ slider settings in the menu. See [`docs/MODS.md`](docs/MODS.md) to build your ow
 
 ## Download and play
 
-1. Download `TagForceRecomp-<version>-win64.zip` (or the Full pack, see [Mods](#mods)) from the [Releases](../../releases) page (the Enhanced Textures pack and the Full pack are on [v0.5.1](https://github.com/Artknighty/tagforcerecomp-preview/releases/tag/v0.5.1)) and extract it anywhere (not inside `Program Files`).
+1. For the upstream version, download `TagForceRecomp-<version>-win64.zip` (or the Full pack, see [Mods](#mods)) from the [upstream Releases](https://github.com/Artknighty/tagforcerecomp-preview/releases) page (the Enhanced Textures pack and the Full pack are on [v0.5.1](https://github.com/Artknighty/tagforcerecomp-preview/releases/tag/v0.5.1)) and extract it anywhere (not inside `Program Files`).
 2. Run `TagForceRecomp.exe`, click **Select ISO...** and pick **your own** copy of the game (European release, ULES-00600).
 3. Click **Install and play**. The first run copies the game files and translates the game's code on your machine (a few minutes,
    only once; the ISO is not needed afterwards). From then on just click **Play**.
@@ -109,7 +121,7 @@ Requirements: Windows 10/11, [MSYS2](https://www.msys2.org/) UCRT64 (`gcc`, `g++
 Python 3 with Pillow and numpy, Git Bash. **No Ghidra or any decompiler is needed.**
 
 ```sh
-sh tools/build.sh                                     # the one build: incremental, into gen/pkg/TagForceRecomp/ (same layout as the release zip)
+sh tools/build.sh                                     # builds the dev package and refreshes the two root executables
 sh tools/install_dev.sh "D:/path/to/Tag Force.iso"    # first time only: installs the game data from your ISO (the code is translated on first run)
 python tools/package_release.py                       # builds the release zip described above (gen/release/)
 ```
@@ -144,11 +156,15 @@ Full map with every subfolder: [`docs/STRUCTURE.md`](docs/STRUCTURE.md).
 | `plugins/` | sources of behavior mods (`src/`) and their API header (`sdk/tfmod.h`) |
 | `assets/` | branding images and the icon generator |
 | `docs/` | documentation ([preview status](docs/PREVIEW.md), [mods](docs/MODS.md), [AI](docs/AI.md), [decks](docs/DECKS.md), [testing](docs/TESTING.md), [architecture](docs/ARCHITECTURE.md), [repository layout](docs/STRUCTURE.md), [game versions](docs/VERSIONS.md)) |
-| `gen/` | everything that comes from your ISO (**not in Git**) |
+| tcc/ | TinyCC runtime files used to compile translated code |
+| gen/ | local build products, translated code and replay captures |
+| jogo/ | local game installation and loose game assets |
+| ms0/ | local saves |
+| logs/ | session recordings, logs and copies of saves |
 
 ## Contributing
 
-Contributions are welcome: bug reports (with the log from `gen/logs/`), mods, fixes and ideas. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Contributions include mods, fixes and bug reports. Execution logs are in logs/ next to the executable. Review a log before sharing it. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 The most important rule: **no game data in the repository**.
 
 ## Credits

@@ -48,6 +48,6 @@ if ($Forearm -or $AlexisArms) {
 $env:AUTO_PRESS_FILE="$run/turn.inputs"
 $env:EXIT_FRAME=if ($Forearm -or $AlexisArms) { '2220' } else { '2391' }
 $env:SNAP_FRAME=$snaps -join ','
-$process = Start-Process -FilePath "$pkg/TagForceRecomp_RANKING_PDA_STABLE_NO_TROPHY_HOOK.exe" -ArgumentList @('--dados',('"'+$pkg+'/jogo"')) -WorkingDirectory $run -WindowStyle Hidden -PassThru
+$process = Start-Process -FilePath "$pkg/TagForceRecomp_bg.exe" -ArgumentList @('--dados',('"'+$pkg+'/jogo"')) -WorkingDirectory $run -WindowStyle Hidden -PassThru
 $process.Id | Set-Content -LiteralPath "$run/process.txt"
 Write-Output "Diagnostic PID=$($process.Id); output=$run"
