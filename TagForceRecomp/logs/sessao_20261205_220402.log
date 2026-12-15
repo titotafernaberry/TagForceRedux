@@ -1,0 +1,72 @@
+[diag] sessao sessao_20261205_220402 (log, entradas e copia do save em C:\Users\Davi Tito\Downloads\TagForceRecomp\logs\)
+[sys] CPU: Intel(R) Core(TM) i3-4170 CPU @ 3.70GHz, 4 logical processors; RAM 7.9 GB; Windows 10.0 build 19045
+[sys] power: plugged in, battery none 0%
+[sys] power plan: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)
+[sys] timer resolution: current 15.62 ms (best 0.50, coarsest 15.62)
+[sys] audio out 0: SAMSUNG (Áudio Intel(R) para Ec
+[sys] audio out 1: Digital Audio (S/PDIF) (High De
+[sys] audio out devices: 2 (the game uses the system default)
+[prepare] recomp BOOT
+[prepare] 2108 funcoes; {'insn': 66975, 'jal': 5771, 'branch': 11045, 'ret': 2128, 'j': 933, 'jalr': 122, 'entries': 372, 'jr_ind': 44, 'delay_label': 1, 'local_call': 8, 'local_ret': 7}
+[prepare] recomp libtitle
+[prepare] 439 funcoes; {'insn': 21723, 'jal': 2691, 'ret': 416, 'entries': 548, 'branch': 3898, 'jr_ind': 76, 'j': 23, 'jalr': 6}
+[prepare] recomp libstory
+[prepare] 676 funcoes; {'insn': 9590, 'branch': 2744, 'jal': 1928, 'ret': 576, 'j': 100, 'entries': 1145, 'jr_ind': 40, 'jalr': 4}
+[prepare] recomp libduel_mgr
+[prepare] 158 funcoes; {'insn': 10487, 'jal': 1786, 'ret': 154, 'branch': 1811, 'entries': 139, 'jr_ind': 20, 'j': 4, 'jalr': 5}
+[prepare] recomp libfield
+[prepare] 656 funcoes; {'insn': 24966, 'branch': 3939, 'jal': 3831, 'ret': 621, 'j': 39, 'entries': 415, 'jr_ind': 34, 'jalr': 21}
+[prepare] recomp libshop
+[prepare] 11 refs de variaveis importadas aplicadas
+[prepare] 223 funcoes; {'insn': 13134, 'jal': 2040, 'ret': 215, 'j': 8, 'branch': 1601, 'entries': 63, 'jr_ind': 8}
+[prepare] recomp libduel_draw
+[prepare] 239 refs de variaveis importadas aplicadas
+[prepare] 1601 funcoes; {'insn': 65034, 'jal': 8427, 'ret': 1364, 'branch': 9319, 'entries': 2099, 'jr_ind': 96, 'j': 243, 'jalr': 76}
+[prepare] recomp libduel_eng
+[prepare] 3348 funcoes; {'ret': 3190, 'insn': 148147, 'jal': 14479, 'branch': 35967, 'jalr': 51, 'j': 241, 'entries': 877, 'jr_ind': 66}
+[prepare] recomp libcardalbum
+[prepare] 68 funcoes; {'ret': 63, 'insn': 3508, 'jal': 540, 'branch': 570, 'entries': 15, 'jr_ind': 2, 'j': 5}
+[prepare] recomp libcharalist
+[prepare] 50 funcoes; {'insn': 4071, 'jal': 554, 'ret': 50, 'branch': 537, 'entries': 7, 'jr_ind': 1}
+[prepare] recomp libconv_machine
+[prepare] 6 refs de variaveis importadas aplicadas
+[prepare] 47 funcoes; {'ret': 45, 'insn': 2904, 'jal': 552, 'branch': 336, 'entries': 34, 'jr_ind': 4, 'j': 2}
+[prepare] recomp libdeck
+[prepare] 325 funcoes; {'insn': 17577, 'branch': 2380, 'jal': 2098, 'ret': 302, 'jalr': 13, 'entries': 199, 'jr_ind': 18, 'j': 26}
+[prepare] recomp libdeck_swap
+[prepare] 204 funcoes; {'insn': 11701, 'ret': 195, 'branch': 1622, 'jal': 1364, 'j': 9, 'jalr': 5, 'entries': 52, 'jr_ind': 7}
+[prepare] recomp libdeck_tutorial
+[prepare] 293 funcoes; {'ret': 282, 'insn': 17012, 'jal': 1857, 'branch': 2254, 'j': 11, 'entries': 81, 'jr_ind': 12, 'jalr': 5}
+[prepare] recomp libduelrecord
+[prepare] 27 funcoes; {'ret': 26, 'insn': 1735, 'jal': 279, 'branch': 179, 'j': 1}
+[prepare] recomp libhtml_view
+[prepare] 16 funcoes; {'insn': 201, 'jal': 72, 'ret': 16, 'branch': 64, 'entries': 9, 'jr_ind': 2}
+[prepare] recomp liblabo
+[prepare] 13 funcoes; {'insn': 680, 'jal': 150, 'ret': 13, 'entries': 12, 'branch': 166, 'jr_ind': 1, 'jalr': 1}
+[prepare] recomp liblimitlist
+[prepare] 62 funcoes; {'branch': 442, 'insn': 3575, 'ret': 61, 'entries': 14, 'jr_ind': 2, 'jal': 454, 'j': 1}
+[prepare] recomp libpassword
+[prepare] 4 refs de variaveis importadas aplicadas
+[prepare] 33 funcoes; {'ret': 32, 'insn': 2288, 'jal': 325, 'branch': 313, 'entries': 25, 'jr_ind': 3, 'j': 1}
+[prepare] recomp librecipe_viewer
+[prepare] 69 funcoes; {'insn': 4335, 'ret': 68, 'branch': 598, 'jal': 555, 'j': 1, 'entries': 29, 'jr_ind': 4, 'jalr': 4}
+[prepare] recomp libselect_card
+[prepare] 207 funcoes; {'ret': 198, 'insn': 12437, 'jal': 1448, 'branch': 1817, 'entries': 52, 'jr_ind': 7, 'j': 9, 'jalr': 3}
+[prepare] recomp libtutorial
+[prepare] 202 funcoes; {'entries': 110, 'insn': 4081, 'jal': 708, 'branch': 690, 'jr_ind': 14, 'ret': 168, 'j': 39, 'jalr': 5}
+[prepare] recomp libtutoriallist
+[prepare] 26 funcoes; {'ret': 25, 'insn': 1564, 'jal': 236, 'branch': 162, 'j': 1}
+[prepare] recomp libcardalbum_08eeb400
+[prepare] 68 funcoes; {'ret': 63, 'insn': 3508, 'jal': 540, 'branch': 570, 'entries': 15, 'jr_ind': 2, 'j': 5}
+[prepare] recomp libcharalist_08eeb400
+[prepare] 50 funcoes; {'insn': 4071, 'jal': 554, 'ret': 50, 'branch': 537, 'entries': 7, 'jr_ind': 1}
+[prepare] recomp libduelrecord_08eeb400
+[prepare] 27 funcoes; {'ret': 26, 'insn': 1735, 'jal': 279, 'branch': 179, 'j': 1}
+[prepare] recomp liblimitlist_08eeb400
+[prepare] 62 funcoes; {'branch': 442, 'insn': 3575, 'ret': 61, 'entries': 14, 'jr_ind': 2, 'jal': 454, 'j': 1}
+[prepare] recomp librecipe_viewer_08eeb400
+[prepare] 69 funcoes; {'insn': 4335, 'ret': 68, 'branch': 598, 'jal': 555, 'j': 1, 'entries': 29, 'jr_ind': 4, 'jalr': 4}
+[prepare] recomp libtutoriallist_08eeb400
+[prepare] 26 funcoes; {'ret': 25, 'insn': 1564, 'jal': 236, 'branch': 162, 'j': 1}
+[prepare] recomp libtutorial_09f7e200
+[prepare] 202 funcoes; {'entries': 110, 'insn': 4081, 'jal': 708, 'branch': 690, 'jr_ind': 14, 'ret': 168, 'j': 39, 'jalr': 5}

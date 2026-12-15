@@ -1,0 +1,214 @@
+{
+ "7749": {
+  "like": 4310,
+  "trigger_like": 5091,
+  "trigger_record_like": 5091,
+  "trigger_condition": {"from_deck": true}
+ },
+ "7309": {
+  "like": 4310,
+  "trigger_like": 5724,
+  "trigger_record_like": 5724,
+  "trigger_condition": {"equipped_to_deck": true}
+ },
+ "7152": {
+  "like": 4308,
+  "trigger_like": 5724,
+  "trigger_record_like": 5724,
+  "trigger_condition": {"equipped_tributed": true}
+ },
+ "7125": {
+  "like": 4310,
+  "trigger_like": 4317,
+  "trigger_record_like": 6502,
+  "trigger_condition": {"destroyed": true, "by_effect": true, "opponent_effect": true, "face_up": true},
+  "draw": {"self": 1}
+ },
+ "6842": {
+  "like": 4317,
+  "trigger_like": 4317,
+  "trigger_condition": {"destroyed": true},
+  "lp": {"opp": -600}
+ },
+ "7220": {
+  "like": 5328,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "normal": true,
+   "level_min": 5
+  }
+ },
+ "7460": {
+  "like": 5328,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "level_max": 4,
+   "name_has": "Gladiator Beast"
+  }
+ },
+ "6935": {
+  "like": 5330,
+  "zone": "grave",
+  "filter": {
+   "monster": true,
+   "name_has": "Ancient Gear"
+  }
+ },
+ "7013": {
+  "like": 4989,
+  "zone": "grave_summon",
+  "filter": {
+   "monster": true,
+   "normal": true
+  }
+ },
+ "7754": {
+  "like": 4989,
+  "zone": "grave_summon",
+  "filter": {
+   "monster": true,
+   "level_max": 2
+  }
+ },
+ "7902": {
+  "like": 6572,
+  "zone": "hand",
+  "filter": {
+   "monster": true,
+   "level_max": 2,
+   "type": "plant"
+  }
+ },
+ "6995": {
+  "like": 6572,
+  "zone": "hand",
+  "filter": {
+   "monster": true,
+   "normal": true,
+   "level_min": 5
+  }
+ },
+ "7892": {
+  "like": 4054,
+  "trigger_like": 4054,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "type": "plant",
+   "def_max": 1000
+  }
+ },
+ "7234": {
+  "like": 4353,
+  "lp": {
+   "opp": 3000
+  },
+  "name": "Gift Card"
+ },
+ "7235": {
+  "like": 4844,
+  "draw": {
+   "opp": 2
+  },
+  "name": "The Gift of Greed"
+ },
+ "6899": {
+  "like": 4343,
+  "destroy": {
+   "side": "opp",
+   "zones": "monster",
+   "cond": {
+    "kind": "opp_monsters_full"
+   }
+  }
+ },
+ "6911": {
+  "like": 4342,
+  "destroy": {
+   "side": "opp",
+   "zones": "st",
+   "cond": {
+    "kind": "opp_st_full"
+   }
+  }
+ },
+ "7629": {
+  "like": 4342,
+  "destroy": {
+   "side": "opp",
+   "zones": "all",
+   "cond": {
+    "kind": "controls",
+    "n": 3,
+    "filter": {
+     "monster": true,
+     "name_has": "Batteryman"
+    }
+   }
+  }
+ },
+ "7137": {
+  "like": 4887,
+  "destroy": {
+   "side": "opp",
+   "zones": "monster",
+   "cond": {
+    "kind": "opp_attack_monsters",
+    "n": 3
+   }
+  }
+ },
+ "7842": {
+  "like": 4226,
+  "trigger_like": 4226,
+  "trigger_event": "battle",
+  "after_attack_defense": true
+ },
+ "7619": {
+  "like": 4844,
+  "draw": {"self": 1, "per": {"side": "own", "filter": {"monster": true, "name_has": "Neo-Spacian"}, "distinct": true}},
+  "name": "Space Gift"
+ },
+ "7151": {"like": 5330, "zone": "grave", "count": 2, "filter": {"monster": true, "attribute": "dark", "def_min": 0, "def_max": 0}, "name": "Recurring Nightmare"},
+ "7751": {"like": 5330, "zone": "grave", "count": 2, "filter": {"monster": true, "type": "thunder", "atk_max": 1500}, "name": "Recycling Batteries"},
+ "7628": {"like": 5330, "zone": "grave", "count": 2, "filter": {"monster": true, "name_has": "Batteryman", "level_max": 4}, "name": "Quick Charger"},
+ "7011": {"like": 4342, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target", "filter": {"monster": true, "category_in": [2, 3]}}}, "name": "Anti-Fusion Device"},
+ "7012": {"like": 4342, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target", "filter": {"monster": true, "category_in": [4, 5]}}}, "name": "Ritual Sealing"},
+ "7739": {"like": 4310, "name": "Fighting Spirit"},
+ "7494": {"like": 4310, "name": "Assault Armor"},
+ "7312": {"like": 5330, "zone": "grave", "count": 3, "to": "deck", "then_draw": 1, "filter": {"monster": true, "name_has": "Gladiator Beast"}, "name": "Gladiator's Return"},
+ "7789": {"like": 5330, "zone": "grave", "count": 3, "to": "deck", "then_draw": 2, "filter": {"monster": true, "type": "psychic"}, "name": "Psychic Overload"},
+ "7131": {"like": 5330, "zone": "grave", "count": 3, "to": "deck", "filter": {"monster": true, "name_has": "Volcanic"}, "name": "Volcanic Recharge"},
+ "7767": {"like": 4986, "lp": {"self": 1000, "per": {"side": "own", "filter": {"monster": true, "type": "psychic"}}}, "name": "Psychic Rejuvenation"},
+ "7248": {"like": 4844, "draw": {"self": 2, "discard": {"count": 1, "filter": {"monster": true, "level_min": 8, "level_max": 8}}}, "name": "Trade-In"},
+ "6950": {"like": 4844, "draw": {"self": 2, "discard": {"count": 1, "filter": {"name_has": "Destiny Hero"}}}, "name": "Destiny Draw"},
+ "7311": {"like": 4844, "draw": {"self": 3, "discard": {"count": 2, "to": "deck", "filter": {"name_has": "Gladiator Beast"}}}, "name": "Gladiator Beast's Respite"},
+ "7625": {"like": 4844, "draw": {"self": 2, "discard": {"count": 1, "filter": {"monster": true, "name_has": "Lightsworn"}}, "mill": {"count": 2}}, "name": "Solar Recharge"},
+ "7166": {"like": 4844, "draw": {"self": 0, "discard": {"count": 1}, "mill": {"count": 4, "filter": {"monster": true, "type": "reptile"}}}, "name": "Snake Rain"},
+ "7385": {"like": 5484, "trigger_like": 5484, "destroy": {"side": "both", "zones": "all", "cond": {"kind": "target", "filter": {"monster": true}}}, "name": "Grave Squirmer"},
+ "7439": {"like": 5139, "trigger_like": 5139, "trigger_event": "summon", "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target_all", "filter": {"monster": true, "type": "machine"}}}, "name": "Magnetic Mosquito"},
+ "7389": {"like": 4844, "draw": {"self": 2, "opp": 2, "discard": {"count": 2, "both": true}}, "name": "Hand Destruction"},
+ "7769": {"like": 5210, "draw": {"self": 0, "mill": {"count": 5}}, "name": "Needlebug Nest"},
+ "7479": {"like": 5210, "draw": {"self": 0, "discard": {"count": 2}}, "name": "Fine"},
+ "6981": {"like": 5484, "trigger_like": 5484, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target_all_not", "filter": {"monster": true, "attribute": "earth"}}}, "name": "Raging Earth"},
+ "6982": {"like": 5484, "trigger_like": 5484, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target_all_not", "filter": {"monster": true, "attribute": "water"}}}, "name": "Silent Abyss"},
+ "6983": {"like": 5484, "trigger_like": 5484, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target_all_not", "filter": {"monster": true, "attribute": "fire"}}}, "name": "Firestorm Prominence"},
+ "6984": {"like": 5484, "trigger_like": 5484, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target_all_not", "filter": {"monster": true, "attribute": "wind"}}}, "name": "Destruction Cyclone"},
+ "6985": {"like": 5484, "trigger_like": 5484, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target_all_not", "filter": {"monster": true, "attribute": "dark"}}}, "name": "Umbral Soul"},
+ "6986": {"like": 5484, "trigger_like": 5484, "destroy": {"side": "both", "zones": "monster", "cond": {"kind": "target_all_not", "filter": {"monster": true, "attribute": "light"}}}, "name": "Radiant Spirit"},
+ "7348": {"like": 6102, "trigger_like": 6102, "draw": {"self": 2, "discard": {"count": 2}}, "name": "Mad Reloader"},
+ "7610": {"like": 4434, "trigger_like": 4434, "zone": "grave", "filter": {"monster": true, "level_min": 4, "level_max": 4}, "name": "DUCKER Mobile Cannon"},
+ "7338": {"like": 5408, "trigger_like": 5408, "trigger_event": "battle", "lp": {"opp": -400}},
+ "7039": {"like": 5408, "trigger_like": 5408, "trigger_event": "battle", "lp": {"opp": -2000}},
+ "7850": {"like": 4054, "trigger_like": 4054, "zone": "deck", "filter": {"monster": true, "name_has": "Blue-Eyes White Dragon"}},
+ "7050": {"like": 5423, "trigger_like": 5423, "zone": "deck", "filter": {"monster": true, "attribute": "light", "type": "fairy", "atk_max": 1500}},
+ "7810": {"like": 5423, "trigger_like": 5423, "zone": "deck", "filter": {"monster": true, "name_has": "Genex", "atk_max": 1500}},
+ "6905": {"like": 4842},
+ "7165": {"like": 6356, "zone": "deck", "filter": {"monster": true, "type": "reptile", "level_max": 4}},
+ "6859": {"like": 6356, "zone": "hand", "filter": {"monster": true, "name_has": "Cyber Ogre"}},
+ "7053": {"like": 4353, "lp": {"self": 3000}},
+ "6914": {"like": 4353, "lp": {"self": 500}},
+ "6999": {"like": 4909}
+}

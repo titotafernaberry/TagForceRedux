@@ -1,0 +1,2081 @@
+[diag] sessao sessao_20261205_222832 (log, entradas e copia do save em C:\Users\Davi Tito\Downloads\TagForceRecomp\logs\)
+[sys] CPU: Intel(R) Core(TM) i3-4170 CPU @ 3.70GHz, 4 logical processors; RAM 7.9 GB; Windows 10.0 build 19045
+[sys] power: plugged in, battery none 0%
+[sys] power plan: 381b4222-f694-41f0-9685-ff5bb260df2e (Balanced)
+[sys] timer resolution: current 15.62 ms (best 0.50, coarsest 15.62)
+[sys] audio out 0: SAMSUNG (Áudio Intel(R) para Ec
+[sys] audio out 1: Digital Audio (S/PDIF) (High De
+[sys] audio out devices: 2 (the game uses the system default)
+[run] jogo instalado em C:\Users\Davi Tito\Downloads\TagForceRecomp\jogo (sem ISO)
+[diag] pasta de trabalho (ms0/ fica aqui): C:\Users\Davi Tito\Downloads\TagForceRecomp
+[jit] 30 modulos compilados em memoria com o TinyCC em 0.2 s (30 do cache)
+[mod Cheats] liga/desliga no menu Cheats e por tecla (atual: desligado)
+[mod Cheats] liga/desliga no menu Cheats e por tecla (atual: desligado)
+[mod Cheats] liga/desliga no menu Cheats e por tecla (atual: desligado)
+[mod Cheats] liga/desliga no menu Cheats e por tecla (atual: desligado)
+[mod Cheats] Cheats loaded: see the opponent's cards off (F6), DP multiplier 1x (L + R + Up/Down)
+[mods] Cheats: plugin carregado
+[atrac] decodificador FFmpeg carregado (avcodec-63.dll)
+[decomp] BOOT: 26 of 2480 functions swapped
+[decomp] libcharalist_08eeb400: 13 of 57 functions swapped
+[decomp] libduel_draw: 9 of 3700 functions swapped
+[decomp] libduel_eng: 35 of 4225 functions swapped
+[decomp] libduel_mgr: 41 of 297 functions swapped
+[decomp] libduelrecord_08eeb400: 27 of 27 functions swapped
+[decomp] libfield: 201 of 1071 functions swapped
+[decomp] libstory: 141 of 1821 functions swapped
+[decomp] libtitle: 195 of 987 functions swapped
+[decomp] 691 swap(s) active
+[gpu] Direct3D 11 em: Intel(R) HD Graphics 4400
+[d3d] swap chain: 3 buffers, frame latency 1, tearing 1 (diag.txt: d3d_buffers, d3d_latency, d3d_tearing)
+[gpu] renderizador por GPU ligado
+[gpu] renderizador: Direct3D 11
+[texto] textos de PC: 11 de 11 trocas encontradas
+[modulo] carregado BOOT em 0x08804000 (uid 1001)
+[modulo] libfont.prx (firmware) -> substituido por HLE
+[d3d] Present ok (#1, excl 0)
+[ritmo] monitor 59.94 Hz: quadros a 59.940/s (1 atualizacao(oes) cada), apresentacoes na fase 0.80 das atualizacoes
+[audio] WASAPI shared: 48000 Hz, 2 channel(s), float32, buffer 1920 frames (40.0 ms), period 10.0 ms; game audio 44100 Hz resampled (cubic)
+[modulo] carregado libtitle em 0x08efca00 (uid 1026)
+[perf] quadro pesado 3: 72.6 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 3: jogo (CPU) 65.4 ms | GE 3.9 | janela 0.2 | controle 0.0 | apresentacao do quadro anterior 3.1 ms (inclui a espera do vblank)
+[decomp] first call of libtitle.Main
+[decomp] first call of libtitle.InitFlow
+[decomp] first call of libtitle.InitList
+[decomp] first call of libtitle.ResetList
+[decomp] first call of libtitle.SetupMenuInput
+[decomp] first call of libtitle.BuildMenuInput
+[decomp] first call of BOOT.LayoutWindowItem
+[decomp] first call of libtitle.StartMenuInput
+[decomp] first call of libtitle.SetTextBoxFontSize
+[decomp] first call of libtitle.ResetMenuInput
+[decomp] first call of libtitle.LayoutRows
+[decomp] first call of libtitle.PrepareMenuDraw
+[decomp] first call of BOOT.FindWindowItem
+[decomp] first call of libtitle.SetTextBoxFont
+[decomp] first call of libtitle.DrawMenuRows
+[decomp] first call of libtitle.LayoutRowsFloat
+[decomp] first call of libtitle.InitWindow
+[decomp] first call of libtitle.InitPanelSet
+[decomp] first call of libtitle.ResetInfoBox
+[decomp] first call of libtitle.InitPanelWindow
+[decomp] first call of BOOT.WindowTextBottom
+[decomp] first call of libtitle.Tick
+[decomp] first call of libtitle.UpdateFlow
+[decomp] first call of libtitle.TitleStep
+[decomp] first call of libtitle.RunScreen
+[decomp] first call of libtitle.SetupDrawState
+[decomp] first call of libtitle.TitleDraw
+[perf] quadro pesado 5: 28.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 5: jogo (CPU) 4.9 ms | GE 5.9 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 17.4 ms (inclui a espera do vblank)
+[decomp] first call of libtitle.LanguageStep
+[decomp] first call of libtitle.WaitLoadsAndPlay
+[decomp] first call of BOOT.ConfirmCancelMask
+[savedata] modo 0 ms0/PSP/SAVEDATA/ULES006000001/DATA0 -> 00000000
+[decomp] first call of libtitle.LoadingStep
+[decomp] first call of BOOT.DrawWindows
+[decomp] first call of BOOT.ItemSettled
+[perf] quadro pesado 29: 28.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 29: jogo (CPU) 11.3 ms | GE 0.4 | janela 0.2 | controle 0.0 | apresentacao do quadro anterior 16.4 ms (inclui a espera do vblank)
+[savedata] modo 8 ms0/PSP/SAVEDATA/ULES006000001 -> 00000000
+[entrada] quadro 83: botoes 4000 (teclado/mouse 4000, controle 0)
+[savedata] modo 22 ms0/PSP/SAVEDATA/ULES006000001 -> 00000000
+[entrada] quadro 90: botoes 0 (teclado/mouse 0, controle 0)
+[decomp] first call of BOOT.StartItemClosing
+[d3d] Present ok (#100, excl 0)
+[decomp] first call of libtitle.SwitchScreen
+[decomp] first call of libtitle.StartScreen
+[decomp] first call of libtitle.IntroStep
+[decomp] first call of libtitle.LoadMenuArchives
+[decomp] first call of libtitle.LoadMenuArchive
+[decomp] first call of libtitle.RegisterArchive
+[decomp] first call of libtitle.StartScreenFaded
+[decomp] first call of libtitle.StartFade
+[decomp] first call of libtitle.LogoStep
+[decomp] first call of libtitle.DrawLogos
+[decomp] first call of libtitle.LogoSequence
+[entrada] quadro 176: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 186: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 215: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 224: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 237: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 248: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 259: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 268: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 283: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 291: botoes 0 (teclado/mouse 0, controle 0)
+[decomp] first call of libtitle.RequestScreen
+[entrada] quadro 338: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 349: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 359: botoes 4000 (teclado/mouse 0, controle 4000)
+[decomp] first call of libtitle.EnterLogoScreen
+[decomp] first call of libtitle.LeaveLogoScreen
+[mpeg] filme iniciado (quadro 360)
+frame count = 3
+frame loss  = 0
+sound count = 3
+sound delay = 0
+[mpeg] fim do filme: 3 quadros de video, 10 de audio
+POLL SEMA
+[entrada] quadro 370: botoes 0 (teclado/mouse 0, controle 0)
+[decomp] first call of libtitle.EnterTitleMenu
+[decomp] first call of libtitle.SlotLoad
+[decomp] first call of libtitle.DrawBackground
+[decomp] first call of libtitle.SlotDraw
+[decomp] first call of libtitle.TitleScreen
+[entrada] quadro 380: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 390: botoes 0 (teclado/mouse 0, controle 0)
+[iaudit] vb=393 cur 22 tex=18 256x128 SIZE  w 462->316 h 342->234 uv 0,128->0,128 at 82,11
+[iaudit] vb=393 flagged=1 of 38 draws
+[decomp] first call of libtitle.StepColourFade
+[entrada] quadro 528: botoes 4000 (teclado/mouse 0, controle 4000)
+[decomp] first call of libtitle.StartColourFade
+[decomp] first call of libtitle.ActivateColourFade
+[entrada] quadro 539: botoes 0 (teclado/mouse 0, controle 0)
+[decomp] first call of libtitle.SlotSetRange
+[decomp] first call of libtitle.InitTitleList
+[decomp] first call of libtitle.DrawList
+[decomp] first call of libtitle.DrawTitleItem
+[decomp] first call of libtitle.TitleMenuInput
+[decomp] first call of libtitle.ListUpdate
+[decomp] first call of libtitle.StepFadeTable
+[decomp] first call of libtitle.DrawAlignedText
+[decomp] first call of libtitle.DrawTextLine
+[ritmo] intermediario atrasado no quadro 573: 2.5 ms (hora 8.9 ms depois da saida; o jogo chegou em 6.9, montar 0.6, GPU pronta em 11.4; texturas criadas: 1, 1 MB)
+[perf] quadros 2-601: trabalho medio 9.4 ms (106 fps possiveis), p99 19.5 ms, pior 72.6 ms, atraso max 56 ms, atrasados: 6 (1.0%)
+[entrada] quadro 605: botoes 40 (teclado/mouse 0, controle 40)
+[entrada] quadro 610: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 624: botoes 40 (teclado/mouse 0, controle 40)
+[entrada] quadro 631: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 649: botoes 10 (teclado/mouse 0, controle 10)
+[entrada] quadro 657: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 717: botoes 4000 (teclado/mouse 0, controle 4000)
+[decomp] first call of libtitle.RequestScreen16
+[entrada] quadro 727: botoes 0 (teclado/mouse 0, controle 0)
+[decomp] first call of libtitle.EnterMainMenu
+[decomp] first call of libtitle.BuildMainMenu
+[decomp] first call of libtitle.ResetMainMenuWindow
+[decomp] first call of libtitle.FirstMessageText
+[decomp] first call of libtitle.CurrentLogoResource
+[decomp] first call of libtitle.MessageRecord
+[decomp] first call of libtitle.RegisterWindow
+[decomp] first call of libtitle.MainMenuStep
+[decomp] first call of libtitle.MainMenuOwnStep
+[decomp] first call of libtitle.DrawMainMenu
+[decomp] first call of libtitle.SlotQuery
+[decomp] first call of libtitle.DrawMenuArrow
+[iaudit] vb=803 cur 36 tex=46 32x32 SIZE  w 83->166 h 32->32 uv 32,0->32,0 at 157,2
+[iaudit] vb=803 cur 37 tex=47 32x32 SIZE  w 83->166 h 32->32 uv 32,0->32,0 at 157,2
+[iaudit] vb=803 flagged=2 of 41 draws
+[decomp] first call of libtitle.ImageName
+[iaudit] vb=805 cur 36 tex=46 32x32 SIZE  w 166->249 h 32->32 uv 32,0->32,0 at 115,2
+[iaudit] vb=805 cur 37 tex=47 32x32 SIZE  w 166->249 h 32->32 uv 32,0->32,0 at 115,2
+[iaudit] vb=805 flagged=2 of 41 draws
+[iaudit] vb=811 cur 40 tex=49 64x32 SIZE  w 24->12 h 91->95 uv 0,32->0,32 at 254,-29
+[iaudit] vb=811 cur 41 tex=4a 256x128 SIZE  w 256->256 h 10->21 uv 0,21->0,21 at 112,7
+[iaudit] vb=811 flagged=2 of 42 draws
+[iaudit] vb=813 cur 38 tex=48 128x32 SIZE  w 118->197 h 41->41 uv 0,32->0,32 at -0,-3
+[iaudit] vb=813 cur 40 tex=49 64x32 SIZE  w 12->0 h 95->96 uv 0,32->0,32 at 260,-30
+[iaudit] vb=813 flagged=2 of 42 draws
+[iaudit] vb=815 cur 40 tex=49 64x32 SIZE  w 0->12 h 96->95 uv 0,32->0,32 at 254,-29
+[iaudit] vb=815 flagged=1 of 42 draws
+[iaudit] vb=817 cur 41 tex=49 64x32 SIZE  w 12->24 h 95->91 uv 0,32->0,32 at 248,-28
+[iaudit] vb=817 flagged=1 of 43 draws
+[decomp] first call of libtitle.DrawSpritePlain
+[decomp] first call of libtitle.DrawCentredText
+[decomp] first call of libtitle.DrawBoxedText
+[decomp] first call of libtitle.CentreAndRun
+[decomp] first call of BOOT.DrawWindowContent
+[decomp] first call of BOOT.UpdateWindow
+[ritmo] intermediario atrasado no quadro 829: 3.3 ms (hora 10.5 ms depois da saida; o jogo chegou em 7.9, montar 0.4, GPU pronta em 13.8; texturas criadas: 3, 1 MB)
+[ritmo] intermediario atrasado no quadro 833: 2.7 ms (hora 11.1 ms depois da saida; o jogo chegou em 6.1, montar 0.8, GPU pronta em 13.8; texturas criadas: 1, 1 MB)
+[decomp] first call of libtitle.DialogAnswer
+[ritmo] intermediario atrasado no quadro 899: 2.1 ms (hora 14.0 ms depois da saida; o jogo chegou em 6.0, montar 0.4, GPU pronta em 16.1; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 903: 2.9 ms (hora 14.0 ms depois da saida; o jogo chegou em 4.7, montar 0.6, GPU pronta em 16.9; texturas criadas: 0, 0 MB)
+[iaudit] vb=917 cur 3 tex=3 256x256 SIZE  w 766->512 h 766->512 uv 256,0->256,0 at -3,-43
+[iaudit] vb=917 flagged=1 of 159 draws
+[d3d] Present ok (#1000, excl 0)
+[ritmo] intermediario atrasado no quadro 1031: 6.2 ms (hora 14.0 ms depois da saida; o jogo chegou em 4.9, montar 0.4, GPU pronta em 20.2; texturas criadas: 0, 0 MB)
+[entrada] quadro 1031: botoes 8 (teclado/mouse 0, controle 8)
+[decomp] first call of BOOT.BeginClose
+[decomp] first call of libtitle.OpenDialog
+[audio] underrun: reserve raised to 100 ms
+[perf] quadro pesado 1043: 59.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1043: jogo (CPU) 55.8 ms | GE 0.8 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 2.7 ms (inclui a espera do vblank)
+[entrada] quadro 1043: botoes 0 (teclado/mouse 0, controle 0)
+[ritmo] intermediario atrasado no quadro 1043: 48.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 56.6, montar 1.4, GPU pronta em 62.6; texturas criadas: 0, 0 MB)
+[entrada] quadro 1047: botoes 1 (teclado/mouse 0, controle 1)
+[ritmo] intermediario atrasado no quadro 1049: 6.5 ms (hora 14.0 ms depois da saida; o jogo chegou em 8.7, montar 1.4, GPU pronta em 20.5; texturas criadas: 2, 1 MB)
+[ritmo] intermediario atrasado no quadro 1053: 2.9 ms (hora 14.0 ms depois da saida; o jogo chegou em 5.8, montar 0.5, GPU pronta em 16.9; texturas criadas: 0, 0 MB)
+[entrada] quadro 1054: botoes 0 (teclado/mouse 0, controle 0)
+[ritmo] intermediario atrasado no quadro 1055: 4.1 ms (hora 14.0 ms depois da saida; o jogo chegou em 5.1, montar 0.4, GPU pronta em 18.1; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1057: 3.5 ms (hora 14.0 ms depois da saida; o jogo chegou em 4.2, montar 0.4, GPU pronta em 17.5; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1059: 2.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.6, montar 0.4, GPU pronta em 16.6; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1061: 3.4 ms (hora 14.0 ms depois da saida; o jogo chegou em 3.6, montar 0.4, GPU pronta em 17.4; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1063: 3.5 ms (hora 14.0 ms depois da saida; o jogo chegou em 4.4, montar 1.0, GPU pronta em 17.5; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1065: 3.4 ms (hora 14.0 ms depois da saida; o jogo chegou em 3.7, montar 0.8, GPU pronta em 17.4; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1067: 4.1 ms (hora 14.0 ms depois da saida; o jogo chegou em 3.2, montar 0.6, GPU pronta em 18.1; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1069: 2.8 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.8, montar 0.4, GPU pronta em 16.8; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1071: 2.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.7, montar 0.3, GPU pronta em 16.6; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1073: 2.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.6, montar 0.4, GPU pronta em 16.6; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1075: 2.7 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.6, montar 0.7, GPU pronta em 16.7; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1077: 3.1 ms (hora 14.0 ms depois da saida; o jogo chegou em 5.2, montar 0.6, GPU pronta em 17.1; texturas criadas: 0, 0 MB)
+[iaudit] vb=1079 cur 2 tex=3 256x256 SIZE  w 768->512 h 768->512 uv 256,0->256,0 at -3,-43
+[iaudit] vb=1079 flagged=1 of 307 draws
+[ritmo] intermediario atrasado no quadro 1079: 4.8 ms (hora 14.0 ms depois da saida; o jogo chegou em 4.8, montar 0.6, GPU pronta em 18.8; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1081: 3.4 ms (hora 14.0 ms depois da saida; o jogo chegou em 3.9, montar 0.8, GPU pronta em 17.4; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1083: 2.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.9, montar 0.4, GPU pronta em 16.6; texturas criadas: 0, 0 MB)
+[entrada] quadro 1084: botoes 80 (teclado/mouse 0, controle 80)
+[ritmo] intermediario atrasado no quadro 1085: 2.5 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.8, montar 0.4, GPU pronta em 16.5; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1087: 2.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 2.7, montar 0.4, GPU pronta em 16.6; texturas criadas: 0, 0 MB)
+[ritmo] intermediario atrasado no quadro 1089: 4.0 ms (hora 14.0 ms depois da saida; o jogo chegou em 6.3, montar 0.6, GPU pronta em 18.0; texturas criadas: 0, 0 MB)
+[ritmo] modo adiado: intermediarios atrasados em sequencia (jogo/GPU sem folga na chamada); intermediario na chamada seguinte, 60 constantes com +16,7 ms de latencia (1 vez(es))
+[ritmo] intermediario atrasado no quadro 1091: 5.2 ms (hora 14.0 ms depois da saida; o jogo chegou em 5.1, montar 0.6, GPU pronta em 19.2; texturas criadas: 0, 0 MB)
+[entrada] quadro 1091: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 1106: botoes 4000 (teclado/mouse 0, controle 4000)
+[entrada] quadro 1114: botoes 0 (teclado/mouse 0, controle 0)
+[ritmo] modo adiado: fim (limitador desligado ou sem GPU) depois de 1569.2 s, 47 quadros novos
+[perf] audio: 1 falta(s) de amostras (canal atrasado) neste trecho
+[perf] quadros 602-1201: trabalho medio 9.8 ms (102 fps possiveis), p99 17.4 ms, pior 59.3 ms, atraso max 43 ms, atrasados: 3 (0.5%)
+[savedata] modo 22 ms0/PSP/SAVEDATA/ULES006000001 -> 00000000
+[savedata] modo 3 ms0/PSP/SAVEDATA/ULES006000001/DATA0 -> 00000000
+[perf] quadro pesado 1269: 28.5 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1269: jogo (CPU) 26.7 ms | GE 0.2 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 1.6 ms (inclui a espera do vblank)
+[ritmo] intermediario atrasado no quadro 1269: 16.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 26.9, montar 2.5, GPU pronta em 30.6; texturas criadas: 0, 0 MB)
+[decomp] first call of libtitle.EnterListScreen
+[decomp] first call of libtitle.FadeToBlack16
+[decomp] first call of libtitle.BuildTitleList
+[decomp] first call of libtitle.AnyCardOwned
+[decomp] first call of libtitle.SaveFlag8
+[decomp] first call of libtitle.MenuScreenStep
+[decomp] first call of libtitle.DrawListLabel
+[decomp] first call of libtitle.OpeningStep
+[decomp] first call of libtitle.OpeningMenuInput
+[decomp] first call of libtitle.Slot13Progress
+[decomp] first call of libtitle.DrawMessageText
+[decomp] first call of libtitle.DrawRect
+[iaudit] vb=1321 cur 10 tex=46 32x32 SIZE  w 83->166 h 32->32 uv 32,0->32,0 at 157,2
+[iaudit] vb=1321 cur 11 tex=47 32x32 SIZE  w 83->166 h 32->32 uv 32,0->32,0 at 157,2
+[iaudit] vb=1321 flagged=2 of 39 draws
+[iaudit] vb=1323 cur 10 tex=46 32x32 SIZE  w 166->249 h 32->32 uv 32,0->32,0 at 115,2
+[iaudit] vb=1323 cur 11 tex=47 32x32 SIZE  w 166->249 h 32->32 uv 32,0->32,0 at 115,2
+[iaudit] vb=1323 flagged=2 of 39 draws
+[iaudit] vb=1329 cur 14 tex=49 64x32 SIZE  w 24->12 h 91->95 uv 0,32->0,32 at 254,-29
+[iaudit] vb=1329 cur 15 tex=4a 256x128 SIZE  w 256->256 h 10->21 uv 0,0->0,0 at 112,7
+[iaudit] vb=1329 flagged=2 of 106 draws
+[iaudit] vb=1331 cur 12 tex=48 128x32 SIZE  w 118->197 h 41->41 uv 0,32->0,32 at -0,-3
+[iaudit] vb=1331 cur 14 tex=49 64x32 SIZE  w 12->0 h 95->96 uv 0,32->0,32 at 260,-30
+[iaudit] vb=1331 flagged=2 of 132 draws
+[iaudit] vb=1333 cur 14 tex=49 64x32 SIZE  w 0->12 h 96->95 uv 0,32->0,32 at 254,-29
+[iaudit] vb=1333 flagged=1 of 148 draws
+[iaudit] vb=1335 cur 14 tex=49 64x32 SIZE  w 12->24 h 95->91 uv 0,32->0,32 at 248,-28
+[iaudit] vb=1335 flagged=1 of 164 draws
+[entrada] quadro 1352: botoes 40 (teclado/mouse 0, controle 40)
+[entrada] quadro 1362: botoes 0 (teclado/mouse 0, controle 0)
+[entrada] quadro 1409: botoes 10 (teclado/mouse 0, controle 10)
+[entrada] quadro 1410: botoes 90 (teclado/mouse 0, controle 90)
+[iaudit] vb=1439 cur 3 tex=3 256x256 SIZE  w 766->512 h 766->512 uv 256,0->256,0 at -3,-43
+[iaudit] vb=1439 flagged=1 of 224 draws
+[iaudit] vb=1601 cur 2 tex=3 256x256 SIZE  w 768->512 h 768->512 uv 256,0->256,0 at -3,-43
+[iaudit] vb=1601 flagged=1 of 221 draws
+[decomp] first call of libtitle.BuildSubList3
+[decomp] first call of libtitle.DrawSubList3Row
+[decomp] first call of libtitle.SubList3Input
+[decomp] first call of libtitle.ItemColor
+[ritmo] intermediario atrasado no quadro 1665: 2.4 ms (hora 13.7 ms depois da saida; o jogo chegou em 2.9, montar 0.4, GPU pronta em 16.1; texturas criadas: 0, 0 MB)
+[decomp] first call of libtitle.StoreProgress
+[decomp] first call of libtitle.PushScene13
+[decomp] first call of libtitle.ClearMenuInput
+[decomp] first call of libtitle.FreeCardListBuffers
+[decomp] first call of libtitle.UnloadHelperModule
+[modulo] descarregado libtitle
+[ritmo] intermediario atrasado no quadro 1731: 5.7 ms (hora 14.0 ms depois da saida; o jogo chegou em 1.0, montar 0.9, GPU pronta em 19.7; texturas criadas: 0, 0 MB)
+[modulo] carregado libstory em 0x08efca00 (uid 1037)
+[decomp] first call of libstory.Main
+[decomp] first call of libstory.ResetAll
+[decomp] first call of libstory.MakeHeaps
+[decomp] first call of libstory.ResetMessages1D5C
+[decomp] first call of libstory.ResetPlayer1D28
+[decomp] first call of libstory.ResetMode44D4
+[decomp] first call of libstory.Nothing
+[decomp] first call of libstory.ResetCharacterScripts
+[decomp] first call of libstory.ResetMailTables
+[decomp] first call of libstory.ResetCalendarTables
+[decomp] first call of libstory.ResetRegisters
+[decomp] first call of libstory.ResetFieldState
+[decomp] first call of libstory.ResetItemTables
+[decomp] first call of libstory.ResetCardTables
+[decomp] first call of libstory.ResetShopTables
+[decomp] first call of libstory.ResetShopFlags
+[decomp] first call of libstory.ResetLessonTables
+[decomp] first call of libstory.ResetMorningTables
+[decomp] first call of libstory.ResetField1D58
+[decomp] first call of libstory.ResetModuleSlots
+[decomp] first call of libstory.ResetPreloadFlags
+[decomp] first call of libstory.ResetModuleCursor
+[decomp] first call of libstory.Start
+[decomp] first call of libstory.BindCharacters
+[decomp] first call of libstory.BindMail
+[decomp] first call of libstory.BindMode
+[decomp] first call of libstory.BindRegisters
+[decomp] first call of libstory.BindPlayer
+[decomp] first call of libstory.BindCalendar
+[decomp] first call of libstory.BindFieldState
+[decomp] first call of libstory.BindItems
+[decomp] first call of libstory.BindCards
+[decomp] first call of libstory.BindShop
+[decomp] first call of libstory.BindLessons
+[decomp] first call of libstory.BindMorning
+[decomp] first call of libstory.BindModuleList
+[decomp] first call of libstory.SetStoryPhase
+[decomp] first call of libstory.StoryPhase
+[decomp] first call of libstory.OpenArchives
+[decomp] first call of libstory.LanguageIndex
+[decomp] first call of libstory.RunCallbacks
+[decomp] first call of libstory.RunStepCallback
+[decomp] first call of libstory.ArchiveRead
+[decomp] first call of libstory.LoadTables
+[decomp] first call of libstory.SetCharacterTable10
+[decomp] first call of libstory.SetCharacterRules14
+[decomp] first call of libstory.SetCharacterTable18
+[decomp] first call of libstory.SetCharacterTable1C
+[decomp] first call of libstory.SetCharacterSchedule20
+[decomp] first call of libstory.SetCharacterTables
+[decomp] first call of libstory.BindSystemMessages
+[decomp] first call of libstory.BindCharacterMessages
+[decomp] first call of libstory.BindMapMessages
+[decomp] first call of libstory.BindFieldTables
+[decomp] first call of libstory.BindItemTable
+[decomp] first call of libstory.BindCardTable
+[decomp] first call of libstory.BindMailTable
+[decomp] first call of libstory.BindMailTexts
+[decomp] first call of libstory.BindLessonPlan
+[decomp] first call of libstory.BindLessonScript
+[decomp] first call of libstory.BindLessonTexts
+[decomp] first call of libstory.BindMorningPlan
+[decomp] first call of libstory.BindMorningScript
+[decomp] first call of libstory.BindMorningTexts
+[decomp] first call of libstory.StoryMode
+[decomp] first call of libstory.FinishSoundLoads
+[decomp] first call of libstory.StartVoiceScenes
+[decomp] first call of libstory.SetFlag44D8
+[decomp] first call of libstory.ObjectIdOfCharacter
+[decomp] first call of libstory.DayOfYear
+[decomp] first call of libstory.SetCalendarMonth
+[decomp] first call of libstory.SetHour
+[decomp] first call of libstory.SetMinute
+[decomp] first call of libstory.SetWeekday
+[decomp] first call of libstory.SetDaysLeft
+[decomp] first call of libstory.PlayerCharacter
+[decomp] first call of libstory.AdvanceTime
+[decomp] first call of libstory.DayChanged
+[decomp] first call of libstory.CurrentMonth
+[decomp] first call of libstory.CurrentDay
+[decomp] first call of libstory.AfterFirstBreak
+[decomp] first call of libstory.StoryPhaseIsOne
+[decomp] first call of libstory.LoadAllCharacters
+[decomp] first call of libstory.OutsideFirstBreak
+[decomp] first call of libstory.SetHidden
+[decomp] first call of libstory.LoadCharacterState
+[decomp] first call of libstory.HolidayValueAfter
+[decomp] first call of libstory.CurrentTick
+[decomp] first call of libstory.CurrentDayOfYear
+[decomp] first call of libstory.OddNumberOfCode
+[decomp] first call of libstory.TodayInRange
+[decomp] first call of libstory.ProgressBit
+[decomp] first call of libstory.NoName
+[decomp] first call of libstory.UpdateImageEvent
+[decomp] first call of libstory.NoImageEventName
+[decomp] first call of libstory.SeenBit
+[decomp] first call of libstory.Step
+[decomp] first call of libstory.FinishVoiceLoads
+[decomp] first call of libstory.SwitchModule
+[decomp] first call of libstory.ModuleLoaded
+[decomp] first call of libstory.LoadModule
+[modulo] carregado libfield em 0x091c4600 (uid 1039)
+[perf] quadro pesado 1745: 28.4 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1745: jogo (CPU) 11.6 ms | GE 0.2 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.5 ms (inclui a espera do vblank)
+[decomp] first call of libstory.FieldStart
+[decomp] first call of libfield.Start
+[decomp] first call of libfield.ResetFieldState
+[decomp] first call of libfield.StartLoader
+[decomp] first call of libfield.CreatePool
+[decomp] first call of libfield.ResetResourceTable
+[decomp] first call of libfield.HeapHandle
+[decomp] first call of libfield.ResetAll
+[decomp] first call of libfield.ResetCameraShake
+[decomp] first call of libfield.ResetEffects
+[decomp] first call of libfield.ResetWorldMap
+[decomp] first call of libfield.ResetMapScene
+[decomp] first call of libfield.ResetBeacons
+[decomp] first call of libfield.ResetShadowOffset
+[decomp] first call of libfield.ResetPanelData
+[decomp] first call of libfield.ResetWalkers
+[decomp] first call of libfield.ResetScreens
+[decomp] first call of libfield.ResetHud
+[decomp] first call of libfield.ResetPanel
+[decomp] first call of libfield.ResetPlayer
+[decomp] first call of libfield.ResetFollower
+[decomp] first call of libfield.ResetMenuState
+[decomp] first call of libfield.ResetIndicators
+[decomp] first call of libfield.ClearIndicators
+[decomp] first call of libfield.ClearIndicator
+[decomp] first call of libfield.ResetDialog
+[decomp] first call of libfield.ResetBanner
+[decomp] first call of libfield.ResetScreenFade
+[decomp] first call of libfield.ProgressStage
+[decomp] first call of libfield.InitDp
+[decomp] first call of libfield.InitMessage
+[decomp] first call of libfield.BuildMessageWindow
+[decomp] first call of libfield.ResetMessageState
+[decomp] first call of libfield.SetMessageFont
+[decomp] first call of libfield.StartMessage
+[decomp] first call of libfield.LayoutMessage
+[decomp] first call of libfield.BeginMessageText
+[decomp] first call of libfield.EndMessageText
+[decomp] first call of libfield.MeasureMessageLines
+[decomp] first call of libfield.ShowMessage
+[decomp] first call of libfield.RelayoutMessage
+[decomp] first call of libstory.FieldSetup
+[decomp] first call of libstory.FieldStateMode
+[decomp] first call of libstory.DateFieldPointers
+[decomp] first call of libstory.PlayerField30
+[decomp] first call of libstory.PlayerField84
+[decomp] first call of libstory.PlayerField2C
+[decomp] first call of libfield.Invoke
+[decomp] first call of libfield.AcceptArguments
+[decomp] first call of libfield.RequestResource
+[decomp] first call of libfield.FindRecord
+[decomp] first call of libfield.EnqueueJob
+[decomp] first call of libfield.Allocate
+[decomp] first call of libfield.HandlerDone
+[decomp] first call of libstory.FieldFrame
+[decomp] first call of libfield.FrameUpdate
+[decomp] first call of libfield.UpdateDp
+[decomp] first call of libfield.UpdateDpCounter
+[decomp] first call of libfield.UpdateDpFloat
+[decomp] first call of libfield.PumpLoader
+[decomp] first call of libfield.StartFileRead
+[decomp] first call of libfield.UpdateMessage
+[decomp] first call of libfield.UpdateShake
+[decomp] first call of libfield.UpdateShakeValues
+[decomp] first call of libfield.UpdateWorldMap
+[decomp] first call of libfield.UpdateMapScene
+[decomp] first call of libfield.UpdateMapNpcs
+[decomp] first call of libfield.PlayAmbient
+[decomp] first call of libfield.PlayerPosition
+[decomp] first call of libfield.UpdateBeacons
+[decomp] first call of libfield.UpdateWalkers
+[decomp] first call of libfield.UpdateFlow
+[decomp] first call of libfield.WalkerAt
+[decomp] first call of libfield.UpdateFlowB
+[decomp] first call of libfield.SetPlayerControl
+[decomp] first call of libfield.UpdatePlayer
+[decomp] first call of libfield.MarkPlayerCells
+[decomp] first call of libfield.AnimateObject
+[decomp] first call of libfield.UpdateObjectMatrix
+[decomp] first call of libfield.GroundHeight
+[decomp] first call of libfield.SurfaceAt
+[decomp] first call of libfield.UpdateFollower
+[decomp] first call of libfield.HideBadge
+[decomp] first call of libfield.UpdateHud
+[decomp] first call of libfield.UpdatePanel
+[decomp] first call of libfield.PanelDone
+[decomp] first call of libfield.PlayerArrived
+[decomp] first call of libfield.FollowerArrived
+[decomp] first call of libfield.UpdateIndicators
+[decomp] first call of libfield.UpdateDialog
+[decomp] first call of libfield.UpdateBanner
+[decomp] first call of libfield.UpdateScreenFade
+[decomp] first call of libfield.CheckHandlersDone
+[decomp] first call of libfield.BannerDone
+[decomp] first call of libfield.WorldMapDone
+[decomp] first call of libfield.DpDone
+[decomp] first call of libfield.FrameDraw
+[decomp] first call of libfield.OnFileRead
+[decomp] first call of libfield.OnSystemSprites
+[decomp] first call of libfield.SystemSprite
+[decomp] first call of libfield.SetDpTexture
+[decomp] first call of libfield.SetMessageSprite
+[decomp] first call of libfield.PreparePanel
+[decomp] first call of libfield.PoolHandle
+[decomp] first call of libfield.FinishJob
+[decomp] first call of libfield.Release
+[decomp] first call of libstory.PlayerValue
+[decomp] first call of libstory.PlaceTextNumber
+[decomp] first call of libfield.FieldArgumentsAddress
+[decomp] first call of libfield.LevelClass
+[decomp] first call of libfield.MapId
+[decomp] first call of libfield.WorldToCell
+[decomp] first call of libfield.GroundVertices
+[decomp] first call of libstory.FlagBit
+[decomp] first call of libfield.CellToWorld
+[decomp] first call of libfield.AreaOfCell
+[decomp] first call of libstory.EventIdForMode
+[decomp] first call of libstory.IsHidden
+[decomp] first call of libfield.FieldStateAddress
+[decomp] first call of libstory.StartSoundScene
+[decomp] first call of libstory.StartPlaceChoice
+[decomp] first call of libfield.HandlerMapHud
+[decomp] first call of libfield.StartHud
+[decomp] first call of libfield.ShowDate
+[decomp] first call of libfield.ShowWeekday
+[decomp] first call of libfield.ShowSlideD
+[decomp] first call of libfield.StartDpAnimation
+[decomp] first call of libstory.SetOverlayState
+[decomp] first call of libfield.HandlerFade
+[decomp] first call of libfield.UpdateSlideCalendar
+[decomp] first call of libfield.UpdateSlideDate
+[decomp] first call of libfield.UpdateSlideWeekday
+[decomp] first call of libfield.UpdateSlideD
+[decomp] first call of libfield.UpdateDpFly
+[decomp] first call of libfield.UpdateSlideCounters
+[decomp] first call of libfield.UpdateSlideBadge
+[decomp] first call of libfield.DrawMessage
+[decomp] first call of libfield.DrawShakeScene
+[decomp] first call of libfield.SetupCamera3D
+[decomp] first call of libfield.SetupLookAt
+[decomp] first call of libfield.SetupLight
+[decomp] first call of libfield.DrawWorldMap
+[decomp] first call of libfield.DrawMapScene
+[decomp] first call of libfield.SceneStateList
+[decomp] first call of libfield.DrawBeacons
+[decomp] first call of libfield.DrawDp
+[decomp] first call of libfield.DrawDpCounter
+[decomp] first call of libfield.DrawDigits
+[decomp] first call of libfield.DrawBigDigit
+[decomp] first call of libfield.DrawDpFloat
+[decomp] first call of libfield.DrawFlow
+[decomp] first call of libfield.DrawPlayer
+[decomp] first call of libfield.DrawFollower
+[decomp] first call of libfield.DrawHud
+[decomp] first call of libfield.PassList
+[decomp] first call of libfield.DrawCalendar
+[decomp] first call of libfield.DrawDateBox
+[decomp] first call of libfield.DrawSpriteUnscaled
+[decomp] first call of libfield.DrawSpriteQuad
+[decomp] first call of libfield.DrawWeekdaySprite
+[decomp] first call of libfield.DrawGlyph
+[decomp] first call of libfield.DrawNumberString
+[decomp] first call of libfield.DrawClock
+[decomp] first call of libfield.DrawClockHands
+[decomp] first call of libfield.DrawRotatedSprite
+[decomp] first call of libfield.DrawDigitalClock
+[decomp] first call of libfield.DrawWeekdayBox
+[decomp] first call of libfield.DrawBadgeIcons
+[decomp] first call of libfield.DrawCounters
+[decomp] first call of libfield.DrawPanel
+[decomp] first call of libfield.DrawMenuLists
+[decomp] first call of libfield.DrawScreenFade
+[decomp] first call of libfield.DrawIndicators
+[decomp] first call of libfield.DrawWalkers
+[decomp] first call of libfield.DrawEffects
+[decomp] first call of libfield.PrepareEffectCamera
+[decomp] first call of libfield.SetEffectFade
+[decomp] first call of libfield.BeginEffectMask
+[decomp] first call of libfield.DrawEffectVeil
+[decomp] first call of libfield.DrawDialog
+[decomp] first call of libfield.DrawBanner
+[decomp] first call of libfield.DrawFadeQuad
+[decomp] first call of libfield.DrawQuad
+[perf] quadro pesado 1773: 45.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1773: jogo (CPU) 28.3 ms | GE 0.6 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.4 ms (inclui a espera do vblank)
+[perf] quadro pesado 1775: 44.3 ms (texturas criadas na GPU: 23, 4 MB, 5.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1775: jogo (CPU) 4.4 ms | GE 37.5 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 2.5 ms (inclui a espera do vblank)
+[perf] quadro pesado 1777: 50.1 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1777: jogo (CPU) 2.4 ms | GE 25.6 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 22.1 ms (inclui a espera do vblank)
+[perf] quadro pesado 1779: 46.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1779: jogo (CPU) 3.1 ms | GE 22.6 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 20.5 ms (inclui a espera do vblank)
+[perf] quadro pesado 1781: 44.1 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1781: jogo (CPU) 3.6 ms | GE 17.8 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 22.6 ms (inclui a espera do vblank)
+[perf] quadro pesado 1783: 48.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1783: jogo (CPU) 3.8 ms | GE 17.7 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 26.8 ms (inclui a espera do vblank)
+[ritmo] intermediario atrasado no quadro 1783: 33.1 ms (hora 14.0 ms depois da saida; o jogo chegou em 21.5, montar 1.2, GPU pronta em 47.1; texturas criadas: 0, 0 MB)
+[perf] quadro pesado 1784: 26.4 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 10.2 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1784: jogo (CPU) 1.0 ms | GE 0.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 25.4 ms (inclui a espera do vblank)
+[perf] quadro pesado 1785: 32.7 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1785: jogo (CPU) 3.0 ms | GE 27.9 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 1.7 ms (inclui a espera do vblank)
+[ritmo] modo adiado: intermediarios atrasados em sequencia (jogo/GPU sem folga na chamada); intermediario na chamada seguinte, 60 constantes com +16,7 ms de latencia (2 vez(es))
+[ritmo] intermediario atrasado no quadro 1785: 44.9 ms (hora 14.0 ms depois da saida; o jogo chegou em 30.3, montar 1.2, GPU pronta em 58.9; texturas criadas: 0, 0 MB)
+[perf] quadro pesado 1786: 30.4 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 12.3 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1786: jogo (CPU) 1.4 ms | GE 0.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 29.0 ms (inclui a espera do vblank)
+[perf] quadro pesado 1789: 34.1 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1789: jogo (CPU) 2.5 ms | GE 18.4 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 13.1 ms (inclui a espera do vblank)
+[perf] quadro pesado 1791: 37.9 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1791: jogo (CPU) 2.3 ms | GE 18.9 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.7 ms (inclui a espera do vblank)
+[perf] quadro pesado 1793: 36.6 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1793: jogo (CPU) 2.4 ms | GE 19.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.2 ms (inclui a espera do vblank)
+[perf] quadro pesado 1795: 38.9 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1795: jogo (CPU) 4.3 ms | GE 19.3 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.2 ms (inclui a espera do vblank)
+[perf] quadro pesado 1797: 38.7 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1797: jogo (CPU) 3.7 ms | GE 19.7 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.3 ms (inclui a espera do vblank)
+[perf] quadro pesado 1799: 37.5 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1799: jogo (CPU) 3.7 ms | GE 19.5 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 14.3 ms (inclui a espera do vblank)
+[perf] quadro pesado 1801: 38.1 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1801: jogo (CPU) 4.2 ms | GE 18.2 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.6 ms (inclui a espera do vblank)
+[perf] quadros 1202-1801: trabalho medio 10.1 ms (99 fps possiveis), p99 44.1 ms, pior 50.1 ms, atraso max 250 ms, atrasados: 28 (4.7%)
+[audio] underrun: reserve raised to 125 ms
+[perf] quadro pesado 1803: 40.8 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1803: jogo (CPU) 2.7 ms | GE 21.4 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.6 ms (inclui a espera do vblank)
+[perf] quadro pesado 1805: 38.5 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1805: jogo (CPU) 2.3 ms | GE 19.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 17.2 ms (inclui a espera do vblank)
+[decomp] first call of libstory.PlaceChoiceDone
+[perf] quadro pesado 1807: 38.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1807: jogo (CPU) 2.4 ms | GE 19.9 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.9 ms (inclui a espera do vblank)
+[perf] quadro pesado 1809: 37.4 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1809: jogo (CPU) 2.3 ms | GE 19.2 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.9 ms (inclui a espera do vblank)
+[perf] quadro pesado 1811: 39.9 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1811: jogo (CPU) 4.7 ms | GE 18.5 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.6 ms (inclui a espera do vblank)
+[perf] quadro pesado 1813: 40.4 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1813: jogo (CPU) 3.0 ms | GE 21.7 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.7 ms (inclui a espera do vblank)
+[perf] quadro pesado 1815: 39.8 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1815: jogo (CPU) 2.6 ms | GE 21.4 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.7 ms (inclui a espera do vblank)
+[audio] underrun: reserve raised to 150 ms
+[perf] quadro pesado 1817: 35.0 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1817: jogo (CPU) 2.7 ms | GE 19.7 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 12.6 ms (inclui a espera do vblank)
+[perf] quadro pesado 1821: 26.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 1821: jogo (CPU) 2.0 ms | GE 4.3 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 20.0 ms (inclui a espera do vblank)
+[decomp] first call of libstory.SetFlag44D4
+[decomp] first call of libstory.StepState
+[decomp] first call of libstory.NameOfCharacter
+[iaudit] vb=1983 cur 273 tex=3b 64x128 SIZE  w 26->124 h 4->4 uv 36,48->36,48 at 43,190
+[iaudit] vb=1983 cur 276 tex=3b 64x128 SIZE  w 26->124 h 20->20 uv 36,52->36,52 at 43,194
+[iaudit] vb=1983 flagged=2 of 409 draws
+[ritmo] modo adiado: fim (limitador desligado ou sem GPU) depois de 7488.3 s, 212 quadros novos
+[perf] quadro pesado 2251: 27.1 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2251: jogo (CPU) 2.4 ms | GE 8.4 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.3 ms (inclui a espera do vblank)
+[perf] quadro pesado 2253: 26.9 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2253: jogo (CPU) 2.0 ms | GE 8.5 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.4 ms (inclui a espera do vblank)
+[perf] quadro pesado 2255: 25.9 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2255: jogo (CPU) 2.0 ms | GE 8.4 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 15.5 ms (inclui a espera do vblank)
+[perf] quadro pesado 2257: 28.0 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2257: jogo (CPU) 2.4 ms | GE 9.2 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.4 ms (inclui a espera do vblank)
+[perf] quadro pesado 2259: 27.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2259: jogo (CPU) 2.3 ms | GE 8.8 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.2 ms (inclui a espera do vblank)
+[perf] quadro pesado 2261: 26.5 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2261: jogo (CPU) 2.0 ms | GE 8.2 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 16.3 ms (inclui a espera do vblank)
+[ritmo] intermediario atrasado no quadro 2261: 11.6 ms (hora 14.0 ms depois da saida; o jogo chegou em 10.2, montar 1.8, GPU pronta em 25.6; texturas criadas: 0, 0 MB)
+[ritmo] modo adiado: intermediarios atrasados em sequencia (jogo/GPU sem folga na chamada); intermediario na chamada seguinte, 60 constantes com +16,7 ms de latencia (3 vez(es))
+[ritmo] intermediario atrasado no quadro 2263: 7.7 ms (hora 14.0 ms depois da saida; o jogo chegou em 10.2, montar 0.8, GPU pronta em 21.7; texturas criadas: 0, 0 MB)
+[perf] quadro pesado 2393: 30.9 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2393: jogo (CPU) 23.2 ms | GE 5.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 2.7 ms (inclui a espera do vblank)
+[perf] quadro pesado 2397: 27.2 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2397: jogo (CPU) 1.9 ms | GE 18.5 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 6.8 ms (inclui a espera do vblank)
+[perf] audio: 2 falta(s) de amostras (canal atrasado) neste trecho
+[perf] quadros 1802-2401: trabalho medio 11.5 ms (87 fps possiveis), p99 38.3 ms, pior 40.8 ms, atraso max 250 ms, atrasados: 95 (15.8%)
+[decomp] first call of libstory.ResetRegisterCursor
+[decomp] first call of libstory.SetFieldStateHalfword
+[decomp] first call of libfield.MapLayout
+[decomp] first call of libfield.CellIsWalkable
+[decomp] first call of libfield.WalkabilityGrid
+[decomp] first call of libfield.PlayerObject
+[decomp] first call of libfield.CellIsReserved
+[decomp] first call of libfield.PlaySoundWhenReady
+[iaudit] vb=2465 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,84->102,168 at 214,61
+[iaudit] vb=2465 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,145->102,229 at 214,122
+[iaudit] vb=2465 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,84->102,168 at 214,61
+[iaudit] vb=2465 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,145->102,229 at 214,122
+[iaudit] vb=2465 flagged=4 of 183 draws
+[iaudit] vb=2467 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2467 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2467 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2467 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2467 flagged=4 of 183 draws
+[iaudit] vb=2469 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2469 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2469 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2469 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2469 flagged=4 of 183 draws
+[iaudit] vb=2473 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2473 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2473 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2473 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2473 flagged=4 of 183 draws
+[iaudit] vb=2477 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2477 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2477 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2477 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2477 flagged=4 of 183 draws
+[iaudit] vb=2481 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2481 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2481 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2481 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2481 flagged=4 of 183 draws
+[iaudit] vb=2485 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2485 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2485 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2485 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2485 flagged=4 of 183 draws
+[iaudit] vb=2489 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2489 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2489 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2489 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2489 flagged=4 of 183 draws
+[iaudit] vb=2493 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2493 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2493 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2493 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2493 flagged=4 of 183 draws
+[iaudit] vb=2497 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->408,84 at 214,61
+[iaudit] vb=2497 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->408,145 at 214,122
+[iaudit] vb=2497 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->408,84 at 214,61
+[iaudit] vb=2497 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->408,145 at 214,122
+[iaudit] vb=2497 flagged=4 of 183 draws
+[iaudit] vb=2501 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2501 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2501 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2501 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2501 flagged=4 of 183 draws
+[iaudit] vb=2505 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2505 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2505 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2505 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2505 flagged=4 of 183 draws
+[iaudit] vb=2509 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2509 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2509 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2509 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2509 flagged=4 of 183 draws
+[iaudit] vb=2513 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2513 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2513 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2513 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2513 flagged=4 of 183 draws
+[iaudit] vb=2515 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2515 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2515 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2515 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2515 flagged=4 of 183 draws
+[iaudit] vb=2521 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2521 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2521 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2521 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2521 flagged=4 of 183 draws
+[iaudit] vb=2525 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,84->51,168 at 214,61
+[iaudit] vb=2525 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,145->51,229 at 214,122
+[iaudit] vb=2525 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,84->51,168 at 214,61
+[iaudit] vb=2525 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,145->51,229 at 214,122
+[iaudit] vb=2525 flagged=4 of 183 draws
+[iaudit] vb=2537 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->408,0 at 214,61
+[iaudit] vb=2537 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->408,61 at 214,122
+[iaudit] vb=2537 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->408,0 at 214,61
+[iaudit] vb=2537 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->408,61 at 214,122
+[iaudit] vb=2537 flagged=4 of 183 draws
+[iaudit] vb=2541 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=2541 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=2541 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=2541 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=2541 flagged=4 of 183 draws
+[iaudit] vb=2545 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=2545 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=2545 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=2545 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=2545 flagged=4 of 183 draws
+[iaudit] vb=2549 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->204,0 at 214,61
+[iaudit] vb=2549 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->204,61 at 214,122
+[iaudit] vb=2549 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->204,0 at 214,61
+[iaudit] vb=2549 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->204,61 at 214,122
+[iaudit] vb=2549 flagged=4 of 183 draws
+[iaudit] vb=2553 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2553 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2553 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2553 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2553 flagged=4 of 183 draws
+[iaudit] vb=2557 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2557 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2557 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2557 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2557 flagged=4 of 183 draws
+[iaudit] vb=2561 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2561 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2561 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2561 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2561 flagged=4 of 183 draws
+[iaudit] vb=2565 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2565 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2565 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2565 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2565 flagged=4 of 183 draws
+[iaudit] vb=2569 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2569 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2569 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2569 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2569 flagged=4 of 183 draws
+[iaudit] vb=2573 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2573 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2573 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2573 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2573 flagged=4 of 183 draws
+[iaudit] vb=2577 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2577 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2577 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2577 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2577 flagged=4 of 183 draws
+[iaudit] vb=2581 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2581 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2581 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2581 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2581 flagged=4 of 183 draws
+[iaudit] vb=2585 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,0->408,0 at 214,61
+[iaudit] vb=2585 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,61->408,61 at 214,122
+[iaudit] vb=2585 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,0->408,0 at 214,61
+[iaudit] vb=2585 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,61->408,61 at 214,122
+[iaudit] vb=2585 flagged=4 of 183 draws
+[iaudit] vb=2589 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=2589 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=2589 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=2589 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=2589 flagged=4 of 183 draws
+[iaudit] vb=2593 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=2593 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=2593 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=2593 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=2593 flagged=4 of 183 draws
+[iaudit] vb=2597 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2597 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2597 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2597 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2597 flagged=4 of 183 draws
+[iaudit] vb=2601 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2601 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2601 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2601 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2601 flagged=4 of 183 draws
+[iaudit] vb=2605 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=2605 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=2605 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=2605 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=2605 flagged=4 of 183 draws
+[iaudit] vb=2609 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=2609 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=2609 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=2609 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=2609 flagged=4 of 183 draws
+[iaudit] vb=2611 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,0->51,0 at 214,61
+[iaudit] vb=2611 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,61->51,61 at 214,122
+[iaudit] vb=2611 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,0->51,0 at 214,61
+[iaudit] vb=2611 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,61->51,61 at 214,122
+[iaudit] vb=2611 flagged=4 of 183 draws
+[iaudit] vb=2613 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2613 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2613 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2613 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2613 flagged=4 of 183 draws
+[iaudit] vb=2617 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2617 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2617 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2617 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2617 flagged=4 of 183 draws
+[iaudit] vb=2619 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->510,0 at 214,61
+[iaudit] vb=2619 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->510,61 at 214,122
+[iaudit] vb=2619 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->510,0 at 214,61
+[iaudit] vb=2619 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->510,61 at 214,122
+[iaudit] vb=2619 flagged=4 of 183 draws
+[iaudit] vb=2621 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2621 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2621 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2621 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2621 flagged=4 of 183 draws
+[iaudit] vb=2625 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2625 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2625 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2625 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2625 flagged=4 of 183 draws
+[iaudit] vb=2627 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->255,0 at 214,61
+[iaudit] vb=2627 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->255,61 at 214,122
+[iaudit] vb=2627 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->255,0 at 214,61
+[iaudit] vb=2627 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->255,61 at 214,122
+[iaudit] vb=2627 flagged=4 of 183 draws
+[iaudit] vb=2629 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2629 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2629 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2629 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2629 flagged=4 of 183 draws
+[iaudit] vb=2633 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2633 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2633 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2633 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2633 flagged=4 of 183 draws
+[iaudit] vb=2637 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2637 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2637 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2637 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2637 flagged=4 of 183 draws
+[iaudit] vb=2641 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->510,0 at 214,61
+[iaudit] vb=2641 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->510,61 at 214,122
+[iaudit] vb=2641 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->510,0 at 214,61
+[iaudit] vb=2641 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->510,61 at 214,122
+[iaudit] vb=2641 flagged=4 of 183 draws
+[iaudit] vb=2645 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2645 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2645 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2645 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2645 flagged=4 of 183 draws
+[iaudit] vb=2649 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2649 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2649 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2649 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2649 flagged=4 of 183 draws
+[iaudit] vb=2653 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=2653 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=2653 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=2653 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=2653 flagged=4 of 183 draws
+[iaudit] vb=2657 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=2657 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=2657 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=2657 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=2657 flagged=4 of 183 draws
+[iaudit] vb=2661 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=2661 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=2661 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=2661 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=2661 flagged=4 of 183 draws
+[iaudit] vb=2665 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=2665 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=2665 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=2665 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=2665 flagged=4 of 183 draws
+[iaudit] vb=2669 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2669 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2669 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=2669 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=2669 flagged=4 of 183 draws
+[iaudit] vb=2673 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2673 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2673 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=2673 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=2673 flagged=4 of 183 draws
+[iaudit] vb=2677 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->510,84 at 214,61
+[iaudit] vb=2677 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->510,145 at 214,122
+[iaudit] vb=2677 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->510,84 at 214,61
+[iaudit] vb=2677 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->510,145 at 214,122
+[iaudit] vb=2677 flagged=4 of 183 draws
+[iaudit] vb=2681 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2681 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2681 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2681 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2681 flagged=4 of 183 draws
+[iaudit] vb=2685 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2685 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2685 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2685 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2685 flagged=4 of 183 draws
+[iaudit] vb=2689 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2689 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2689 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2689 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2689 flagged=4 of 183 draws
+[iaudit] vb=2695 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2695 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2695 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2695 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2695 flagged=4 of 183 draws
+[iaudit] vb=2697 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2697 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2697 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2697 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2697 flagged=4 of 183 draws
+[iaudit] vb=2701 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2701 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2701 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2701 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2701 flagged=4 of 183 draws
+[iaudit] vb=2705 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2705 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2705 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2705 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2705 flagged=4 of 183 draws
+[iaudit] vb=2709 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2709 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2709 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2709 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2709 flagged=4 of 183 draws
+[iaudit] vb=2713 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2713 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2713 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2713 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2713 flagged=4 of 183 draws
+[iaudit] vb=2717 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2717 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2717 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2717 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2717 flagged=4 of 183 draws
+[iaudit] vb=2721 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2721 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2721 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2721 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2721 flagged=4 of 183 draws
+[iaudit] vb=2725 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2725 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2725 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2725 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2725 flagged=4 of 183 draws
+[iaudit] vb=2729 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2729 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2729 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2729 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2729 flagged=4 of 183 draws
+[iaudit] vb=2733 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2733 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2733 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2733 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2733 flagged=4 of 183 draws
+[iaudit] vb=2737 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2737 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2737 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2737 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2737 flagged=4 of 183 draws
+[iaudit] vb=2741 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2741 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2741 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2741 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2741 flagged=4 of 183 draws
+[iaudit] vb=2745 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2745 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2745 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2745 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2745 flagged=4 of 183 draws
+[iaudit] vb=2749 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2749 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2749 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2749 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2749 flagged=4 of 183 draws
+[iaudit] vb=2753 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2753 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2753 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2753 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2753 flagged=4 of 183 draws
+[iaudit] vb=2757 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2757 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2757 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2757 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2757 flagged=4 of 183 draws
+[iaudit] vb=2761 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2761 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2761 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2761 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2761 flagged=4 of 183 draws
+[iaudit] vb=2765 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2765 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2765 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2765 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2765 flagged=4 of 183 draws
+[iaudit] vb=2769 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2769 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2769 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2769 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2769 flagged=4 of 183 draws
+[audio] underrun: reserve raised to 170 ms
+[perf] quadro lento 2772: 153 ms (mensagens da janela 0 ms, controle 0 ms)
+[perf] quadro pesado 2772: 152.6 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 2772: jogo (CPU) 0.7 ms | GE 0.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 151.9 ms (inclui a espera do vblank)
+[iaudit] vb=2773 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2773 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2773 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2773 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2773 flagged=4 of 183 draws
+[iaudit] vb=2777 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->357,168 at 214,61
+[iaudit] vb=2777 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->357,229 at 214,122
+[iaudit] vb=2777 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->357,168 at 214,61
+[iaudit] vb=2777 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->357,229 at 214,122
+[iaudit] vb=2777 flagged=4 of 183 draws
+[iaudit] vb=2781 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2781 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2781 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2781 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2781 flagged=4 of 183 draws
+[iaudit] vb=2785 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2785 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2785 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2785 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2785 flagged=4 of 183 draws
+[iaudit] vb=2789 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2789 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2789 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2789 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2789 flagged=4 of 183 draws
+[iaudit] vb=2793 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2793 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2793 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2793 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2793 flagged=4 of 183 draws
+[iaudit] vb=2797 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2797 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2797 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2797 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2797 flagged=4 of 183 draws
+[iaudit] vb=2801 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2801 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2801 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2801 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2801 flagged=4 of 183 draws
+[iaudit] vb=2805 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2805 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2805 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2805 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2805 flagged=4 of 183 draws
+[iaudit] vb=2809 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2809 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2809 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2809 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2809 flagged=4 of 183 draws
+[iaudit] vb=2813 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2813 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2813 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2813 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2813 flagged=4 of 183 draws
+[iaudit] vb=2817 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2817 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2817 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2817 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2817 flagged=4 of 183 draws
+[iaudit] vb=2821 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2821 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2821 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2821 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2821 flagged=4 of 183 draws
+[iaudit] vb=2825 cur 58 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->306,0 at 214,61
+[iaudit] vb=2825 cur 59 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->306,61 at 214,122
+[iaudit] vb=2825 cur 62 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->306,0 at 214,61
+[iaudit] vb=2825 cur 63 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->306,61 at 214,122
+[iaudit] vb=2825 flagged=4 of 183 draws
+[iaudit] vb=2829 cur 58 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2829 cur 59 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2829 cur 62 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2829 cur 63 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2829 flagged=4 of 183 draws
+[iaudit] vb=2833 cur 58 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2833 cur 59 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2833 cur 62 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2833 cur 63 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2833 flagged=4 of 183 draws
+[iaudit] vb=2837 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2837 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2837 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2837 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2837 flagged=4 of 183 draws
+[iaudit] vb=2841 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2841 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2841 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2841 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2841 flagged=4 of 183 draws
+[iaudit] vb=2845 cur 58 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2845 cur 59 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2845 cur 62 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2845 cur 63 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2845 flagged=4 of 183 draws
+[iaudit] vb=2849 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2849 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2849 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2849 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2849 flagged=4 of 183 draws
+[iaudit] vb=2853 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2853 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2853 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2853 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2853 flagged=4 of 183 draws
+[iaudit] vb=2857 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2857 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2857 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2857 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2857 flagged=4 of 183 draws
+[iaudit] vb=2861 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2861 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2861 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2861 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2861 flagged=4 of 183 draws
+[iaudit] vb=2865 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2865 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2865 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2865 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2865 flagged=4 of 183 draws
+[iaudit] vb=2869 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->306,168 at 214,61
+[iaudit] vb=2869 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->306,229 at 214,122
+[iaudit] vb=2869 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->306,168 at 214,61
+[iaudit] vb=2869 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->306,229 at 214,122
+[iaudit] vb=2869 flagged=4 of 183 draws
+[iaudit] vb=2873 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2873 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2873 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2873 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2873 flagged=4 of 183 draws
+[iaudit] vb=2877 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2877 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2877 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2877 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2877 flagged=4 of 183 draws
+[iaudit] vb=2881 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2881 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2881 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2881 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2881 flagged=4 of 183 draws
+[iaudit] vb=2885 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2885 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2885 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=2885 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=2885 flagged=4 of 183 draws
+[iaudit] vb=2889 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2889 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2889 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=2889 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=2889 flagged=4 of 183 draws
+[iaudit] vb=2893 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2893 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2893 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=2893 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=2893 flagged=4 of 183 draws
+[iaudit] vb=2897 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2897 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2897 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=2897 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=2897 flagged=4 of 183 draws
+[iaudit] vb=2901 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2901 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2901 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=2901 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=2901 flagged=4 of 183 draws
+[iaudit] vb=2905 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2905 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2905 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=2905 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=2905 flagged=4 of 183 draws
+[iaudit] vb=2909 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->408,168 at 214,61
+[iaudit] vb=2909 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->408,229 at 214,122
+[iaudit] vb=2909 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->408,168 at 214,61
+[iaudit] vb=2909 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->408,229 at 214,122
+[iaudit] vb=2909 flagged=4 of 183 draws
+[iaudit] vb=2923 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,168->306,84 at 214,61
+[iaudit] vb=2923 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,229->306,145 at 214,122
+[iaudit] vb=2923 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,168->306,84 at 214,61
+[iaudit] vb=2923 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,229->306,145 at 214,122
+[iaudit] vb=2923 flagged=4 of 183 draws
+[iaudit] vb=2929 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2929 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2929 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2929 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2929 flagged=4 of 183 draws
+[iaudit] vb=2933 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2933 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2933 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2933 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2933 flagged=4 of 183 draws
+[iaudit] vb=2937 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2937 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2937 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=2937 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=2937 flagged=4 of 183 draws
+[iaudit] vb=2941 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2941 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2941 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=2941 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=2941 flagged=4 of 183 draws
+[iaudit] vb=2945 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2945 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2945 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=2945 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=2945 flagged=4 of 183 draws
+[iaudit] vb=2949 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2949 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2949 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=2949 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=2949 flagged=4 of 183 draws
+[iaudit] vb=2953 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2953 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2953 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=2953 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=2953 flagged=4 of 183 draws
+[iaudit] vb=2957 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2957 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2957 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=2957 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=2957 flagged=4 of 183 draws
+[iaudit] vb=2959 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,84->255,168 at 214,61
+[iaudit] vb=2959 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,145->255,229 at 214,122
+[iaudit] vb=2959 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,84->255,168 at 214,61
+[iaudit] vb=2959 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,145->255,229 at 214,122
+[iaudit] vb=2959 flagged=4 of 183 draws
+[iaudit] vb=2961 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->408,168 at 214,61
+[iaudit] vb=2961 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->408,229 at 214,122
+[iaudit] vb=2961 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->408,168 at 214,61
+[iaudit] vb=2961 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->408,229 at 214,122
+[iaudit] vb=2961 flagged=4 of 183 draws
+[iaudit] vb=2965 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,168->102,0 at 214,61
+[iaudit] vb=2965 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,229->102,61 at 214,122
+[iaudit] vb=2965 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,168->102,0 at 214,61
+[iaudit] vb=2965 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,229->102,61 at 214,122
+[iaudit] vb=2965 flagged=4 of 183 draws
+[iaudit] vb=2973 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2973 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2973 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2973 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2973 flagged=4 of 183 draws
+[iaudit] vb=2977 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2977 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2977 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=2977 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=2977 flagged=4 of 183 draws
+[iaudit] vb=2981 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2981 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2981 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=2981 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=2981 flagged=4 of 183 draws
+[iaudit] vb=2985 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2985 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2985 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=2985 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=2985 flagged=4 of 183 draws
+[iaudit] vb=2989 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2989 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2989 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=2989 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=2989 flagged=4 of 183 draws
+[iaudit] vb=2993 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2993 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2993 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=2993 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=2993 flagged=4 of 183 draws
+[iaudit] vb=2997 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2997 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2997 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=2997 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=2997 flagged=4 of 183 draws
+[perf] audio: 1 falta(s) de amostras (canal atrasado) neste trecho
+[perf] quadros 2402-3001: trabalho medio 10.7 ms (93 fps possiveis), p99 17.9 ms, pior 152.6 ms, atraso max 139 ms, atrasados: 26 (4.3%)
+[iaudit] vb=3001 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3001 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3001 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3001 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3001 flagged=4 of 183 draws
+[iaudit] vb=3005 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=3005 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=3005 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=3005 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=3005 flagged=4 of 183 draws
+[iaudit] vb=3009 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=3009 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=3009 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=3009 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=3009 flagged=4 of 183 draws
+[iaudit] vb=3013 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=3013 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=3013 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=3013 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=3013 flagged=4 of 183 draws
+[iaudit] vb=3017 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3017 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3017 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3017 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3017 flagged=4 of 183 draws
+[iaudit] vb=3023 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->357,0 at 214,61
+[iaudit] vb=3023 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->357,61 at 214,122
+[iaudit] vb=3023 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->357,0 at 214,61
+[iaudit] vb=3023 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->357,61 at 214,122
+[iaudit] vb=3023 flagged=4 of 183 draws
+[iaudit] vb=3031 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,0->459,0 at 214,61
+[iaudit] vb=3031 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,61->459,61 at 214,122
+[iaudit] vb=3031 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,0->459,0 at 214,61
+[iaudit] vb=3031 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,61->459,61 at 214,122
+[iaudit] vb=3031 flagged=4 of 183 draws
+[iaudit] vb=3033 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3033 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3033 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3033 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3033 flagged=4 of 183 draws
+[iaudit] vb=3037 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3037 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3037 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3037 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3037 flagged=4 of 183 draws
+[iaudit] vb=3041 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3041 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3041 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3041 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3041 flagged=4 of 183 draws
+[iaudit] vb=3045 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3045 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3045 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3045 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3045 flagged=4 of 183 draws
+[iaudit] vb=3049 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=3049 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=3049 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=3049 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=3049 flagged=4 of 183 draws
+[iaudit] vb=3053 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=3053 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=3053 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=3053 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=3053 flagged=4 of 183 draws
+[iaudit] vb=3057 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3057 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3057 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3057 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3057 flagged=4 of 183 draws
+[iaudit] vb=3061 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3061 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3061 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3061 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3061 flagged=4 of 183 draws
+[perf] quadro pesado 3065: 30.3 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 3065: jogo (CPU) 1.9 ms | GE 20.2 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 8.2 ms (inclui a espera do vblank)
+[iaudit] vb=3065 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3065 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3065 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3065 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3065 flagged=4 of 183 draws
+[iaudit] vb=3069 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3069 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3069 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3069 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3069 flagged=4 of 183 draws
+[iaudit] vb=3073 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=3073 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=3073 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=3073 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=3073 flagged=4 of 183 draws
+[iaudit] vb=3075 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->204,84 at 214,61
+[iaudit] vb=3075 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->204,145 at 214,122
+[iaudit] vb=3075 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->204,84 at 214,61
+[iaudit] vb=3075 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->204,145 at 214,122
+[iaudit] vb=3075 flagged=4 of 183 draws
+[iaudit] vb=3093 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,84->255,84 at 214,61
+[iaudit] vb=3093 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,145->255,145 at 214,122
+[iaudit] vb=3093 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,84->255,84 at 214,61
+[iaudit] vb=3093 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,145->255,145 at 214,122
+[iaudit] vb=3093 flagged=4 of 183 draws
+[iaudit] vb=3095 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->51,168 at 214,61
+[iaudit] vb=3095 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->51,229 at 214,122
+[iaudit] vb=3095 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->51,168 at 214,61
+[iaudit] vb=3095 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->51,229 at 214,122
+[iaudit] vb=3095 flagged=4 of 183 draws
+[iaudit] vb=3099 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->102,168 at 214,61
+[iaudit] vb=3099 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->102,229 at 214,122
+[iaudit] vb=3099 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->102,168 at 214,61
+[iaudit] vb=3099 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->102,229 at 214,122
+[iaudit] vb=3099 flagged=4 of 183 draws
+[iaudit] vb=3103 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->306,84 at 214,61
+[iaudit] vb=3103 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->306,145 at 214,122
+[iaudit] vb=3103 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,168->306,84 at 214,61
+[iaudit] vb=3103 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,229->306,145 at 214,122
+[iaudit] vb=3103 flagged=4 of 183 draws
+[iaudit] vb=3109 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3109 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3109 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3109 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3109 flagged=4 of 183 draws
+[iaudit] vb=3115 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=3115 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=3115 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=3115 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=3115 flagged=4 of 183 draws
+[iaudit] vb=3121 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=3121 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=3121 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=3121 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=3121 flagged=4 of 183 draws
+[iaudit] vb=3127 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3127 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3127 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3127 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3127 flagged=4 of 183 draws
+[iaudit] vb=3133 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->51,168 at 214,61
+[iaudit] vb=3133 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->51,229 at 214,122
+[iaudit] vb=3133 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->51,168 at 214,61
+[iaudit] vb=3133 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->51,229 at 214,122
+[iaudit] vb=3133 flagged=4 of 183 draws
+[iaudit] vb=3201 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->51,0 at 214,61
+[iaudit] vb=3201 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->51,61 at 214,122
+[iaudit] vb=3201 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->51,0 at 214,61
+[iaudit] vb=3201 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->51,61 at 214,122
+[iaudit] vb=3201 flagged=4 of 183 draws
+[iaudit] vb=3205 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3205 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3205 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3205 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3205 flagged=4 of 183 draws
+[iaudit] vb=3211 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3211 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3211 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3211 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3211 flagged=4 of 183 draws
+[iaudit] vb=3217 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3217 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3217 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3217 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3217 flagged=4 of 183 draws
+[iaudit] vb=3219 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,0->357,0 at 214,61
+[iaudit] vb=3219 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,61->357,61 at 214,122
+[iaudit] vb=3219 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,0->357,0 at 214,61
+[iaudit] vb=3219 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,61->357,61 at 214,122
+[iaudit] vb=3219 flagged=4 of 183 draws
+[iaudit] vb=3227 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,0->102,168 at 214,61
+[iaudit] vb=3227 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,61->102,229 at 214,122
+[iaudit] vb=3227 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,0->102,168 at 214,61
+[iaudit] vb=3227 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,61->102,229 at 214,122
+[iaudit] vb=3227 flagged=4 of 183 draws
+[iaudit] vb=3229 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=3229 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=3229 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=3229 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=3229 flagged=4 of 183 draws
+[iaudit] vb=3233 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->306,84 at 214,61
+[iaudit] vb=3233 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->306,145 at 214,122
+[iaudit] vb=3233 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,168->306,84 at 214,61
+[iaudit] vb=3233 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,229->306,145 at 214,122
+[iaudit] vb=3233 flagged=4 of 183 draws
+[iaudit] vb=3235 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3235 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3235 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3235 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3235 flagged=4 of 183 draws
+[iaudit] vb=3241 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->51,168 at 214,61
+[iaudit] vb=3241 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->51,229 at 214,122
+[iaudit] vb=3241 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->51,168 at 214,61
+[iaudit] vb=3241 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->51,229 at 214,122
+[iaudit] vb=3241 flagged=4 of 183 draws
+[iaudit] vb=3265 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->102,0 at 214,61
+[iaudit] vb=3265 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->102,61 at 214,122
+[iaudit] vb=3265 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->102,0 at 214,61
+[iaudit] vb=3265 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->102,61 at 214,122
+[iaudit] vb=3265 flagged=4 of 183 draws
+[iaudit] vb=3271 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3271 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3271 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3271 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3271 flagged=4 of 183 draws
+[iaudit] vb=3277 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3277 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3277 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3277 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3277 flagged=4 of 183 draws
+[iaudit] vb=3281 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->357,0 at 214,61
+[iaudit] vb=3281 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->357,61 at 214,122
+[iaudit] vb=3281 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->357,0 at 214,61
+[iaudit] vb=3281 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->357,61 at 214,122
+[iaudit] vb=3281 flagged=4 of 183 draws
+[iaudit] vb=3589 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,0->153,168 at 214,61
+[iaudit] vb=3589 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,61->153,229 at 214,122
+[iaudit] vb=3589 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,0->153,168 at 214,61
+[iaudit] vb=3589 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,61->153,229 at 214,122
+[iaudit] vb=3589 flagged=4 of 183 draws
+[iaudit] vb=3595 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=3595 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=3595 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=3595 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=3595 flagged=4 of 183 draws
+[perf] quadros 3002-3601: trabalho medio 10.6 ms (94 fps possiveis), p99 18.5 ms, pior 30.3 ms, atraso max 15 ms, atrasados: 0 (0.0%)
+[iaudit] vb=3601 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=3601 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=3601 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=3601 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=3601 flagged=4 of 183 draws
+[iaudit] vb=3607 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=3607 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=3607 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=3607 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=3607 flagged=4 of 183 draws
+[iaudit] vb=3613 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=3613 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=3613 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=3613 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=3613 flagged=4 of 183 draws
+[iaudit] vb=3619 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=3619 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=3619 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=3619 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=3619 flagged=4 of 183 draws
+[iaudit] vb=3625 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=3625 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=3625 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=3625 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=3625 flagged=4 of 183 draws
+[iaudit] vb=3631 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=3631 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=3631 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=3631 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=3631 flagged=4 of 183 draws
+[iaudit] vb=3635 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->408,168 at 214,61
+[iaudit] vb=3635 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->408,229 at 214,122
+[iaudit] vb=3635 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->408,168 at 214,61
+[iaudit] vb=3635 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->408,229 at 214,122
+[iaudit] vb=3635 flagged=4 of 183 draws
+[iaudit] vb=3669 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,168->255,84 at 214,61
+[iaudit] vb=3669 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,229->255,145 at 214,122
+[iaudit] vb=3669 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,168->255,84 at 214,61
+[iaudit] vb=3669 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,229->255,145 at 214,122
+[iaudit] vb=3669 flagged=4 of 183 draws
+[iaudit] vb=3673 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=3673 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=3673 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=3673 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=3673 flagged=4 of 183 draws
+[iaudit] vb=3679 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3679 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3679 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3679 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3679 flagged=4 of 183 draws
+[iaudit] vb=3685 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=3685 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=3685 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=3685 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=3685 flagged=4 of 183 draws
+[iaudit] vb=3691 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=3691 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=3691 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=3691 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=3691 flagged=4 of 183 draws
+[iaudit] vb=3697 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3697 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3697 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3697 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3697 flagged=4 of 183 draws
+[iaudit] vb=3703 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=3703 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=3703 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=3703 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=3703 flagged=4 of 183 draws
+[iaudit] vb=3709 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->51,168 at 214,61
+[iaudit] vb=3709 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->51,229 at 214,122
+[iaudit] vb=3709 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->51,168 at 214,61
+[iaudit] vb=3709 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->51,229 at 214,122
+[iaudit] vb=3709 flagged=4 of 183 draws
+[iaudit] vb=3727 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->459,0 at 214,61
+[iaudit] vb=3727 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->459,61 at 214,122
+[iaudit] vb=3727 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->459,0 at 214,61
+[iaudit] vb=3727 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->459,61 at 214,122
+[iaudit] vb=3727 flagged=4 of 183 draws
+[iaudit] vb=3729 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,0->102,0 at 214,61
+[iaudit] vb=3729 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,61->102,61 at 214,122
+[iaudit] vb=3729 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,0->102,0 at 214,61
+[iaudit] vb=3729 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,61->102,61 at 214,122
+[iaudit] vb=3729 flagged=4 of 183 draws
+[iaudit] vb=3733 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3733 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3733 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3733 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3733 flagged=4 of 183 draws
+[iaudit] vb=3737 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->510,0 at 214,61
+[iaudit] vb=3737 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->510,61 at 214,122
+[iaudit] vb=3737 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->510,0 at 214,61
+[iaudit] vb=3737 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->510,61 at 214,122
+[iaudit] vb=3737 flagged=4 of 183 draws
+[iaudit] vb=3739 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3739 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3739 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3739 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3739 flagged=4 of 183 draws
+[iaudit] vb=3745 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3745 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3745 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3745 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3745 flagged=4 of 183 draws
+[iaudit] vb=3751 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3751 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3751 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3751 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3751 flagged=4 of 183 draws
+[perf] quadro pesado 3756: 25.8 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 3756: jogo (CPU) 0.2 ms | GE 0.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 25.6 ms (inclui a espera do vblank)
+[iaudit] vb=3757 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=3757 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=3757 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,84->408,0 at 214,61
+[iaudit] vb=3757 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,145->408,61 at 214,122
+[iaudit] vb=3757 flagged=4 of 183 draws
+[perf] quadro pesado 3760: 26.2 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 3760: jogo (CPU) 0.5 ms | GE 0.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 25.8 ms (inclui a espera do vblank)
+[iaudit] vb=3763 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=3763 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=3763 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=3763 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=3763 flagged=4 of 183 draws
+[perf] quadro pesado 3766: 26.7 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 3766: jogo (CPU) 0.2 ms | GE 0.0 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 26.5 ms (inclui a espera do vblank)
+[iaudit] vb=3769 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3769 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3769 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3769 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3769 flagged=4 of 183 draws
+[iaudit] vb=3775 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3775 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3775 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3775 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3775 flagged=4 of 183 draws
+[iaudit] vb=3781 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3781 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3781 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3781 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3781 flagged=4 of 183 draws
+[iaudit] vb=3787 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3787 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3787 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3787 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3787 flagged=4 of 183 draws
+[iaudit] vb=3793 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,84->204,84 at 214,61
+[iaudit] vb=3793 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,145->204,145 at 214,122
+[iaudit] vb=3793 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,84->204,84 at 214,61
+[iaudit] vb=3793 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,145->204,145 at 214,122
+[iaudit] vb=3793 flagged=4 of 183 draws
+[iaudit] vb=3815 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,84->408,0 at 214,61
+[iaudit] vb=3815 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,145->408,61 at 214,122
+[iaudit] vb=3815 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,84->408,0 at 214,61
+[iaudit] vb=3815 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,145->408,61 at 214,122
+[iaudit] vb=3815 flagged=4 of 183 draws
+[iaudit] vb=3817 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=3817 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=3817 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,0->459,0 at 214,61
+[iaudit] vb=3817 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,61->459,61 at 214,122
+[iaudit] vb=3817 flagged=4 of 183 draws
+[iaudit] vb=3823 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3823 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3823 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 459,0->510,0 at 214,61
+[iaudit] vb=3823 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 459,61->510,61 at 214,122
+[iaudit] vb=3823 flagged=4 of 183 draws
+[iaudit] vb=3829 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3829 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3829 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3829 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3829 flagged=4 of 183 draws
+[iaudit] vb=3835 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3835 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3835 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3835 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3835 flagged=4 of 183 draws
+[iaudit] vb=3841 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3841 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3841 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,84->153,84 at 214,61
+[iaudit] vb=3841 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,145->153,145 at 214,122
+[iaudit] vb=3841 flagged=4 of 183 draws
+[iaudit] vb=3845 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->51,0 at 214,61
+[iaudit] vb=3845 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->51,61 at 214,122
+[iaudit] vb=3845 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,84->51,0 at 214,61
+[iaudit] vb=3845 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,145->51,61 at 214,122
+[iaudit] vb=3845 flagged=4 of 183 draws
+[iaudit] vb=3849 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3849 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3849 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3849 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3849 flagged=4 of 183 draws
+[iaudit] vb=3853 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3853 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3853 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3853 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3853 flagged=4 of 183 draws
+[iaudit] vb=3857 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3857 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3857 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=3857 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=3857 flagged=4 of 183 draws
+[iaudit] vb=3861 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=3861 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=3861 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=3861 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=3861 flagged=4 of 183 draws
+[iaudit] vb=3865 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=3865 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=3865 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=3865 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=3865 flagged=4 of 183 draws
+[iaudit] vb=3869 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=3869 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=3869 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=3869 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=3869 flagged=4 of 183 draws
+[iaudit] vb=3873 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3873 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3873 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=3873 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=3873 flagged=4 of 183 draws
+[iaudit] vb=3877 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3877 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3877 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=3877 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=3877 flagged=4 of 183 draws
+[iaudit] vb=3879 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->510,0 at 214,61
+[iaudit] vb=3879 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->510,61 at 214,122
+[iaudit] vb=3879 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->510,0 at 214,61
+[iaudit] vb=3879 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->510,61 at 214,122
+[iaudit] vb=3879 flagged=4 of 183 draws
+[iaudit] vb=3881 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3881 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3881 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,0->51,84 at 214,61
+[iaudit] vb=3881 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,61->51,145 at 214,122
+[iaudit] vb=3881 flagged=4 of 183 draws
+[iaudit] vb=3885 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3885 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3885 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 51,84->102,84 at 214,61
+[iaudit] vb=3885 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 51,145->102,145 at 214,122
+[iaudit] vb=3885 flagged=4 of 183 draws
+[iaudit] vb=3887 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->459,84 at 214,61
+[iaudit] vb=3887 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->459,145 at 214,122
+[iaudit] vb=3887 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 102,84->459,84 at 214,61
+[iaudit] vb=3887 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 102,145->459,145 at 214,122
+[iaudit] vb=3887 flagged=4 of 183 draws
+[iaudit] vb=3889 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3889 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3889 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3889 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3889 flagged=4 of 183 draws
+[iaudit] vb=3895 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=3895 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=3895 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 510,84->255,84 at 214,61
+[iaudit] vb=3895 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 510,145->255,145 at 214,122
+[iaudit] vb=3895 flagged=4 of 183 draws
+[iaudit] vb=3901 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=3901 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=3901 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=3901 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=3901 flagged=4 of 183 draws
+[iaudit] vb=3907 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3907 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3907 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=3907 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=3907 flagged=4 of 183 draws
+[iaudit] vb=3913 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=3913 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=3913 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=3913 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=3913 flagged=4 of 183 draws
+[iaudit] vb=3919 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=3919 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=3919 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 408,84->459,84 at 214,61
+[iaudit] vb=3919 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 408,145->459,145 at 214,122
+[iaudit] vb=3919 flagged=4 of 183 draws
+[iaudit] vb=3925 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3925 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3925 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 459,84->510,84 at 214,61
+[iaudit] vb=3925 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 459,145->510,145 at 214,122
+[iaudit] vb=3925 flagged=4 of 183 draws
+[iaudit] vb=3931 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,84->102,168 at 214,61
+[iaudit] vb=3931 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,145->102,229 at 214,122
+[iaudit] vb=3931 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 510,84->102,168 at 214,61
+[iaudit] vb=3931 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 510,145->102,229 at 214,122
+[iaudit] vb=3931 flagged=4 of 183 draws
+[iaudit] vb=3933 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->408,168 at 214,61
+[iaudit] vb=3933 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->408,229 at 214,122
+[iaudit] vb=3933 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->408,168 at 214,61
+[iaudit] vb=3933 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->408,229 at 214,122
+[iaudit] vb=3933 flagged=4 of 183 draws
+[iaudit] vb=4001 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,168->102,168 at 214,61
+[iaudit] vb=4001 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,229->102,229 at 214,122
+[iaudit] vb=4001 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,168->102,168 at 214,61
+[iaudit] vb=4001 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,229->102,229 at 214,122
+[iaudit] vb=4001 flagged=4 of 183 draws
+[iaudit] vb=4003 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=4003 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=4003 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=4003 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=4003 flagged=4 of 183 draws
+[iaudit] vb=4009 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=4009 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=4009 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=4009 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=4009 flagged=4 of 183 draws
+[iaudit] vb=4015 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=4015 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=4015 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=4015 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=4015 flagged=4 of 183 draws
+[iaudit] vb=4021 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=4021 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=4021 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=4021 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=4021 flagged=4 of 183 draws
+[iaudit] vb=4025 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->408,168 at 214,61
+[iaudit] vb=4025 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->408,229 at 214,122
+[iaudit] vb=4025 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->408,168 at 214,61
+[iaudit] vb=4025 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->408,229 at 214,122
+[iaudit] vb=4025 flagged=4 of 183 draws
+[iaudit] vb=4043 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,168->255,84 at 214,61
+[iaudit] vb=4043 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,229->255,145 at 214,122
+[iaudit] vb=4043 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,168->255,84 at 214,61
+[iaudit] vb=4043 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,229->255,145 at 214,122
+[iaudit] vb=4043 flagged=4 of 183 draws
+[iaudit] vb=4045 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=4045 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=4045 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=4045 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=4045 flagged=4 of 183 draws
+[iaudit] vb=4051 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=4051 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=4051 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=4051 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=4051 flagged=4 of 183 draws
+[iaudit] vb=4057 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,84->51,168 at 214,61
+[iaudit] vb=4057 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,145->51,229 at 214,122
+[iaudit] vb=4057 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,84->51,168 at 214,61
+[iaudit] vb=4057 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,145->51,229 at 214,122
+[iaudit] vb=4057 flagged=4 of 183 draws
+[perf] quadro pesado 4095: 30.6 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 4095: jogo (CPU) 1.0 ms | GE 3.1 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 26.5 ms (inclui a espera do vblank)
+[perf] quadros 3602-4201: trabalho medio 11.5 ms (87 fps possiveis), p99 18.7 ms, pior 30.6 ms, atraso max 14 ms, atrasados: 0 (0.0%)
+[iaudit] vb=4311 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->255,84 at 214,61
+[iaudit] vb=4311 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->255,145 at 214,122
+[iaudit] vb=4311 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,168->255,84 at 214,61
+[iaudit] vb=4311 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,229->255,145 at 214,122
+[iaudit] vb=4311 flagged=4 of 183 draws
+[iaudit] vb=4315 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=4315 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=4315 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,84->306,84 at 214,61
+[iaudit] vb=4315 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,145->306,145 at 214,122
+[iaudit] vb=4315 flagged=4 of 183 draws
+[iaudit] vb=4321 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=4321 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=4321 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 306,84->357,84 at 214,61
+[iaudit] vb=4321 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 306,145->357,145 at 214,122
+[iaudit] vb=4321 flagged=4 of 183 draws
+[iaudit] vb=4327 cur 60 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=4327 cur 61 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=4327 cur 64 tex=2b 512x256 UV w 51->51 h 61->61 uv 357,84->408,84 at 214,61
+[iaudit] vb=4327 cur 65 tex=2b 512x256 UV w 51->51 h 23->23 uv 357,145->408,145 at 214,122
+[iaudit] vb=4327 flagged=4 of 183 draws
+[iaudit] vb=4329 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,84->255,168 at 214,61
+[iaudit] vb=4329 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,145->255,229 at 214,122
+[iaudit] vb=4329 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,84->255,168 at 214,61
+[iaudit] vb=4329 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,145->255,229 at 214,122
+[iaudit] vb=4329 flagged=4 of 183 draws
+[iaudit] vb=4333 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=4333 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=4333 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->306,168 at 214,61
+[iaudit] vb=4333 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->306,229 at 214,122
+[iaudit] vb=4333 flagged=4 of 183 draws
+[iaudit] vb=4339 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=4339 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=4339 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,168->357,168 at 214,61
+[iaudit] vb=4339 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,229->357,229 at 214,122
+[iaudit] vb=4339 flagged=4 of 183 draws
+[iaudit] vb=4345 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=4345 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=4345 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,168->102,168 at 214,61
+[iaudit] vb=4345 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,229->102,229 at 214,122
+[iaudit] vb=4345 flagged=4 of 183 draws
+[iaudit] vb=4351 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=4351 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=4351 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=4351 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=4351 flagged=4 of 183 draws
+[iaudit] vb=4357 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=4357 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=4357 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=4357 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=4357 flagged=4 of 183 draws
+[iaudit] vb=4359 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->408,168 at 214,61
+[iaudit] vb=4359 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->408,229 at 214,122
+[iaudit] vb=4359 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->408,168 at 214,61
+[iaudit] vb=4359 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->408,229 at 214,122
+[iaudit] vb=4359 flagged=4 of 183 draws
+[iaudit] vb=4367 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,168->51,0 at 214,61
+[iaudit] vb=4367 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,229->51,61 at 214,122
+[iaudit] vb=4367 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 408,168->51,0 at 214,61
+[iaudit] vb=4367 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 408,229->51,61 at 214,122
+[iaudit] vb=4367 flagged=4 of 183 draws
+[iaudit] vb=4369 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=4369 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=4369 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->102,0 at 214,61
+[iaudit] vb=4369 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->102,61 at 214,122
+[iaudit] vb=4369 flagged=4 of 183 draws
+[iaudit] vb=4375 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=4375 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=4375 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,0->153,0 at 214,61
+[iaudit] vb=4375 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,61->153,61 at 214,122
+[iaudit] vb=4375 flagged=4 of 183 draws
+[iaudit] vb=4381 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=4381 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=4381 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,0->204,0 at 214,61
+[iaudit] vb=4381 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,61->204,61 at 214,122
+[iaudit] vb=4381 flagged=4 of 183 draws
+[iaudit] vb=4385 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=4385 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=4385 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,0->255,0 at 214,61
+[iaudit] vb=4385 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,61->255,61 at 214,122
+[iaudit] vb=4385 flagged=4 of 183 draws
+[iaudit] vb=4389 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=4389 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=4389 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,0->306,0 at 214,61
+[iaudit] vb=4389 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,61->306,61 at 214,122
+[iaudit] vb=4389 flagged=4 of 183 draws
+[iaudit] vb=4393 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=4393 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=4393 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 306,0->51,0 at 214,61
+[iaudit] vb=4393 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 306,61->51,61 at 214,122
+[iaudit] vb=4393 flagged=4 of 183 draws
+[iaudit] vb=4395 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->357,0 at 214,61
+[iaudit] vb=4395 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->357,61 at 214,122
+[iaudit] vb=4395 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 51,0->357,0 at 214,61
+[iaudit] vb=4395 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 51,61->357,61 at 214,122
+[iaudit] vb=4395 flagged=4 of 183 draws
+[iaudit] vb=4415 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,0->102,168 at 214,61
+[iaudit] vb=4415 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,61->102,229 at 214,122
+[iaudit] vb=4415 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 357,0->102,168 at 214,61
+[iaudit] vb=4415 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 357,61->102,229 at 214,122
+[iaudit] vb=4415 flagged=4 of 183 draws
+[iaudit] vb=4417 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=4417 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=4417 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 102,168->153,168 at 214,61
+[iaudit] vb=4417 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 102,229->153,229 at 214,122
+[iaudit] vb=4417 flagged=4 of 183 draws
+[perf] quadro pesado 4421: 32.9 ms (texturas criadas na GPU: 0, 0 MB, 0.0 ms = memoria 0.0 + copia 0.0; esperando PNGs: 0.0 ms; pipelines 0.0 ms; esperando a GPU 0.0 ms)
+[perf] esperas neste quadro: trava da GPU 0.0 ms, fila do Vulkan 0.0 ms
+[perf] divisao 4421: jogo (CPU) 2.2 ms | GE 25.1 | janela 0.0 | controle 0.0 | apresentacao do quadro anterior 5.7 ms (inclui a espera do vblank)
+[iaudit] vb=4423 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=4423 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=4423 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 153,168->204,168 at 214,61
+[iaudit] vb=4423 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 153,229->204,229 at 214,122
+[iaudit] vb=4423 flagged=4 of 183 draws
+[iaudit] vb=4429 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=4429 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=4429 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 204,168->255,168 at 214,61
+[iaudit] vb=4429 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 204,229->255,229 at 214,122
+[iaudit] vb=4429 flagged=4 of 183 draws
+[iaudit] vb=4431 cur 60 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->408,168 at 214,61
+[iaudit] vb=4431 cur 61 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->408,229 at 214,122
+[iaudit] vb=4431 cur 64 tex=3f 512x256 UV w 51->51 h 61->61 uv 255,168->408,168 at 214,61
+[iaudit] vb=4431 cur 65 tex=3f 512x256 UV w 51->51 h 23->23 uv 255,229->408,229 at 214,122
+[iaudit] vb=4431 flagged=4 of 183 draws
+[perf] quadros 4202-4801: trabalho medio 10.8 ms (93 fps possiveis), p99 19.3 ms, pior 32.9 ms, atraso max 16 ms, atrasados: 0 (0.0%)
+[perf] sessao: 4808 quadros, trabalho medio 10.6 ms (95 fps possiveis), atraso max 250 ms, atrasados: 158 (3.3%)

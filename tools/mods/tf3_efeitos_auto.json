@@ -1,0 +1,221 @@
+{
+ "6935": {
+  "like": 5330,
+  "zone": "grave",
+  "filter": {
+   "monster": true,
+   "name_has": "Ancient Gear"
+  },
+  "name": "Ancient Gear Workshop"
+ },
+ "6995": {
+  "like": 6572,
+  "zone": "hand",
+  "filter": {
+   "monster": true,
+   "level_min": 5,
+   "normal": true
+  },
+  "name": "Ancient Rules"
+ },
+ "7013": {
+  "like": 4989,
+  "zone": "grave_summon",
+  "filter": {
+   "monster": true,
+   "normal": true
+  },
+  "name": "Birthright"
+ },
+ "7220": {
+  "like": 5328,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "level_min": 5,
+   "normal": true
+  },
+  "name": "Summoner's Art"
+ },
+ "7453": {
+  "like": 5330,
+  "zone": "grave",
+  "filter": {
+   "monster": true,
+   "attribute": "dark",
+   "atk_max": 1500
+  },
+  "name": "Dark Eruption"
+ },
+ "7460": {
+  "like": 5328,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "level_max": 4,
+   "name_has": "Gladiator Beast"
+  },
+  "name": "Gladiator Proving Ground"
+ },
+ "7754": {
+  "like": 4989,
+  "zone": "grave_summon",
+  "filter": {
+   "monster": true,
+   "level_max": 2
+  },
+  "name": "Graceful Revival"
+ },
+ "7902": {
+  "like": 6572,
+  "zone": "hand",
+  "filter": {
+   "monster": true,
+   "level_max": 2,
+   "type": "plant"
+  },
+  "name": "Seed of Deception"
+ },
+ "7125": {
+  "like": 4310,
+  "name": "Lucky Iron Axe"
+ },
+ "7152": {
+  "like": 4308,
+  "name": "Sword of Dark Rites"
+ },
+ "7446": {
+  "like": 4310,
+  "name": "Vicious Claw"
+ },
+ "7691": {
+  "like": 4310,
+  "name": "Synchro Boost"
+ },
+ "6970": {
+  "like": 4930,
+  "trigger_like": 4930,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "level_max": 3,
+   "name_has": "Six Samurai"
+  },
+  "name": "Shien's Footsoldier"
+ },
+ "7290": {
+  "like": 4930,
+  "trigger_like": 4930,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "level_max": 4,
+   "name_has": "Gladiator Beast"
+  },
+  "name": "Test Ape"
+ },
+ "7818": {
+  "like": 6506,
+  "trigger_like": 6506,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "def_min": 200,
+   "def_max": 200
+  },
+  "name": "Flamvell Paun"
+ },
+ "7892": {
+  "like": 4054,
+  "trigger_like": 4054,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "type": "plant",
+   "def_max": 1000
+  },
+  "name": "Botanical Girl"
+ },
+ "7545": {
+  "like": 5769,
+  "trigger_like": 5769,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "level_max": 4,
+   "type": "reptile",
+   "name_has": "Worm"
+  },
+  "name": "Worm Cartaros",
+  "trigger_event": "summon"
+ },
+ "7809": {
+  "like": 6151,
+  "trigger_like": 6151,
+  "zone": "deck",
+  "filter": {
+   "monster": true,
+   "level_min": 3,
+   "level_max": 3,
+   "name_has": "Genex",
+   "normal": false
+  },
+  "name": "Genex Power Planner",
+  "trigger_event": "summon"
+ },
+ "6936": {
+  "like": 6327,
+  "trigger_like": 6506,
+  "lp": {
+   "self": 800,
+   "opp": 800
+  },
+  "name": "Stray Asmodian"
+ },
+ "6937": {
+  "like": 6327,
+  "trigger_like": 6506,
+  "lp": {
+   "self": -500,
+   "opp": -500
+  },
+  "name": "Abaki"
+ },
+ "6938": {
+  "like": 6502,
+  "trigger_like": 6151,
+  "draw": {
+   "self": 1
+  },
+  "name": "Flame Ogre",
+  "trigger_event": "summon"
+ },
+ "7527": {
+  "like": 6502,
+  "trigger_like": 6506,
+  "draw": {
+   "self": 1
+  },
+  "name": "Blizzed, Guard of the Ice Barrier"
+ },
+ "6842": {
+  "like": 4310,
+  "name": "Ancient Gear Tank"
+ },
+ "7000": {
+  "like": 4310,
+  "name": "Legendary Ebon Steed"
+ },
+ "7309": {
+  "like": 4310,
+  "name": "Gladiator Beast's Battle Gladius"
+ },
+ "7390": {
+  "like": 4310,
+  "name": "Crystal Release"
+ },
+ "7749": {
+  "like": 4310,
+  "name": "Lightsworn Sabre"
+ }
+}

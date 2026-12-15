@@ -1,0 +1,55 @@
+/build/
+/.vs/
+/.idea/
+*.user
+*.suo
+/gen/
+ref/
+/ms0/
+__pycache__/
+*.pyc
+*.bmp
+*.exe
+*.o
+/mods/
+/jogo/
+texcache/
+texturas_recentes.txt
+texturas_recentes.txt.bak*
+texturas_despejo/
+# runtime files the root install writes next to the exe
+/cheats.ini
+/tagforce_vk_keys.txt
+
+# Local-only files (maintainer notes, agent instructions, internal docs, hooks, local game data)
+/HANDOFF*
+/AGENTS.md
+/CLAUDE.md
+/CONTEXT.md
+/docs/adr/
+/docs/agents/
+/docs/internal/
+/tools/check_docs.sh
+/tools/build/exportar_publico.py
+/tools/githooks/
+/public_clone/
+/assets/icon/
+/logs/
+/tagforce_recomp.ini
+/tagforce_vk_cache.bin
+/assets/reference/
+/yugioh.png
+
+# Leftovers of a local package/run in the project root
+/START HERE.txt
+/FFMPEG-LGPL.txt
+/*.dll
+/tcc/
+/include/
+/tools/python/
+/tools/translator_version.txt
+/.gitattributes
+
+# Yugi mod: work in progress, kept local only
+/plugins/src/Yugi/
+/tools/mods/mod_yugi_portrait.py

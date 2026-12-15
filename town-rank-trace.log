@@ -1,0 +1,878 @@
+[town-rank] BUILD_ID=20261208-232102-525-p10676 EXE=C:\Users\Davi Tito\Downloads\tagforcerecomp-preview-0.6.0\TagForceRecomp.exe LOG=C:\Users\Davi Tito\Downloads\tagforcerecomp-preview-0.6.0\town-rank-trace.log
+[town-rank] HOOK name=libfield.TownMenuText addr=0x091ef168 result=OK
+[native-ui] libfield panel state=0 flowStep=0 done=0 caller=0883c1a0
+[native-ui] libfield panel state=0 flowStep=1 done=0 caller=0883c1a0
+[native-ui] libfield panel state=0 flowStep=5 done=0 caller=0883c1a0
+[native-ui] libfield panel state=0 flowStep=6 done=0 caller=0883c1a0
+[native-ui] libfield panel state=0 flowStep=11 done=0 caller=0883c1a0
+[town-rank] PDA OPEN source=flow step=11 cursor=1
+[native-ui] libfield panel state=0 flowStep=12 done=0 caller=0883c1a0
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=1 result=0 step=12->12 active=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=51 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc80 dispatched=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=51 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc80 dispatched=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=54 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dcb4 dispatched=1
+[town-rank] native text id=51 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc80 dispatched=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=54 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dcb4 dispatched=1
+[town-rank] native text id=51 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc80 dispatched=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=55 caller=091e0d40 replaced active=1 step=12 archive=0991d520 result=09715550 text="Ranking da Ilha"
+[town-rank] native text id=54 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dcb4 dispatched=1
+[town-rank] native text id=51 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc80 dispatched=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] native text id=53 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=59 caller=091e0bf4 original active=1 step=12 archive=0991d520 result=0991dd94 dispatched=1
+[town-rank] native text id=55 caller=091e0d40 replaced active=1 step=12 archive=0991d520 result=09715550 text="Ranking da Ilha"
+[town-rank] native text id=54 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dcb4 dispatched=1
+[town-rank] native text id=51 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc80 dispatched=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] selected row text cursor=2 id=53 caller=091e0cdc
+[town-rank] native text id=53 caller=091e0cdc original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[town-rank] native text id=49 caller=091e0698 original active=1 step=12 archive=0991d520 result=0991dc62 dispatched=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] native text id=59 caller=091e0bf4 original active=1 step=12 archive=0991d520 result=0991dd94 dispatched=1
+[town-rank] native text id=55 caller=091e0d40 replaced active=1 step=12 archive=0991d520 result=09715550 text="Ranking da Ilha"
+[town-rank] native text id=54 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dcb4 dispatched=1
+[town-rank] native text id=51 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc80 dispatched=1
+[town-rank] native text id=50 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc74 dispatched=1
+[town-rank] native text id=52 caller=091e0d40 original active=1 step=12 archive=0991d520 result=0991dc92 dispatched=1
+[town-rank] selected row text cursor=3 id=53 caller=091e0cdc
+[town-rank] native text id=53 caller=091e0cdc original active=1 step=12 archive=0991d520 result=0991dca0 dispatched=1
+[hook] quadro 1542: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1544: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1546: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=52 caller=091e0cdc
+[hook] quadro 1548: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1550: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1552: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1554: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1556: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1558: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=50 caller=091e0cdc
+[hook] quadro 1560: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1562: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1564: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1566: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1568: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1570: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=51 caller=091e0cdc
+[hook] quadro 1572: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1574: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1576: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1578: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1580: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=54 caller=091e0cdc
+[hook] quadro 1582: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1584: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1586: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1588: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1590: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=55 caller=091e0cdc
+[hook] quadro 1592: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1594: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1596: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1598: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1600: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1602: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1604: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1606: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1608: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1610: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1612: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1614: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1616: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1618: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1620: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1622: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1624: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1626: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] End Game selection intercepted before TownMenuChoice cursor=3 textId=55 input=confirm
+[town-rank] RANKING WINDOW OPEN frame=0 transition=none
+[native-ui] libfield panel state=0 flowStep=24 done=0 caller=0883c1a0
+[town-rank] RANKING DRAW cursor=3
+[town-rank] RANKING CLOSE requested input=Circle
+[town-rank] RANKING CLOSE complete
+[native-ui] libfield panel state=0 flowStep=12 done=0 caller=0883c1a0
+[hook] quadro 1680: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1682: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1684: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1686: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1688: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1690: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1692: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=54 caller=091e0cdc
+[hook] quadro 1694: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1696: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1698: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1700: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1702: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1704: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1706: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=51 caller=091e0cdc
+[hook] quadro 1708: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1710: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1712: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1714: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1716: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=50 caller=091e0cdc
+[hook] quadro 1718: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1720: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1722: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1724: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1726: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=52 caller=091e0cdc
+[hook] quadro 1728: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1730: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1732: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1734: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1736: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1738: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1740: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1742: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1744: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1746: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1748: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1750: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1752: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1754: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1756: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1758: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1760: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1762: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1764: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1766: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] native confirm cursor=3 textId=52 result=0 step=12
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1768: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1770: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1772: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1774: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1776: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1778: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1780: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1782: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1784: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1786: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1788: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1790: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1792: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=2 id=52 caller=091e0cdc
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=52 caller=091e0cdc
+[hook] quadro 1856: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=50 caller=091e0cdc
+[hook] quadro 1858: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1860: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1862: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1864: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1866: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1868: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1870: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1872: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1874: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1876: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1878: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1880: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1882: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1884: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1886: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1888: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1890: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1892: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1894: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] native confirm cursor=3 textId=50 result=0 step=12
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1896: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1898: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1900: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1902: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1904: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1906: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1908: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1910: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1912: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1914: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1916: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1918: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1920: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 1922: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1924: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1926: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1928: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1930: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1932: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1934: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1936: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1938: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1940: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1942: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1944: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1946: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1948: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1950: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1952: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1954: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1956: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1958: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1960: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1962: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1964: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1966: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1968: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1970: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1972: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1974: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1976: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1978: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1980: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1982: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1984: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1986: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1988: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1990: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1992: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1994: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1996: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[hook] quadro 1998: 091e59b4(091faa00, 00000000, 00000000, 00000000) ra=091e0078 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=6 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=2 id=50 caller=091e0cdc
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=50 caller=091e0cdc
+[hook] quadro 2026: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2028: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2030: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2032: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2034: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2036: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2038: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2040: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2042: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2044: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2046: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2048: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2050: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=51 caller=091e0cdc
+[hook] quadro 2052: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2054: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2056: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2058: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2060: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=54 caller=091e0cdc
+[hook] quadro 2062: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2064: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2066: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2068: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2070: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2072: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=55 caller=091e0cdc
+[hook] quadro 2074: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2076: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2078: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2080: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2082: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2084: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2086: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2088: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2090: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] End Game selection intercepted before TownMenuChoice cursor=3 textId=55 input=confirm
+[town-rank] RANKING WINDOW OPEN frame=0 transition=none
+[native-ui] libfield panel state=0 flowStep=24 done=0 caller=0883c1a0
+[town-rank] RANKING DRAW cursor=3
+[town-rank] RANKING CLOSE requested input=Circle
+[town-rank] RANKING CLOSE complete
+[native-ui] libfield panel state=0 flowStep=12 done=0 caller=0883c1a0
+[hook] quadro 2324: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2326: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2328: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2330: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2332: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2334: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2336: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2338: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2340: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2342: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2344: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=54 caller=091e0cdc
+[hook] quadro 2346: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2348: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2350: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2352: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2354: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2356: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=51 caller=091e0cdc
+[hook] quadro 2358: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2360: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2362: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2364: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2366: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=50 caller=091e0cdc
+[hook] quadro 2368: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2370: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2372: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2374: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2376: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2378: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=52 caller=091e0cdc
+[hook] quadro 2380: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2382: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2384: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2386: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2388: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2390: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2392: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2394: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2396: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2398: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2400: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] native confirm cursor=3 textId=52 result=0 step=12
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2402: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2404: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2406: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2408: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2410: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2412: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2414: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2416: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2418: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2420: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2422: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2424: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2426: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=4 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=2 id=52 caller=091e0cdc
+[town-rank] TownMenuChoice cursor=2 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=3 id=52 caller=091e0cdc
+[hook] quadro 2754: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2756: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[hook] quadro 2758: 091e4f30(091faa00, 00000000, 00000000, 00000000) ra=091e0068 sp=09fbf9a0
+[town-rank] TownMenuChoice cursor=3 result=0 step=12->12 active=1
+[town-rank] selected row text cursor=11 id=52 caller=091e0cdc
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=0 step=12->12 active=1
+[town-rank] TownMenuChoice cursor=11 result=1 step=12->12 active=1
+[native-ui] libfield panel state=0 flowStep=0 done=0 caller=0883c1a0
+[native-ui] libfield panel state=0 flowStep=1 done=0 caller=0883c1a0

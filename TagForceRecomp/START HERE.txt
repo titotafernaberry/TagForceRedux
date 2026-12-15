@@ -1,0 +1,10 @@
+Tag Force Recomp - 0.6.0
+
+1. Run TagForceRecomp.exe.
+2. Click "Select ISO..." and pick YOUR OWN copy of Yu-Gi-Oh! GX Tag Force (European release, ULES-00600).
+3. Click "Install and play". The first run copies the game files and prepares the game (a few minutes, only once).
+   Next time just click "Play"; the ISO is not needed any more.
+
+Nothing from the game is included in this download; everything is made on your computer from your own copy.
+Mods are a separate download (TagForceRecomp-Mods zip of the same release): copy its mods folder next to the exe.
+This is an early preview: see docs/PREVIEW.md. Do not move TagForceRecomp.exe out of this folder.
