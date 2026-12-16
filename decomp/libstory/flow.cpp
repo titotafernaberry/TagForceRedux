@@ -4,6 +4,7 @@
 #include "../common/swap.h"
 #include "../common/ehsys.h"
 #include "../common/campaign_stats.h"
+#include "../common/academy_rank.h"
 #include "story_data.h"
 #include "story_functions.h"
 #include <string.h>
@@ -68,6 +69,7 @@ constexpr uint32_t kPlaceMenuCallbacks[2] = {0x08F0911C, 0x08F09124};
 constexpr uint32_t kPlaceBeforeBreak = 0x20, kPlaceInStoryPhase = 0x24;     /* places added by the flags */
 constexpr uint32_t kHolidayPlaces[13] = {1, 3, 4, 0xC, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1D, 0x1E, 0x1F};   /* then 0x24 twice */
 constexpr int32_t kHolidayPlaceCount = 15;
+bool gResumeAtRa = false;
 void swap_PlaceMenu(SwapCtx &x) {
     const int32_t player = (int32_t)x.callLocal(fn::PlayerCharacter);
     GuestStack block(x, 272);
@@ -82,7 +84,8 @@ void swap_PlaceMenu(SwapCtx &x) {
     }
     arguments[0] = block.addr();
     arguments[1] = kMenuCharacters;
-    arguments[2] = x.callLocal(fn::PlaceTextNumber, x.callLocal(fn::PlayerValue));
+    arguments[2] = gResumeAtRa ? academy_rank::kRaMapChoice : x.callLocal(fn::PlaceTextNumber, x.callLocal(fn::PlayerValue));
+    gResumeAtRa = false;
     arguments[3] = block.addr() + 72;
     arguments[5] = x.callLocal(fn::AfterFirstBreak);
     arguments[6] = x.addr(offsetOf(kPlaceMenuCallbacks[0]));
@@ -187,7 +190,11 @@ void swap_AdvanceTime(SwapCtx &x) {
     case 4: x.callLocal(fn::Fun08F044AC, value); break;
     case 5: x.callLocal(fn::Fun08F04544); break;
     case 6: x.callLocal(fn::Fun08F04418, value); break;
-    case 7: x.callLocal(fn::Fun08EFED34, 0xE); x.callLocal(fn::Fun08F04544); x.callLocal(fn::Fun08F044AC, 1); break;
+    case 7:
+        x.callLocal(fn::Fun08EFED34, academy_rank::resides_at_ra() ? academy_rank::kRaStoryPlace : 0xE);
+        x.callLocal(fn::Fun08F04544);
+        x.callLocal(fn::Fun08F044AC, 1);
+        break;
     case 8: x.callLocal(fn::Fun08F044D8); break;
     case 9: x.callLocal(fn::Fun08F04404, value); break;
     case 10: x.callLocal(fn::Fun08F044AC, 10); break;
@@ -230,7 +237,18 @@ void swap_Step(SwapCtx &x) {
     case 3: x.callLocal(fn::StepRunner03); break;
     case 4: x.callLocal(fn::StepRunner04); break;
     case 5: x.callLocal(fn::StepRunner05); break;
-    case 6: x.callLocal(fn::StepRunner06); break;
+    case 6:
+        // The original handler consumes the field's travel answer, fades
+        // out, and converts its map selection into the story place.
+        x.callLocal(fn::StepRunner06);
+        if (academy_rank::transfer_requested() && state.step != 6) {
+            constexpr uint32_t currentPlace = offsetOf(0x08EFED70);
+            if (state.step == kIdleStep && x.callLocal(currentPlace) == academy_rank::kRaStoryPlace)
+                academy_rank::start_arrival();
+            else
+                academy_rank::finish_arrival(false);
+        }
+        break;
     case 7: x.callLocal(fn::StepRunner07); break;
     case 8: x.callLocal(fn::SwitchModule, 0, 1); break;
     case 10: x.callLocal(fn::SwitchModule, 0, 0); break;
@@ -287,6 +305,8 @@ void swap_Start(SwapCtx &x) {
     if (x.callLocal(fn::LoadTables) == 0) { x.ret(0); return; }
     if (x.callLocal(fn::StoryMode) != 3) { x.callLocal(fn::FinishSoundLoads); x.callLocal(fn::StartVoiceScenes); }
     campaign_stats::begin_story((progress & kProgressNewStoryBit) == 0);
+    academy_rank::begin_campaign((progress & kProgressNewStoryBit) == 0);
+    gResumeAtRa = false;
     StepState &state = stepState(x);
     state.scene = kSceneAfterStart;
     x.callLocal(fn::SetFlag44D8, 0);
@@ -372,7 +392,12 @@ void swap_Start(SwapCtx &x) {
         x.callLocal(fn::Fun08F0E590);
         state.step = kStepLoaded;
         break; }
-    case 9: state.step = kStepMap; break;
+    case 9:
+        // Start the island map with the dorm selected and let its native
+        // entry handler initialize the area when the player confirms.
+        gResumeAtRa = academy_rank::resides_at_ra() && academy_rank::ra_uniform_available();
+        state.step = kStepMap;
+        break;
     default: prepareStartRecord(); state.step = kStepContinue; break;   /* modes 0, 1, 2 and above 9 */
     }
     x.callLocal(fn::SetStoryMode, 0);

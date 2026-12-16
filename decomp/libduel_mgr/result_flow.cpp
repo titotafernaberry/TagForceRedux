@@ -1,6 +1,7 @@
 /* Duel Result: how the screen starts (the rewards are computed here) and how the duel ends. */
 #include "result_screen.h"
 #include "../common/campaign_stats.h"
+#include "../common/academy_rank.h"
 #include <string.h>
 
 namespace duel_mgr {
@@ -15,9 +16,15 @@ constexpr int32_t kHighScoreBonus = 0x14, kChallengeBonus = 0x1e;
 }  // namespace
 
 void DuelResult::Start() {
-    /* The outcome is already available when the results screen starts. Record it here,
-     * once per results screen, instead of waiting for Finish during module teardown. */
-    campaign_stats::record_outcome(GetDuelOutcome());
+    const SettingsBlock &mode = settings();
+    const StartRequest &played = request();
+    const bool campaignDuel = academy_rank::campaign_active() && played.kind != 8 && mode.networkMode == 0;
+    // The engine stores single-duel results separately from the match tally.
+    const int outcome = campaignDuel && mode.resultMode != kResultModeWithOutcome
+        ? played.roundOutcome
+        : GetDuelOutcome();
+    campaign_stats::record_outcome(outcome);
+    if (campaignDuel) academy_rank::record_duel(outcome);
     const uint32_t heap = x_.callNid(kGetDuelHeap);
     const uint32_t block = ehsys::Alloc(x_, heap, sizeof(ResultScreen));
     x_.at<uint32_t>(kResultScreenPointer) = block;

@@ -2,6 +2,7 @@
 #include "hle.h"
 #include "mods.h"
 #include "../../decomp/common/campaign_stats.h"
+#include "../../decomp/common/academy_rank.h"
 #include <stdio.h>
 #include <string.h>
 #include <string>
@@ -65,6 +66,28 @@ static std::string protagonist_portrait_path(std::string path) {
 /* The personalized player GIMs have private filenames and live beside the loose
  * game files. They deliberately are not part of the disc index: that keeps the
  * game's sd_asuka entry untouched for Alexis NPCs. */
+static bool find_female_sprite(const char *name, std::string *hostPath) {
+    const char *directories[] = {
+        "jogo/PSP_GAME/USRDIR/field/sdchr/",
+        "TagForceRecomp/jogo/PSP_GAME/USRDIR/field/sdchr/",
+        "gen/pkg/TagForceRecomp/jogo/PSP_GAME/USRDIR/field/sdchr/",
+    };
+    for (const char *directory : directories) {
+        const std::string candidate = std::string(directory) + name;
+        DWORD attributes = GetFileAttributesA(candidate.c_str());
+        if (attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+            *hostPath = candidate;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool academy_rank::ra_uniform_available() {
+    std::string path;
+    return find_female_sprite("sd_ray_sla.gim", &path) && find_female_sprite("sd_ray_ver.gim", &path);
+}
+
 static bool female_sprite_overlay_path(const std::string &path, std::string *hostPath) {
     if (!campaign_stats::female_protagonist()) return false;
     std::string folded = path;
@@ -83,23 +106,16 @@ static bool female_sprite_overlay_path(const std::string &path, std::string *hos
     }
     if (!match) return false;
 
-    const char *candidates[] = {
-        "jogo/PSP_GAME/USRDIR/field/sdchr/",
-        "TagForceRecomp/jogo/PSP_GAME/USRDIR/field/sdchr/",
-        "gen/pkg/TagForceRecomp/jogo/PSP_GAME/USRDIR/field/sdchr/",
-    };
     const size_t slash = folded.find_last_of('/');
     if (slash == std::string::npos || slash + 1 >= folded.size()) return false;
     const std::string name = folded.substr(slash + 1);
-    for (const char *directory : candidates) {
-        const std::string candidate = std::string(directory) + name;
-        DWORD attrs = GetFileAttributesA(candidate.c_str());
-        if (attrs != INVALID_FILE_ATTRIBUTES && !(attrs & FILE_ATTRIBUTE_DIRECTORY)) {
-            *hostPath = candidate;
+    if (academy_rank::use_ra_uniform()) {
+        const char *yellow = name == "sd_fem_sla.gim" ? "sd_ray_sla.gim" : "sd_ray_ver.gim";
+        if (find_female_sprite(yellow, hostPath)) {
             return true;
         }
     }
-    return false;
+    return find_female_sprite(name.c_str(), hostPath);
 }
 
 static bool native_title_archive_path(const std::string &path, std::string *hostPath) {

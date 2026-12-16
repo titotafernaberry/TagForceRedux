@@ -270,7 +270,7 @@ struct FieldFlow {
     int32_t lastCharacter;        /* +0x24 the character the player was next to when the flow ended */
     int32_t argFC;                /* +0x28 */
     int32_t pick1, pick2;         /* +0x2C the two numbers the panel returns */
-    uint32_t unknown34;
+    uint32_t travelDestination;  /* +0x34 island-map choice returned with answer 21 */
     uint32_t argB, argC;          /* +0x38 */
     int32_t lastTarget;           /* +0x40 */
     uint32_t systemArchive;       /* +0x44 -> the system sprites archive (set when it is loaded) */

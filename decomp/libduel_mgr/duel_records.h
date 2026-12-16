@@ -22,13 +22,14 @@ static_assert(offsetof(DuelStatistics, challengeDone) == 0x1ec, "DuelStatistics 
 /* ehsys::GetStartRequest: the record describing the duel that was started and how it went. */
 struct StartRequest {
     uint8_t unknown00[0x20];
-    int32_t unknown20;
+    int32_t roundOutcome;          /* +0x20 result of the completed round, also set in single duels */
     int32_t kind;                  /* +0x24 8 = a recorded duel (the outcome is stored, see GetDuelOutcome) */
     uint8_t unknown28[0xc];
     uint16_t playerCount;          /* +0x34 how many players; in a recorded duel, the index of the stored outcome */
     int16_t results[3];            /* +0x36 per player: 1 = won, 2 = lost */
     DuelStatistics statistics;     /* +0x3c */
 };
+static_assert(offsetof(StartRequest, roundOutcome) == 0x20, "StartRequest layout");
 static_assert(offsetof(StartRequest, kind) == 0x24, "StartRequest layout");
 static_assert(offsetof(StartRequest, results) == 0x36, "StartRequest layout");
 static_assert(offsetof(StartRequest, statistics) == 0x3c, "StartRequest layout");
@@ -38,7 +39,7 @@ struct SettingsBlock {
     uint8_t unknown000[0x108];
     int16_t entryStates[8];        /* +0x108 per save entry: 1 or 3 count toward the bonus scaling */
     uint8_t duelKind;              /* +0x118 */
-    uint8_t resultMode;            /* +0x119 2 = the result screen shows the outcome banner */
+    uint8_t resultMode;            /* +0x119 2 = match results, with a separate final banner */
     uint8_t teamMode;              /* +0x11a 2 = four duelists (two per side) on the outcome screen */
     uint8_t unknown11b[2];
     uint8_t networkMode;          /* +0x11d 1 = guest, 2 = host of a network duel */

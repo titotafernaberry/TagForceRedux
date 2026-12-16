@@ -3,6 +3,8 @@
  * before step 0x17 hands it to the story. */
 #include "../common/swap.h"
 #include "../common/ehsys.h"
+#include "../common/academy_rank.h"
+#include "../common/campaign_stats.h"
 #include "../boot/window.h"
 #include "field_data.h"
 #include "field_engine.h"
@@ -27,14 +29,15 @@ enum FlowStep : int32_t {
     kStepStart = 0, kStepWalking = 1, kStepAskTalk = 2, kStepAskTalkWait = 3, kStepWait4 = 4, kStepTalk = 5, kStepTalkWait = 6, kStepShop = 7, kStepShopWait = 8,
     kStepMessage = 9, kStepMessageWait = 10, kStepMenu = 11, kStepMenuWait = 12, kStepCallA = 13, kStepCallAWait = 14, kStepCallB = 15, kStepCallBWait = 16,
     kStepPanel = 17, kStepPanelWait = 18, kStepList = 19, kStepListWait = 20, kStepRequestA = 21, kStepRequestB = 22, kStepAnswer = 23,
-    kStepRanking = 24,
+    kStepRanking = 24, kStepPromotionAsk = 25, kStepPromotionReply = 26,
 };
 constexpr uint32_t kSystemSpriteTexts = 5;                            /* the system sprite archive that holds the field's texts */
 constexpr uint32_t kTextAskTalk = 0x66, kTextAskTalkMore = 0x65;
 constexpr int32_t kNoCharacter = -1;
 constexpr uint32_t kRankingPageSize = 8;
 constexpr uint32_t kRankingTextBufferSize = 0xC0;
-constexpr uint32_t kRankingTextBufferCount = kRankingPageSize * 3;
+constexpr uint32_t kRankingTextBufferCount = kRankingPageSize * 3 + 1;
+uint32_t gPromotionQuestion = 0;
 constexpr uint32_t kTownMenuStatePointer = 0x09996FB8;
 
 /* Island standings, ordered by expected duel strength. The first five follow the requested order. */
@@ -261,6 +264,18 @@ void drawRankingRows(SwapCtx &x) {
         drawRankingText(x, list, 50 - slide, (int32_t)y, 16, fadeUiColour(0xFF0B3550u, fade),
                         rankingTextBuffer(textIndex + 2), 13);
     }
+    if (academy_rank::campaign_active()) {
+        char progress[80];
+        if (academy_rank::promotion_available() && campaign_stats::female_protagonist())
+            snprintf(progress, sizeof(progress), "Ra Amarelo: confirme para mudar");
+        else if (academy_rank::resides_at_ra())
+            snprintf(progress, sizeof(progress), "Ra Amarelo  |  %u pts", academy_rank::points());
+        else
+            snprintf(progress, sizeof(progress), "Slifer Vermelho  |  %u/%u pts", academy_rank::points(), academy_rank::kRaThreshold);
+        constexpr uint32_t footer = kRankingTextBufferCount - 1;
+        setRankingText(x, footer, progress);
+        drawRankingText(x, list, 47 - slide, 234, 219, fadeUiColour(0xFF0B3550u, fade), rankingTextBuffer(footer), 11);
+    }
     gu::EndList(x, list);
 }
 
@@ -392,8 +407,53 @@ void swap_UpdateFlow(SwapCtx &x) {
                 state.step = kStepWalking;
                 break;
             case kStepWalking:
+                if (academy_rank::awaiting_arrival() && state.playerArrivedPending == 0 &&
+                    state.argumentsPending == 0 && fieldFlags(x).drawing != 0 && fieldFlags(x).fadePending == 0) {
+                    SwapCtx story{};
+                    if (swap_module_ctx("libstory", x.c, story)) {
+                        constexpr uint32_t currentPlace = 0x08EFED70 - 0x08EFCA00;
+                        academy_rank::finish_arrival(story.callLocal(currentPlace) == academy_rank::kRaStoryPlace);
+                    }
+                }
+                if (academy_rank::introduction_due() && campaign_stats::female_protagonist()
+                    && state.playerArrivedPending == 0 && state.argumentsPending == 0 &&
+                    state.dialogPending == 0 && fieldFlags(x).fadePending == 0 && fieldFlags(x).drawing != 0) {
+                    state.step = kStepPromotionAsk;
+                    break;
+                }
                 x.callLocal(fn::WalkingStep, flowAddress(x, offsetof(FieldFlow, step)), flowAddress(x, offsetof(FieldFlow, answer)));
                 break;
+            case kStepPromotionAsk: {
+                constexpr uint32_t capacity = 128;
+                gPromotionQuestion = x.callLocal(fn::HeapAlloc, capacity * sizeof(uint16_t));
+                if (gPromotionQuestion == 0) {
+                    academy_rank::mark_introduction_seen();
+                    state.step = kStepWalking;
+                    break;
+                }
+                putAscii((uint16_t *)x.mem(gPromotionQuestion),
+                         "Promovida ao Ra Amarelo! Mudar agora?\nSim: mudar. Nao: mais tarde.", capacity);
+                x.callLocal(fn::OpenAsk, gPromotionQuestion, 3, 2);
+                academy_rank::mark_introduction_seen();
+                state.step = kStepPromotionReply;
+                break;
+            }
+            case kStepPromotionReply: {
+                const int32_t reply = (int32_t)x.callLocal(fn::AskReply);
+                if (reply == -1) break;
+                x.callLocal(fn::HeapFree, gPromotionQuestion);
+                gPromotionQuestion = 0;
+                if (reply == 2 && academy_rank::promotion_available() && academy_rank::ra_uniform_available()) {
+                    academy_rank::request_transfer();
+                    state.answer = 21; // Native travel to the map choice below.
+                    state.travelDestination = academy_rank::kRaMapChoice;
+                    state.step = kStepAnswer;
+                } else {
+                    if (reply == 2) fprintf(stderr, "[academy] yellow uniform unavailable; offer remains available\n");
+                    state.step = kStepStart;
+                }
+                break;
+            }
             case kStepAskTalk:
                 x.callLocal(fn::OpenAsk, systemText(x, kTextAskTalk), 3, 2);
                 state.step = kStepAskTalkWait;
@@ -510,6 +570,16 @@ void swap_UpdateFlow(SwapCtx &x) {
                 const uint32_t pressed = view<uint32_t>(x, pad)[1];
                 const uint32_t repeating = view<uint32_t>(x, pad)[3];
                 const uint32_t cancelMask = x.callNid(ehsys::nid::GetButtonMask, 1) & 0xFFFFu;
+                const uint32_t confirmMask = x.callNid(ehsys::nid::GetButtonMask, 0) & 0xFFFFu;
+                if (gRankingReturnFrames == 0 && (pressed & confirmMask) != 0 &&
+                    academy_rank::promotion_available() && campaign_stats::female_protagonist()) {
+                    freeRankingWindow(x);
+                    x.callLocal(fn::TownMenuClose);
+                    gSelectedTownMenuTextId = 0;
+                    state.townMenuOpen = 0;
+                    state.step = kStepPromotionAsk;
+                    break;
+                }
                 if ((pressed & cancelMask) != 0 || (repeating & cancelMask) != 0) {
                     town_rank_trace("[town-rank] RANKING CLOSE requested by Circle pressed=%08x repeating=%08x mask=%08x",
                                     pressed, repeating, cancelMask);
@@ -708,7 +778,7 @@ void swap_DrawFlow(SwapCtx &x) {
         if (!drawMenu) {
             if (step != kStepMenuWait) {
                 if (step == kStepShopWait) gu::EndList(x, x.callLocal(fn::DrawShopStep, gu::BeginList(x, 3, 0)));
-                else if (step == kStepAskTalkWait) gu::EndList(x, x.callLocal(fn::DrawAsk, gu::BeginList(x, 3, 0)));
+                else if (step == kStepAskTalkWait || step == kStepPromotionReply) gu::EndList(x, x.callLocal(fn::DrawAsk, gu::BeginList(x, 3, 0)));
                 else if (step == kStepWalking && (*view<uint32_t>(x, gu::GetInput(x)) & 0x200) != 0) {
                     uint32_t list = gu::BeginList(x, 4, 0);
                     list = x.callLocal(fn::DrawScroll, list, (uint32_t)state.scrollSpeed);

@@ -175,7 +175,7 @@ void DuelResult::HandlePageInput() {
             if (mode == kNetworkHost) {
                 askQuestion = true;
             } else if (mode == kNetworkGuest) {
-                if (request().unknown20 != 1) askQuestion = true;
+                if (request().roundOutcome != 1) askQuestion = true;
             }
         }
         if (askQuestion) {

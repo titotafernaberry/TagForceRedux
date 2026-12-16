@@ -1,5 +1,6 @@
 /* libtitle swaps: The title flow: small helpers, the per-frame screen dispatcher, widget initialisers, resource slots and the logo steps. */
 #include "internal.h"
+#include "../common/academy_rank.h"
 #include <stdio.h>
 
 /* FUN_08f015f0: phase of the running screen */
@@ -110,6 +111,7 @@ static void commit(int16_t &arg, uint16_t &pending) {
     pending = kNone;
 }
 static void swap_UpdateFlow(SwapCtx &x) {
+    academy_rank::return_to_title();
     State &s = state(x);
     if ((x.at<uint8_t>(kFlagsAddr) & 4) || s.phase != 2) { x.ret((uint32_t)(int32_t)s.screen); return; }
     setFadeMode(x, 0);
