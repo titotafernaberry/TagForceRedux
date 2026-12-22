@@ -45,8 +45,13 @@ if [ -z "$OUT" ]; then
     fi
   done
   [ "$TITLE_DATA_FOUND" = 1 ] || echo "note: native title background waits for installed jogo/ data"
-  mkdir -p $PKG/assets/ui
+  mkdir -p $PKG/assets/ui $PKG/assets/field
   cp -u assets/ui/*.png $PKG/assets/ui/
+  for room in ra_room ra_bedroom_hall ra_dining ra_lounge; do
+    for archive in "$room.ehp" "${room}_textured.ehp"; do
+      [ ! -f "assets/field/$archive" ] || cp -u "assets/field/$archive" "$PKG/assets/field/"
+    done
+  done
   cp $PKG/TagForceRecomp.exe $PKG/TagForceRecomp_bg.exe 2>/dev/null || echo "note: TagForceRecomp_bg.exe is in use (a replay is running?): replays keep the previous build"
   # the repo root is also a ready-to-run install (plug and play): exe plus the runtime pieces the release zip carries
   for d in tcc include tools/python; do [ -d $PKG/$d ] && mkdir -p ./$d && cp -ru $PKG/$d/. ./$d/; done

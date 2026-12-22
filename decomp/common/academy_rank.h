@@ -1,5 +1,8 @@
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
+
+struct SwapCtx;
 
 namespace academy_rank {
 
@@ -9,7 +12,9 @@ constexpr uint32_t kRaStoryPlace = 16;
 
 void begin_campaign(bool new_game);
 void return_to_title();
-void record_duel(int outcome);
+enum class Dormitory : uint8_t { Slifer, Ra, Obelisk, Unassigned };
+Dormitory duelist_dormitory(SwapCtx &x, uint16_t character);
+void record_duel(int outcome, Dormitory opponent);
 bool campaign_active();
 uint32_t points();
 bool resides_at_ra();
@@ -24,5 +29,41 @@ void start_arrival();
 bool awaiting_arrival();
 bool use_ra_uniform();
 void finish_arrival(bool at_ra);
+
+constexpr int32_t kRaExteriorMap = 22, kRaRoomMap = 33;
+constexpr int32_t kRaHallMap = 34, kRaDiningMap = 35;
+constexpr int32_t kRaLoungeMap = 40; // First ID past the game's map resource table.
+constexpr uint32_t kRaRoomResource = 13;
+constexpr bool is_ra_interior_map(int32_t map) {
+    return (map >= kRaRoomMap && map <= kRaDiningMap) || map == kRaLoungeMap;
+}
+constexpr int32_t kRaRoomEntranceX = 15, kRaRoomEntranceZ = 6;
+constexpr int32_t kRaRoomExitX = 16, kRaRoomExitFirstZ = 5;
+constexpr int32_t kRaBedX = 4, kRaBedZ = 6;
+constexpr int32_t kRaBedFirstZ = 5, kRaBedLastZ = 8;
+enum class RaDestination {
+    Exterior, Room, Door, HallEntry, HallBedroom, HallDining, Dining, LoungeFromOutside, LoungeFromHall,
+};
+
+constexpr int32_t ra_destination_map(RaDestination destination) {
+    switch (destination) {
+    case RaDestination::Room: return kRaRoomMap;
+    case RaDestination::HallEntry:
+    case RaDestination::HallBedroom:
+    case RaDestination::HallDining: return kRaHallMap;
+    case RaDestination::Dining: return kRaDiningMap;
+    case RaDestination::LoungeFromOutside:
+    case RaDestination::LoungeFromHall: return kRaLoungeMap;
+    default: return kRaExteriorMap;
+    }
+}
+
+bool ra_room_available();
+bool ra_map_available(int32_t map);
+const uint8_t *ra_map_archive(int32_t map, size_t &bytes);
+RaDestination ra_destination();
+void set_ra_destination(RaDestination destination);
+RaDestination resume_ra_destination();
+void remember_ra_map(int32_t map);
 
 } // namespace academy_rank

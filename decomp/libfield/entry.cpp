@@ -2,9 +2,13 @@
  * through numbered handlers: `Invoke` starts one with an argument block, `HandlerDone` asks whether it has finished. */
 #include "../common/swap.h"
 #include "../common/ehsys.h"
+#include "../common/academy_rank.h"
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "ra_door.h"
+#include "ra_interiors.h"
+#include "../../runtime/mods/hooks.h"
 #include <string.h>
 
 #define MODULE "libfield"
@@ -12,6 +16,22 @@
 namespace {
 using namespace field;
 namespace gu = ehsys;
+
+constexpr int32_t kLoadMapHandler = 3, kLoadWalkersHandler = 8, kSpawnPlayerHandler = 10;
+constexpr uint32_t kMapResourceIndex = offsetOf(0x091CF52C);
+
+void swap_MapResourceIndex(SwapCtx &x) {
+    if (academy_rank::is_ra_interior_map(x.arg(0))) x.ret(academy_rank::kRaRoomResource);
+    else hook_call_original(x.c, x.addr(kMapResourceIndex));
+}
+SwapReg reg_MapResourceIndex({"libfield.MapResourceIndex", MODULE, kMapResourceIndex, swap_MapResourceIndex});
+
+constexpr uint32_t kMapTitleText = offsetOf(0x091CF640);
+void swap_MapTitleText(SwapCtx &x) {
+    if (academy_rank::is_ra_interior_map(x.arg(0))) x.c->r[4] = academy_rank::kRaExteriorMap;
+    hook_call_original(x.c, x.addr(kMapTitleText));
+}
+SwapReg reg_MapTitleText({"libfield.MapTitleText", MODULE, kMapTitleText, swap_MapTitleText});
 
 constexpr int32_t kStageWithShortDpBar = 2;                 /* from the progress stage 2 on the DP bar is 16 px shorter */
 constexpr uint32_t kDpBarX = 500, kDpBarWidth = 0x16C, kDpBarLength = 0x39, kDpBarShortLength = 0x29;
@@ -122,7 +142,40 @@ void swap_Invoke(SwapCtx &x) {
     fieldFlags(x).started = 1;
     HandlerEntry &entry = handlers(x)[handler];
     if (entry.active != 0 && x.callLocal(fn::HandlerDone, (uint32_t)handler, 0) == 0) { x.ret(0); return; }
-    x.callAddr(handlers(x)[handler].start, argument);
+    using namespace academy_rank;
+    const bool insideRa = is_ra_interior_map(mapScene(x).mapId);
+    if (insideRa && handler == kLoadWalkersHandler) {
+        x.ret(1);
+        return;
+    }
+    if (handler == kLoadMapHandler) resetRaDoor();
+    const auto target = ra_destination();
+    const int32_t targetMap = ra_destination_map(target);
+    const uint32_t start = entry.start;
+    if (handler == kLoadMapHandler && *view<uint32_t>(x, argument) == kRaExteriorMap &&
+        ra_map_available(targetMap)) {
+        GuestStack room(x, 16);
+        auto *args = view<uint32_t>(x, room.addr());
+        args[0] = targetMap;
+        args[1] = args[2] = 0;
+        x.callAddr(start, room.addr());
+    } else if (handler == kSpawnPlayerHandler &&
+               (insideRa || (mapScene(x).mapId == kRaExteriorMap && target == RaDestination::Door))) {
+        GuestStack spawn(x, 16);
+        auto *args = view<uint32_t>(x, spawn.addr());
+        const RaSpawn interior = raInteriorSpawn(target);
+        const float xz[] = {insideRa ? 0.25f + 0.5f * interior.cellX : kRaDoorCenterX,
+                            insideRa ? 0.25f + 0.5f * interior.cellZ : kRaDoorLandingZ};
+        memcpy(args, xz, sizeof xz);
+        args[2] = insideRa ? interior.direction : kRaDoorOutward;
+        x.callAddr(start, spawn.addr());
+        if (!insideRa) {
+            set_ra_destination(RaDestination::Exterior);
+            showRaDoorExit();
+        }
+    } else {
+        x.callAddr(start, argument);
+    }
     handlers(x)[handler].active = 1;
     x.ret(1);
 }
@@ -131,6 +184,10 @@ SwapReg reg_Invoke({"libfield.Invoke", MODULE, offsetOf(0x091D0608), swap_Invoke
 /* ---- libfield_79E5F8B7(handler, result): asks the handler whether it is done; when it is, it is no longer active ---- */
 void swap_HandlerDone(SwapCtx &x) {
     const int32_t handler = (int32_t)x.arg(0);
+    if (handler == kLoadWalkersHandler && academy_rank::is_ra_interior_map(mapScene(x).mapId)) {
+        x.ret(1);
+        return;
+    }
     const uint32_t done = x.callAddr(handlers(x)[handler].isDone, x.arg(1));
     if (done != 0) handlers(x)[handler].active = 0;
     x.ret(done != 0 ? 1 : 0);

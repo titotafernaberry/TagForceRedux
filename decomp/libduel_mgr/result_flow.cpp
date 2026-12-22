@@ -2,6 +2,7 @@
 #include "result_screen.h"
 #include "../common/campaign_stats.h"
 #include "../common/academy_rank.h"
+#include <stdio.h>
 #include <string.h>
 
 namespace duel_mgr {
@@ -16,15 +17,32 @@ constexpr int32_t kHighScoreBonus = 0x14, kChallengeBonus = 0x1e;
 }  // namespace
 
 void DuelResult::Start() {
+    if (x_.at<uint32_t>(kResultScreenPointer) != 0) return;
     const SettingsBlock &mode = settings();
     const StartRequest &played = request();
     const bool campaignDuel = academy_rank::campaign_active() && played.kind != 8 && mode.networkMode == 0;
+    const bool awardsRank = campaignDuel && mode.duelKind != kDuelKindRestoresSetup;
     // The engine stores single-duel results separately from the match tally.
     const int outcome = campaignDuel && mode.resultMode != kResultModeWithOutcome
         ? played.roundOutcome
         : GetDuelOutcome();
     campaign_stats::record_outcome(outcome);
-    if (campaignDuel) academy_rank::record_duel(outcome);
+    if (awardsRank) {
+        using namespace academy_rank;
+        const bool tag = mode.teamMode == kTeamModeFour;
+        const uint32_t slots = ehsys::GetSettingsBlock(x_) + kDuelSlotBase;
+        const uint16_t first = x_.at<uint16_t>(slots + kPlayerRecordSize);
+        const uint16_t second = tag ? x_.at<uint16_t>(slots + 3 * kPlayerRecordSize) : 0;
+        Dormitory dorm = duelist_dormitory(x_, first);
+        if (tag) {
+            const Dormitory partner = duelist_dormitory(x_, second);
+            if (dorm == Dormitory::Unassigned || (partner != Dormitory::Unassigned && partner > dorm))
+                dorm = partner;
+        }
+        fprintf(stderr, "[academy] campaign result kind=%u opponents=%u,%u outcome=%d\n",
+                (unsigned)mode.duelKind, (unsigned)first, (unsigned)second, outcome);
+        record_duel(outcome, dorm);
+    }
     const uint32_t heap = x_.callNid(kGetDuelHeap);
     const uint32_t block = ehsys::Alloc(x_, heap, sizeof(ResultScreen));
     x_.at<uint32_t>(kResultScreenPointer) = block;

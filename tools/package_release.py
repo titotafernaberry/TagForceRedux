@@ -143,6 +143,12 @@ def main():
              '-lole32', '-loleaut32', '-luuid', '-lwindowscodecs', '-lgdiplus'], env=env)
     elif not os.path.exists(exe):
         sys.exit('--no-build needs an exe; build once without it')
+    for room in ('ra_room', 'ra_bedroom_hall', 'ra_dining', 'ra_lounge'):
+        for suffix in ('.ehp', '_textured.ehp'):
+            archive = os.path.join('assets', 'field', room + suffix)
+            if os.path.isfile(archive):
+                os.makedirs(os.path.join(pkg, 'assets', 'field'), exist_ok=True)
+                shutil.copy2(archive, os.path.join(pkg, archive))
     if os.path.isfile('assets/branding/yugioh.png'):
         shutil.copy('assets/branding/yugioh.png', pkg)
     name_panels = ('female_name_panel.png', 'female_name_panel_prompt.png')

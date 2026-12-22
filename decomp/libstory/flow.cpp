@@ -70,6 +70,7 @@ constexpr uint32_t kPlaceBeforeBreak = 0x20, kPlaceInStoryPhase = 0x24;     /* p
 constexpr uint32_t kHolidayPlaces[13] = {1, 3, 4, 0xC, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1D, 0x1E, 0x1F};   /* then 0x24 twice */
 constexpr int32_t kHolidayPlaceCount = 15;
 bool gResumeAtRa = false;
+auto gResumeRaDestination = academy_rank::RaDestination::Exterior;
 void swap_PlaceMenu(SwapCtx &x) {
     const int32_t player = (int32_t)x.callLocal(fn::PlayerCharacter);
     GuestStack block(x, 272);
@@ -147,6 +148,7 @@ SwapReg reg_SetOverlayState({"libstory.SetOverlayState", MODULE, offsetOf(0x08F0
 
 /* ---- FUN_08f0769c: the step that puts the map up: the field module, the clock, the places, the sound, the choice of a place ---- */
 void swap_EnterMap(SwapCtx &x) {
+    academy_rank::set_ra_destination(academy_rank::RaDestination::Exterior);
     x.callLocal(fn::FinishVoiceLoads);
     x.callLocal(fn::SwitchModule, (uint32_t)kMapHandler, 1);
     x.callLocal(fn::AdvanceTime, 1, 0);
@@ -173,6 +175,9 @@ void swap_PlaceChosen(SwapCtx &x) {
     const uint32_t place = x.callLocal(fn::Fun08F0AAD0, result[1]);
     StepState &state = stepState(x);
     if (result[0] == 1) { state.step = kStepMapIdle; x.callLocal(fn::SetStoryMode, kStoryModeLeave); return; }
+    if (gResumeRaDestination != academy_rank::RaDestination::Exterior && place == academy_rank::kRaStoryPlace)
+        academy_rank::set_ra_destination(gResumeRaDestination);
+    gResumeRaDestination = academy_rank::RaDestination::Exterior;
     x.callLocal(fn::Fun08EFED34, place);
     x.callLocal(fn::SetOverlayState, 0, 1, 0);
     state.step = kStepPlaceChosen;
@@ -307,6 +312,7 @@ void swap_Start(SwapCtx &x) {
     campaign_stats::begin_story((progress & kProgressNewStoryBit) == 0);
     academy_rank::begin_campaign((progress & kProgressNewStoryBit) == 0);
     gResumeAtRa = false;
+    gResumeRaDestination = academy_rank::RaDestination::Exterior;
     StepState &state = stepState(x);
     state.scene = kSceneAfterStart;
     x.callLocal(fn::SetFlag44D8, 0);
@@ -396,6 +402,7 @@ void swap_Start(SwapCtx &x) {
         // Start the island map with the dorm selected and let its native
         // entry handler initialize the area when the player confirms.
         gResumeAtRa = academy_rank::resides_at_ra() && academy_rank::ra_uniform_available();
+        gResumeRaDestination = academy_rank::resume_ra_destination();
         state.step = kStepMap;
         break;
     default: prepareStartRecord(); state.step = kStepContinue; break;   /* modes 0, 1, 2 and above 9 */

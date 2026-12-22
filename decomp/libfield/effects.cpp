@@ -4,6 +4,7 @@
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "ra_door.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -100,9 +101,13 @@ void swap_UpdateObjectMatrix(SwapCtx &x) {
         datum<uint32_t>(x, kShadowWidth) = *view<uint16_t>(x, layout + 8);
         datum<uint32_t>(x, kShadowHeight) = *view<uint16_t>(x, layout + 10);
     }
-    x.c->f[12].f = *(float *)x.mem(position);
-    x.c->f[13].f = *(float *)x.mem(position + 8);
-    x.callLocal(fn::GroundHeight, position);
+    // The doorway animation keeps the player at landing height through the fade.
+    const uint32_t player = raDoorEntryActive(x) ? playerObject(x) : 0;
+    if (player == 0 || position != player + offsetof(SceneObject, position)) {
+        x.c->f[12].f = *(float *)x.mem(position);
+        x.c->f[13].f = *(float *)x.mem(position + 8);
+        x.callLocal(fn::GroundHeight, position);
+    }
     const uint32_t matrix = x.callNid(engine::nid::CurrentMatrix);
     x.c->f[12].f = kShadowScale;
     x.callNid(engine::nid::VectorScale, shifted, matrix + 0x30);

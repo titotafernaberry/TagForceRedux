@@ -1,9 +1,11 @@
 /* libfield: the player's character on the map: moving, the cells it occupies, footsteps. */
 #include "../common/swap.h"
 #include "../common/ehsys.h"
+#include "../common/academy_rank.h"
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "ra_door.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -87,6 +89,8 @@ void swap_UpdatePlayer(SwapCtx &x) {
         memset(&object.velocity, 0, sizeof(Vec3));
     } else {
         x.callLocal(fn::PlayerReadInput);
+        if (mapScene(x).mapId == academy_rank::kRaExteriorMap && academy_rank::ra_room_available())
+            checkRaDoorApproach(object.position, object.velocity);
         x.callLocal(fn::PlayerCollide);
         if (atBlockedSpot(x, object)) object.velocity.x = 0.0f;
         if (object.slow != 0) {

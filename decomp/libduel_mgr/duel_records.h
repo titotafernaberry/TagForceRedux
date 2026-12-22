@@ -50,7 +50,8 @@ static_assert(offsetof(SettingsBlock, networkMode) == 0x11d, "SettingsBlock layo
 static_assert(offsetof(SettingsBlock, teamMode) == 0x11a, "SettingsBlock layout");
 constexpr uint8_t kResultModeWithOutcome = 2;
 constexpr uint8_t kTeamModeFour = 2;
-constexpr uint32_t kPlayerRecordBase = 0x130, kPlayerRecordSize = 0x18c;   /* in the settings block: one record per duelist, the name first */
+constexpr uint32_t kDuelSlotBase = 0x120, kPlayerRecordSize = 0x18c;
+constexpr uint32_t kPlayerRecordBase = kDuelSlotBase + 0x10;   /* name inside each slot, after the character/deck fields */
 constexpr uint8_t kDuelKindRestoresSetup = 5;   /* the duel kind whose setup the exit copies back into the save */
 constexpr uint8_t kNetworkGuest = 1, kNetworkHost = 2;
 

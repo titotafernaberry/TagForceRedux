@@ -6,6 +6,7 @@
 #include "field_engine.h"
 #include "field_functions.h"
 #include "../common/campaign_stats.h"
+#include "../common/academy_rank.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -303,7 +304,26 @@ void swap_PumpLoader(SwapCtx &x) {
                 originalName = datum<uint32_t>(x, slot);
                 datum<uint32_t>(x, slot) = femaleName;
             }
-            x.callLocal(fn::StartRecordRead, job.target, job.extra + 4, index);
+            // Map archives call the terrain setup routine after registration.
+            const int32_t map = mapScene(x).mapId;
+            size_t size = 0;
+            const uint8_t *archive = job.callback == guest(x, 0x091C8814)
+                ? academy_rank::ra_map_archive(map, size) : nullptr;
+            if (archive) {
+                const uint32_t block = x.callLocal(fn::HeapAlloc, (uint32_t)size);
+                if (block != 0) {
+                    memcpy(x.mem(block), archive, size);
+                    auto *record = view<uint32_t>(x, job.extra);
+                    record[1] = block;
+                    // Custom archives with GIM members need native texture binding before terrain setup.
+                    const bool hasTextures = view<uint32_t>(x, block)[3] > 4;
+                    const bool registerArchive = record[6] != 0 || hasTextures;
+                    x.callLocal(offsetOf(0x091CD034), registerArchive ? block : 0, (uint32_t)size);
+                    fprintf(stderr, "[ra-room] loaded map=%d bytes=%zu\n", map, size);
+                }
+            } else {
+                x.callLocal(fn::StartRecordRead, job.target, job.extra + 4, index);
+            }
             if (femaleName != 0) datum<uint32_t>(x, slot) = originalName;
         }
     }

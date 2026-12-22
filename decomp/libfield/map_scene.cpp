@@ -1,9 +1,12 @@
 /* libfield: the map scene: the terrain with its models, the people standing on it, the player's area and the height of the ground. */
 #include "../common/swap.h"
+#include "../common/academy_rank.h"
 #include "../common/ehsys.h"
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "ra_door.h"
+#include "ra_interiors.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -248,8 +251,10 @@ void swap_DrawMapScene(SwapCtx &x) {
     x.callNid(engine::nid::PopMatrix);
     uint32_t list = gu::BeginList(x, 1, 0);
     list = x.callLocal(fn::CameraStateList, list);
-    list = x.callLocal(fn::MarkerState, list);
     const int32_t mapId = scene.mapId;
+    if (mapId == academy_rank::kRaExteriorMap && academy_rank::ra_room_available())
+        list = drawRaDoor(x, list);
+    list = x.callLocal(fn::MarkerState, list);
     const uint32_t marker = frame.addr() + 0x20, markerCell = frame.addr() + 0x30;
     if (mapId == kHarbourMap) {
         const uint32_t point = frame.addr() + 0x50;
@@ -273,6 +278,19 @@ void swap_DrawMapScene(SwapCtx &x) {
             list = x.callLocal(fn::DrawMarker, list, marker);
         }
     }
+    using namespace academy_rank;
+    const auto drawCellMarker = [&](int32_t column, int32_t row) {
+        x.callLocal(fn::CellToWorld, markerCell, (uint32_t)column, (uint32_t)row);
+        uint32_t *vector = view<uint32_t>(x, marker);
+        memcpy(vector, x.mem(markerCell), sizeof(Vec3));
+        vector[3] = datum<uint32_t>(x, kCellMarkerW);
+        list = x.callLocal(fn::DrawMarker, list, marker);
+    };
+    for (const auto &portal : kRaPortals) {
+        if (portal.map == mapId && raPortalDestination(portal) != RaDestination::Exterior)
+            drawCellMarker(portal.markerX, portal.markerZ);
+    }
+    if (mapId == kRaRoomMap) drawCellMarker(kRaBedX, kRaBedZ);
     list = x.callLocal(fn::MarkerEnd, list);
     gu::EndList(x, list);
     x.callLocal(fn::MapSceneFinish, (uint32_t)scene.mapId);

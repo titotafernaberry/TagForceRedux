@@ -1,0 +1,135 @@
+newmtl mint
+Kd 0.6431 0.8078 0.6980
+illum 1
+
+newmtl pale_mint
+Kd 0.7255 0.8353 0.6941
+illum 1
+
+newmtl trim_teal
+Kd 0.3529 0.5922 0.5608
+illum 1
+
+newmtl cap_teal
+Kd 0.4235 0.6471 0.6118
+illum 1
+
+newmtl baseboard
+Kd 0.4078 0.4078 0.3569
+illum 1
+
+newmtl diffuser
+Kd 0.8667 0.9451 0.9176
+illum 1
+
+newmtl floor_joint
+Kd 0.4471 0.2941 0.2549
+illum 1
+
+newmtl floor_amber
+Kd 0.7294 0.5216 0.3333
+illum 1
+
+newmtl floor_ochre
+Kd 0.7451 0.5529 0.3373
+illum 1
+
+newmtl wood_floor_a
+Kd 0.6431 0.4471 0.3804
+illum 1
+
+newmtl wood_floor_b
+Kd 0.6157 0.4235 0.3608
+illum 1
+
+newmtl wood_floor_c
+Kd 0.6667 0.4745 0.4000
+illum 1
+
+newmtl wood_floor_d
+Kd 0.6275 0.4392 0.3765
+illum 1
+
+newmtl frame
+Kd 0.4157 0.2980 0.2510
+illum 1
+
+newmtl wood
+Kd 0.6588 0.4431 0.3333
+illum 1
+
+newmtl wood_edge
+Kd 0.7647 0.5490 0.4118
+illum 1
+
+newmtl wood_inset
+Kd 0.6039 0.4039 0.3176
+illum 1
+
+newmtl door_wood
+Kd 0.6039 0.3725 0.2549
+illum 1
+
+newmtl glass
+Kd 0.6196 0.7922 0.8275
+illum 1
+
+newmtl glass_light
+Kd 0.7137 0.8627 0.8824
+illum 1
+
+newmtl glass_divider
+Kd 0.2549 0.4000 0.4588
+illum 1
+
+newmtl green
+Kd 0.2902 0.4863 0.2745
+illum 1
+
+newmtl green_light
+Kd 0.3765 0.5843 0.3412
+illum 1
+
+newmtl green_dark
+Kd 0.2039 0.3725 0.2196
+illum 1
+
+newmtl linen
+Kd 0.9020 0.8980 0.8196
+illum 1
+
+newmtl linen_shade
+Kd 0.7922 0.8275 0.7569
+illum 1
+
+newmtl blue
+Kd 0.4235 0.6078 0.7137
+illum 1
+
+newmtl blue_top
+Kd 0.5412 0.7176 0.8000
+illum 1
+
+newmtl blue_dark
+Kd 0.2392 0.4078 0.5294
+illum 1
+
+newmtl panel_dark
+Kd 0.1961 0.2863 0.3608
+illum 1
+
+newmtl panel_inner
+Kd 0.2314 0.3451 0.4392
+illum 1
+
+newmtl brass
+Kd 0.8706 0.7020 0.4196
+illum 1
+
+newmtl thermos
+Kd 0.7647 0.5765 0.3059
+illum 1
+
+newmtl thermos_lid
+Kd 0.3922 0.3412 0.4471
+illum 1
