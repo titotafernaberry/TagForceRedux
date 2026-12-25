@@ -27,6 +27,10 @@ void mods_plugin_dirs(std::vector<std::pair<std::string, std::wstring>> &out);  
 const wchar_t *mods_label(int i);         /* nome do mod */
 const wchar_t *mods_detail(int i);        /* "v1.0 \x00B7 autor" (o que o mod.txt tiver) */
 bool mods_enabled(int i);
+bool mods_portuguese_available();
+bool mods_portuguese_active();
+bool mods_select_portuguese(bool enabled); /* title-screen selection; refresh the loaded game's ISO index */
+void mods_sync_portuguese(unsigned nativeLanguage); /* reconcile the package with the language read from a save */
 void mods_set_enabled(int i, bool on);    /* grava/apaga mods/<pasta>/disabled; vale no proximo inicio */
 void mods_texture_dirs(std::vector<std::wstring> &out);   /* pastas de texturas substitutas dos mods ligados */
 bool mods_enabled_has_file(const char *relative);   /* algum mod ligado tem este arquivo (ex.: marca "menu_estilo_pc.txt" do Enhanced) */

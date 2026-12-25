@@ -112,7 +112,7 @@ constexpr uint32_t MessagePanel = offsetOf(0x091D76C0);
 constexpr uint32_t SetMessageMode = offsetOf(0x091D76F8);
 constexpr uint32_t StartMessage = offsetOf(0x091D7704);
 constexpr uint32_t MessageDone = offsetOf(0x091D76A8);
-constexpr uint32_t CloseMessage = offsetOf(0x091D779C);
+constexpr uint32_t CloseMessage = offsetOf(0x091D779C), MessageVisible = offsetOf(0x091D77AC);
 constexpr uint32_t OpenTownMenu = offsetOf(0x091DFC1C);
 constexpr uint32_t TownMenuReset = offsetOf(0x091D346C);
 constexpr uint32_t TownMenuReady = offsetOf(0x091D3490);

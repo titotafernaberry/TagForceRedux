@@ -1,5 +1,6 @@
 /* libtitle swaps: The main title list, text alignment, the language-change steps, the screen switch and the boot entry. */
 #include "internal.h"
+#include "../../runtime/mods/mods.h"
 
 /* ---- colour fade of a list entry, the main title list setup and its input ---- */
 
@@ -164,6 +165,7 @@ static void swap_LanguageStep(SwapCtx &x) {
         if (r == 3) { s.arg0 = 0; x.at<int16_t>(kReadyAddr) = 2; }
         else if (r == 2) {
             const uint32_t lang = x.callNidKeepRegs(nid::GetLanguage);
+            mods_sync_portuguese(lang);
             x.at<uint32_t>(kLogoIndexAddr) = lang;
             x.callNid(nid::SetTutorialAndMessageSpeed, lang);
             x.callNidKeepRegs(nid::StartLanguageDataLoad);
@@ -196,6 +198,7 @@ static void swap_LanguageFlow(SwapCtx &x) {
         }
         case 4: {
             state(x).previousLanguage = (uint8_t)x.callNidKeepRegs(nid::GetLanguage);
+            mods_sync_portuguese(state(x).previousLanguage);
             if (x.at<uint32_t>(kLogoIndexAddr) == state(x).previousLanguage) {
                 x.callNidKeepRegs(nid::StartLanguageDataLoad);
                 x.callNid(nid::SetScreenOverlay, 1);

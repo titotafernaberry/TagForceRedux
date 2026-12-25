@@ -149,15 +149,17 @@ def main():
             if os.path.isfile(archive):
                 os.makedirs(os.path.join(pkg, 'assets', 'field'), exist_ok=True)
                 shutil.copy2(archive, os.path.join(pkg, archive))
+    shutil.copytree('assets/field/uniforms', os.path.join(pkg, 'assets', 'field', 'uniforms'), dirs_exist_ok=True)
     if os.path.isfile('assets/branding/yugioh.png'):
         shutil.copy('assets/branding/yugioh.png', pkg)
-    name_panels = ('female_name_panel.png', 'female_name_panel_prompt.png')
-    if any(os.path.isfile(os.path.join('assets', 'ui', name)) for name in name_panels):
-        os.makedirs(os.path.join(pkg, 'assets', 'ui'), exist_ok=True)
-        for name in name_panels:
-            source = os.path.join('assets', 'ui', name)
-            if os.path.isfile(source):
-                shutil.copy2(source, os.path.join(pkg, 'assets', 'ui', name))
+    for relative in (
+        'assets/ui/gender_select_male.png', 'assets/ui/gender_select_female.png',
+        'assets/title/title_bg.gim', 'assets/title/title_bg_hd.ehp', 'assets/title/female_name_tiles.ehp',
+        'tools/build/patch_title_background.py', 'tools/game/ehp.py', 'tools/game/isofs.py',
+    ):
+        target = os.path.join(pkg, relative)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        shutil.copy2(relative, target)
 
     # 2. slim LGPL-only FFmpeg (tools/build/build_ffmpeg_lite.sh builds it once into gen/ffmpeg_lite)
     if not glob.glob('gen/ffmpeg_lite/avcodec-*.dll'):
@@ -208,7 +210,7 @@ def main():
     shutil.copy('runtime/core/psp_rt.h', os.path.join(pkg, 'include', 'psp_rt.h'))
 
     # 5. translator + embedded Python
-    td = os.path.join(pkg, 'tools'); os.makedirs(td)
+    td = os.path.join(pkg, 'tools'); os.makedirs(td, exist_ok=True)
     tr = os.path.join(td, 'translator'); os.makedirs(tr)
     for f in TOOLS: shutil.copy(os.path.join('tools', 'translator', f), tr)
     open(os.path.join(td, 'translator_version.txt'), 'w').write(version + '\n')

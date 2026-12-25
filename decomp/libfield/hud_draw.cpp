@@ -3,6 +3,7 @@
 #include "../common/swap.h"
 #include "../common/ehsys.h"
 #include "../common/campaign_stats.h"
+#include "../../runtime/mods/mods.h"
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
@@ -244,6 +245,7 @@ void swap_DrawCalendarEnglish(SwapCtx &x) {
     const FieldArguments &args = fieldArguments(x);
     const Slide &date = slide(x, kSlideDate);
     const int32_t month = valueAt(x, args.month);
+    const bool portuguese = mods_portuguese_active();
     uint32_t list = gu::SetColor(x, x.arg(0), kWhite);
     list = gu::SetTextureFilter(x, list, 0, 0);
     list = x.callLocal(fn::DrawDateBox, list, 0xFFFFFFECu, 0x12, 0x18);
@@ -251,7 +253,8 @@ void swap_DrawCalendarEnglish(SwapCtx &x) {
         list = bindHudSprite(x, list, 1);
         if (args.month != 0) {
             const uint32_t entry = 0x091FA17C + (uint32_t)((month - 5) * 12);
-            list = drawRect(x, list, date.x + 31.0f, date.y + 3.0f, s16(x, entry), s16(x, entry + 2), s16(x, entry + 4), s16(x, entry + 6));
+            list = drawRect(x, list, date.x + (portuguese ? 36.0f : 31.0f), date.y + 3.0f,
+                            s16(x, entry), s16(x, entry + 2), s16(x, entry + 4), s16(x, entry + 6));
         }
         if (args.day != 0) {
             const int32_t day = valueAt(x, args.day);
@@ -261,7 +264,7 @@ void swap_DrawCalendarEnglish(SwapCtx &x) {
                 const int32_t last = day % 10;
                 ending = last == 3 ? 0x091FA164 : last == 2 ? 0x091FA158 : last == 1 ? 0x091FA14C : 0x091FA170;
             }
-            list = drawTableRect(x, list, date.x + 11.0f, date.y + 3.0f, ending);
+            list = drawTableRect(x, list, date.x + (portuguese ? 13.0f : 11.0f), date.y + 3.0f, ending);
         }
     }
     x.ret(list);
@@ -345,10 +348,12 @@ void swap_DrawWeekday(SwapCtx &x) {
     if (weekday.state != 0) {
         list = plainColour(x, list);
         list = bindHudSprite(x, list, 1);
-        const uint32_t row = 0x091FA054 + x.callNid(gu::nid::GetLanguage) * 8;
+        const uint32_t language = x.callNid(gu::nid::GetLanguage);
+        const uint32_t row = 0x091FA054 + language * 8;
+        const float spacing = language == 1 && mods_portuguese_active() ? 2.0f : 0.0f;
         list = drawRect(x, list, weekday.x + (float)s8(x, row), weekday.y + (float)s8(x, row + 1), u8(x, row + 2), u8(x, row + 3), u8(x, row + 4), u8(x, row + 5));
         if (args.daysLeft != 0) {
-            list = drawNumber(x, 1.0f, list, kTextFormat, valueAt(x, args.daysLeft), weekday.x + (float)s8(x, row + 6), weekday.y + (float)s8(x, row + 7), 0,
+            list = drawNumber(x, 1.0f, list, kTextFormat, valueAt(x, args.daysLeft), weekday.x + (float)s8(x, row + 6) - spacing, weekday.y + (float)s8(x, row + 7), 0,
                               (uint32_t)s16(x, 0x091FA084), (uint32_t)s16(x, 0x091FA086), (uint32_t)s16(x, 0x091FA088), (uint32_t)s16(x, 0x091FA08A), kWhite,
                               datum<uint32_t>(x, kHudSprites + (uint32_t)s32(x, 0x091FA08C) * 4));
         }

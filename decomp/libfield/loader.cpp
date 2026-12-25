@@ -5,6 +5,7 @@
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "ra_interiors.h"
 #include "../common/campaign_stats.h"
 #include "../common/academy_rank.h"
 #include <stddef.h>
@@ -40,61 +41,40 @@ constexpr int32_t kResourceCount = 9;
 
 /* The field loader reads GIMs through EHSys FileSize/ReadFileAsync, not sceIoOpen.
  * Swap the protagonist's source name here, before either operation sees it. */
-void selectFemalePlayerSprite(SwapCtx &x, uint32_t pathAddress) {
+void selectPlayerSprite(SwapCtx &x, uint32_t pathAddress) {
     uint8_t *bytes = x.mem(pathAddress);
     std::string path((const char *)bytes);
     std::string folded = path;
     for (char &c : folded) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
 
-    struct SpriteName { const char *male; const char *female; };
-    constexpr SpriteName sprites[] = {
-        {"field/sdchr/sd_play_sla.gim", "field/sdchr/sd_fem_sla.gim"},
-        {"field/sdchr/sd_play_ver.gim", "field/sdchr/sd_fem_ver.gim"},
-        {"field/sdchr/sd_boy_sla.gim", "field/sdchr/sd_fem_sla.gim"},
-        {"field/sdchr/sd_boy_ver.gim", "field/sdchr/sd_fem_ver.gim"},
-    };
-    for (const SpriteName &sprite : sprites) {
-        std::string from = sprite.male, to = sprite.female;
-        for (char &c : from) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
-        const size_t at = folded.rfind(from);
-        if (at == std::string::npos || at + from.size() != folded.size()) continue;
-        const bool female = campaign_stats::female_protagonist();
-        static std::map<std::string, bool> logged;
-        const std::string key = path + (female ? "|f" : "|m");
-        if (female) {
-            memcpy(bytes + at, to.data(), to.size());
-            bytes[at + to.size()] = 0;
-        }
-        std::string selected = path;
-        if (female) selected.replace(at, from.size(), to);
-        if (logged.emplace(key, true).second)
-            fprintf(stderr, "[avatar] libfield: %s -> %s\n", path.c_str(), selected.c_str());
-        break;
-    }
+    constexpr char directory[] = "field/sdchr/";
+    const size_t at = folded.rfind(directory);
+    if (at == std::string::npos) return;
+    const size_t nameAt = at + sizeof(directory) - 1;
+    const char *target = academy_rank::player_sprite(folded.c_str() + nameAt, campaign_stats::female_protagonist());
+    if (!target) return;
+    memcpy(bytes + nameAt, target, strlen(target) + 1);
 }
 
 /* Character GIMs are not ResourceEntry files: they come through StartRecordRead
  * (job kinds 1..5). Alexis's original sd_asuka files are also used by NPCs, so
  * the player must use a separate asset name. Keep that name on the guest stack
  * through StartRecordRead, which performs the size check and queues the read. */
-uint32_t femaleRecordSprite(SwapCtx &x, uint32_t recordAddress, uint32_t index, uint32_t *slotOut, uint32_t filenameAddress) {
-    if (!campaign_stats::female_protagonist()) return 0;
+uint32_t playerRecordSprite(SwapCtx &x, uint32_t recordAddress, uint32_t index, uint32_t *slotOut, uint32_t filenameAddress) {
     const uint32_t names = datum<uint32_t>(x, recordAddress + 12);
     const uint32_t slot = names + index * sizeof(uint32_t);
     const uint32_t sourceAddress = datum<uint32_t>(x, slot);
     if (sourceAddress < x.base || sourceAddress >= x.base + x.mod->memsz) return 0;
-    const std::string source((const char *)x.mem(sourceAddress));
-    std::string target;
-    if (source == "sd_play_sla.gim" || source == "sd_boy_sla.gim") target = "sd_fem_sla.gim";
-    else if (source == "sd_play_ver.gim" || source == "sd_boy_ver.gim") target = "sd_fem_ver.gim";
-    else return 0;
+    const char *source = (const char *)x.mem(sourceAddress);
+    const char *target = academy_rank::player_sprite(source, campaign_stats::female_protagonist());
+    if (!target) return 0;
 
-    memcpy(x.mem(filenameAddress), target.c_str(), target.size() + 1);
+    memcpy(x.mem(filenameAddress), target, strlen(target) + 1);
     *slotOut = slot;
     static std::map<std::string, bool> logged;
-    const std::string key = source + "->" + target;
+    const std::string key = std::string(source) + "->" + target;
     if (logged.emplace(key, true).second)
-        fprintf(stderr, "[avatar] libfield: %s -> %s\n", source.c_str(), target.c_str());
+        fprintf(stderr, "[avatar] libfield: %s -> %s\n", source, target);
     return filenameAddress;
 }
 
@@ -247,7 +227,7 @@ void swap_StartFileRead(SwapCtx &x) {
     ResourceEntry &entry = *view<ResourceEntry>(x, entryAddress);
     GuestStack path(x, 256);
     x.callImport("sprintf", path.addr(), guest(x, kPathFormat), entry.directory, entry.file);
-    selectFemalePlayerSprite(x, path.addr());
+    selectPlayerSprite(x, path.addr());
     const int32_t size = (int32_t)x.callNid(ehsys::nid::FileSize, kFileDevice, path.addr());
     if (size < 1) { x.ret(0); return; }
     entry.buffer = x.callLocal(fn::HeapAlloc, (uint32_t)size);
@@ -298,7 +278,7 @@ void swap_PumpLoader(SwapCtx &x) {
             const uint32_t index = view<uint32_t>(x, job.extra)[7];
             uint32_t slot = 0;
             GuestStack femaleFilename(x, 40);
-            const uint32_t femaleName = femaleRecordSprite(x, job.target, index, &slot, femaleFilename.addr());
+            const uint32_t femaleName = playerRecordSprite(x, job.target, index, &slot, femaleFilename.addr());
             uint32_t originalName = 0;
             if (femaleName != 0) {
                 originalName = datum<uint32_t>(x, slot);
@@ -313,6 +293,7 @@ void swap_PumpLoader(SwapCtx &x) {
                 const uint32_t block = x.callLocal(fn::HeapAlloc, (uint32_t)size);
                 if (block != 0) {
                     memcpy(x.mem(block), archive, size);
+                    loadRaInteriorDoors(x, map, block);
                     auto *record = view<uint32_t>(x, job.extra);
                     record[1] = block;
                     // Custom archives with GIM members need native texture binding before terrain setup.

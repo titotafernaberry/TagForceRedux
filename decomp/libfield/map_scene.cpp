@@ -254,6 +254,8 @@ void swap_DrawMapScene(SwapCtx &x) {
     const int32_t mapId = scene.mapId;
     if (mapId == academy_rank::kRaExteriorMap && academy_rank::ra_room_available())
         list = drawRaDoor(x, list);
+    else if (academy_rank::is_ra_interior_map(mapId))
+        list = drawRaInteriorDoors(x, list, mapId);
     list = x.callLocal(fn::MarkerState, list);
     const uint32_t marker = frame.addr() + 0x20, markerCell = frame.addr() + 0x30;
     if (mapId == kHarbourMap) {
@@ -286,11 +288,14 @@ void swap_DrawMapScene(SwapCtx &x) {
         vector[3] = datum<uint32_t>(x, kCellMarkerW);
         list = x.callLocal(fn::DrawMarker, list, marker);
     };
-    for (const auto &portal : kRaPortals) {
-        if (portal.map == mapId && raPortalDestination(portal) != RaDestination::Exterior)
-            drawCellMarker(portal.markerX, portal.markerZ);
+    const bool lockedRoom = mapId == kRaRoomMap && ra_uniform_pending();
+    if (!lockedRoom && !raInteriorDoorsActive(mapId)) {
+        for (const auto &portal : kRaPortals) {
+            if (portal.map == mapId && raPortalDestination(portal) != RaDestination::Exterior)
+                drawCellMarker(portal.markerX, portal.markerZ);
+        }
     }
-    if (mapId == kRaRoomMap) drawCellMarker(kRaBedX, kRaBedZ);
+    if (mapId == kRaRoomMap && !lockedRoom) drawCellMarker(kRaBedX, kRaBedZ);
     list = x.callLocal(fn::MarkerEnd, list);
     gu::EndList(x, list);
     x.callLocal(fn::MapSceneFinish, (uint32_t)scene.mapId);

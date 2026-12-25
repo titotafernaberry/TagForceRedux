@@ -1,5 +1,6 @@
 /* libtitle swaps: The Options screen (Main Menu > Options) and the Graphics screen. */
 #include "internal.h"
+#include "../../runtime/mods/mods.h"
 
 /* ---- the Options screen (Main Menu > Options) ---- */
 
@@ -617,6 +618,19 @@ static SwapReg reg_DrawOptionsRows({"libtitle.DrawOptionsRows", MODULE, off(0x08
 /* The Graphics screen (not a game function): the Options screen's frame, sprites and font around one box with a heading and one row per
  * graphics option (label on the left, current choice between two arrows on the right) and the option's help text in the bottom panel. */
 static uint32_t drawGraphicsScreen(SwapCtx &x, uint32_t list) {
+    struct GraphicsText { const char *name; const char *help; const char *values[6]; };
+    // drawAscii widens Latin-1 bytes to the game's UTF-16 text.
+    constexpr GraphicsText portugueseText[GFXOPT_COUNT] = {
+        {"Renderizador", "Software usa a CPU. Direct3D 11 e Vulkan usam a GPU.", {}},
+        {"Resolu\xE7\xE3o", "Escolha a resolu\xE7\xE3o. 1440p e 4K exigem GPU.", {}},
+        {"Texturas", "Use as texturas do PSP ou as texturas melhoradas.", {"Original", "Melhoradas"}},
+        {"Taxa de quadros", "120 FPS exige monitor de 120 Hz.", {}},
+        {"Sincroniza\xE7\xE3o", "O modo padr\xE3o evita cortes. VSync aguarda o monitor.", {"Padr\xE3o", "VSync", "Lat\xEA" "ncia m\xEDnima"}},
+        {"Filtro", "Escolha como a imagem do PSP \xE9 ampliada.", {"Pixels n\xEDtidos", "Suavizado", "Bilinear"}},
+        {"Propor\xE7\xE3o", "Escolha a propor\xE7\xE3o da imagem na tela.", {"16:9", "Esticada", "4:3"}},
+    };
+    const bool portuguese = mods_portuguese_active() && ehsys::GetLanguage(x) == 1;
+    const char *heading = portuguese ? "GR\xC1" "FICOS" : "GRAPHICS";
     const int16_t *T = (const int16_t *)x.mem(x.addr(off(kOptionsSprites)));
     const uint8_t headedGroupRowIcon = x.at<uint8_t>(x.addr(off(kOptionsRowIcons)) + 2);       /* the volume group has a heading, like this box */
     const int32_t headedGroupIcon = x.at<int32_t>(x.addr(off(kOptionsGroupIcons)) + 8);
@@ -628,7 +642,7 @@ static uint32_t drawGraphicsScreen(SwapCtx &x, uint32_t list) {
         ehsys::SetFontSize(x, 22, 22);
         ehsys::SetTextColor(x, 0xFF00E8FFu);
         ehsys::SetUiFlag4(x, true);
-        list = drawAscii(x, list, 0, 6, 480, "GRAPHICS", true);
+        list = drawAscii(x, list, 0, 6, 480, heading, true);
     }
     constexpr int16_t boxX = 40, boxY = 36, boxWidth = 400;
     constexpr int32_t labelWidth = 220, valueLeft = 256, valueWidth = 104, arrowLeft = 244, arrowSpacing = 128;
@@ -643,7 +657,7 @@ static uint32_t drawGraphicsScreen(SwapCtx &x, uint32_t list) {
     ehsys::SetFontSize(x, kHeadingFontSize, kHeadingFontSize);
     ehsys::SetUiFlag4(x, true);
     ehsys::SetTextColor(x, white);
-    list = drawAscii(x, list, boxX + 8, boxY + 5, boxWidth - 16, "GRAPHICS", false);
+    list = drawAscii(x, list, boxX + 8, boxY + 5, boxWidth - 16, heading, false);
     for (int32_t option = 0; option < GFXOPT_COUNT; option++) {
         const int32_t labelY = boxY + 5 + (option + 1) * 0x11;
         const bool selected = option == graphics.cursor && graphics.shown;
@@ -651,8 +665,11 @@ static uint32_t drawGraphicsScreen(SwapCtx &x, uint32_t list) {
         ehsys::SetFontSize(x, 13, 13);
         ehsys::SetTextColor(x, selected ? black : white);
         ehsys::SetUiFlag4(x, true);
-        list = drawAscii(x, list, boxX + 10, labelY, labelWidth, gfx_option_label(option), false);
-        list = drawAscii(x, list, boxX + valueLeft, labelY, valueWidth, gfx_option_choice_name(option, choice), true);
+        const char *label = portuguese ? portugueseText[option].name : gfx_option_label(option);
+        const char *value = portuguese && choice >= 0 && choice <= last ? portugueseText[option].values[choice] : nullptr;
+        list = drawAscii(x, list, boxX + 10, labelY, labelWidth, label, false);
+        list = drawAscii(x, list, boxX + valueLeft, labelY, valueWidth,
+                         value ? value : gfx_option_choice_name(option, choice), true);
         if (selected) list = drawArrows(x, list, arrowSprites, (int16_t)(boxX + arrowLeft), (int16_t)labelY, (char)choice, (char)last, arrowSpacing);
     }
 
@@ -660,7 +677,8 @@ static uint32_t drawGraphicsScreen(SwapCtx &x, uint32_t list) {
     ehsys::SetFontSize(x, 13, 13);
     ehsys::SetTextColor(x, helpTextColour());
     ehsys::SetUiFlag4(x, true);
-    return drawAscii(x, list, 0x1D, 0xFB, 0x1B4, gfx_option_help(graphics.cursor), false);
+    return drawAscii(x, list, 0x1D, 0xFB, 0x1B4,
+                     portuguese ? portugueseText[graphics.cursor].help : gfx_option_help(graphics.cursor), false);
 }
 
 /* FUN_08f056c4(list): draw the Options screen: the two background images, the cursor arrow once it is up, then the rows; counts the frame */

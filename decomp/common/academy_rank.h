@@ -7,28 +7,50 @@ struct SwapCtx;
 namespace academy_rank {
 
 constexpr uint32_t kRaThreshold = 100;
+constexpr uint32_t kObeliskThreshold = 300, kObeliskMinCorrect = 4, kExamQuestions = 5;
+struct ExamDate { int32_t month, day; };
+constexpr ExamDate kWrittenExamDates[] = {{5, 17}, {6, 6}, {7, 6}};
+constexpr size_t kWrittenExamCount = sizeof kWrittenExamDates / sizeof kWrittenExamDates[0];
 constexpr uint32_t kRaMapChoice = 0x16;  // Ra Yellow in the island map, before story's place conversion.
 constexpr uint32_t kRaStoryPlace = 16;
 
 void begin_campaign(bool new_game);
 void return_to_title();
 enum class Dormitory : uint8_t { Slifer, Ra, Obelisk, Unassigned };
+enum class Promotion : uint8_t { None, Ra, Obelisk };
 Dormitory duelist_dormitory(SwapCtx &x, uint16_t character);
 void record_duel(int outcome, Dormitory opponent);
+void record_written_exam(uint32_t correct, size_t exam = kWrittenExamCount);
+int written_exam_score(size_t exam);
+int best_written_exam();
 bool campaign_active();
 uint32_t points();
 bool resides_at_ra();
-bool promotion_available();
+bool resides_at_obelisk();
+Promotion available_promotion();
 bool introduction_due();
 void mark_introduction_seen();
 
-bool ra_uniform_available();  // Resolved by the same loose-file layer as the protagonist's original sprites.
-void request_transfer();
+// Assets use the same loose-file layer as the protagonist's original sprites.
+bool uniform_available(Promotion promotion);
+const char *player_sprite(const char *original, bool female);
+bool request_transfer();
 bool transfer_requested();
+Promotion transfer_promotion();
+uint32_t transfer_map_choice();
+uint32_t transfer_story_place();
+uint32_t obelisk_map_choice(bool female);
+uint32_t obelisk_story_place(bool female);
+int32_t obelisk_exterior_map(bool female);
 void start_arrival();
 bool awaiting_arrival();
 bool use_ra_uniform();
-void finish_arrival(bool at_ra);
+bool use_obelisk_uniform();
+bool ra_uniform_pending();
+bool equip_ra_uniform();
+void finish_arrival(bool at_destination);
+bool obelisk_welcome_pending();
+void finish_obelisk_welcome();
 
 constexpr int32_t kRaExteriorMap = 22, kRaRoomMap = 33;
 constexpr int32_t kRaHallMap = 34, kRaDiningMap = 35;
@@ -43,11 +65,13 @@ constexpr int32_t kRaBedX = 4, kRaBedZ = 6;
 constexpr int32_t kRaBedFirstZ = 5, kRaBedLastZ = 8;
 enum class RaDestination {
     Exterior, Room, Door, HallEntry, HallBedroom, HallDining, Dining, LoungeFromOutside, LoungeFromHall,
+    RoomWardrobe,
 };
 
 constexpr int32_t ra_destination_map(RaDestination destination) {
     switch (destination) {
-    case RaDestination::Room: return kRaRoomMap;
+    case RaDestination::Room:
+    case RaDestination::RoomWardrobe: return kRaRoomMap;
     case RaDestination::HallEntry:
     case RaDestination::HallBedroom:
     case RaDestination::HallDining: return kRaHallMap;
@@ -55,6 +79,21 @@ constexpr int32_t ra_destination_map(RaDestination destination) {
     case RaDestination::LoungeFromOutside:
     case RaDestination::LoungeFromHall: return kRaLoungeMap;
     default: return kRaExteriorMap;
+    }
+}
+
+enum class RaTourStop : uint32_t { None, Welcome, Lounge, Hall, Dining, Room, UniformReminder };
+
+RaTourStop ra_tour_stop();
+void advance_ra_tour();
+constexpr RaDestination ra_tour_destination(RaTourStop stop) {
+    switch (stop) {
+    case RaTourStop::Lounge: return RaDestination::LoungeFromOutside;
+    case RaTourStop::Hall: return RaDestination::HallEntry;
+    case RaTourStop::Dining: return RaDestination::Dining;
+    case RaTourStop::Room:
+    case RaTourStop::UniformReminder: return RaDestination::Room;
+    default: return RaDestination::Exterior;
     }
 }
 

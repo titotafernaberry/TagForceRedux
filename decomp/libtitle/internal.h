@@ -18,12 +18,8 @@ void display_quit(void);                     /* runtime/ui/display.cpp: log, pen
 bool stepGenderChoice(SwapCtx &x);            /* asks for protagonist gender before opening the name box */
 void requestGenderChoice();                   /* open the optional selector after the player presses Y */
 bool nameGenderChoiceActive();                /* whether the first-save gender window is currently open */
-bool femaleNameSceneActive();                  /* whether the independent female name scene owns the menu background */
-bool femaleNameSceneOwnsMenu(const libtitle::State &s); /* whether the female prompt/editor replaces screen 8's original background */
-void updateNameSceneLifecycle(const libtitle::State &s); /* retire the female scene after the new-save flow leaves it */
-void nameBoxBeginEdit();                      /* switch the avatar panel from the prompt to the editable name plate */
-void nameBoxScreenFadeStart(uint32_t type, uint32_t colour, uint32_t frames); /* sync the female name artwork with title fades */
-void updateNameFlowOverlay(const libtitle::State &s); /* refresh title/name overlays once each flow frame */
+bool useFemaleNamePortrait();                  /* New Game selected the female protagonist */
+void updateGenderChoiceOverlay();              /* draw the selection screen after the title draw */
 
 #define MODULE "libtitle"
 using namespace libtitle;

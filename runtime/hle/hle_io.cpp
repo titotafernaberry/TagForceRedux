@@ -66,11 +66,12 @@ static std::string protagonist_portrait_path(std::string path) {
 /* The personalized player GIMs have private filenames and live beside the loose
  * game files. They deliberately are not part of the disc index: that keeps the
  * game's sd_asuka entry untouched for Alexis NPCs. */
-static bool find_female_sprite(const char *name, std::string *hostPath) {
+static bool find_player_sprite(const char *name, std::string *hostPath) {
     const char *directories[] = {
         "jogo/PSP_GAME/USRDIR/field/sdchr/",
         "TagForceRecomp/jogo/PSP_GAME/USRDIR/field/sdchr/",
         "gen/pkg/TagForceRecomp/jogo/PSP_GAME/USRDIR/field/sdchr/",
+        "assets/field/uniforms/",
     };
     for (const char *directory : directories) {
         const std::string candidate = std::string(directory) + name;
@@ -83,39 +84,63 @@ static bool find_female_sprite(const char *name, std::string *hostPath) {
     return false;
 }
 
-bool academy_rank::ra_uniform_available() {
-    std::string path;
-    return find_female_sprite("sd_ray_sla.gim", &path) && find_female_sprite("sd_ray_ver.gim", &path);
+namespace {
+struct PlayerSheet {
+    const char *original, *female, *raFemale, *obeliskFemale, *raMale, *obeliskMale;
+};
+constexpr PlayerSheet playerSheets[] = {
+    {"sd_play_sla.gim", "sd_fem_sla.gim", "sd_ray_sla.gim", "sd_fob_sla.gim", "sd_mry_sla.gim", "sd_mob_sla.gim"},
+    {"sd_play_ver.gim", "sd_fem_ver.gim", "sd_ray_ver.gim", "sd_fob_ver.gim", "sd_mry_ver.gim", "sd_mob_ver.gim"},
+    {"sd_boy_sla.gim", "sd_fem_sla.gim", "sd_ray_sla.gim", "sd_fob_sla.gim", "sd_bry_sla.gim", "sd_bob_sla.gim"},
+    {"sd_boy_ver.gim", "sd_fem_ver.gim", "sd_ray_ver.gim", "sd_fob_ver.gim", "sd_bry_ver.gim", "sd_bob_ver.gim"},
+};
 }
 
-static bool female_sprite_overlay_path(const std::string &path, std::string *hostPath) {
-    if (!campaign_stats::female_protagonist()) return false;
+bool academy_rank::uniform_available(Promotion promotion) {
+    if (promotion == Promotion::None) return false;
+    const bool female = campaign_stats::female_protagonist();
+    std::string path;
+    for (const auto &sheet : playerSheets) {
+        const char *name = promotion == Promotion::Obelisk
+            ? (female ? sheet.obeliskFemale : sheet.obeliskMale)
+            : (female ? sheet.raFemale : sheet.raMale);
+        if (!find_player_sprite(name, &path)) return false;
+    }
+    return true;
+}
+
+const char *academy_rank::player_sprite(const char *original, bool female) {
+    for (const auto &sheet : playerSheets) {
+        if (strcmp(original, sheet.original) != 0 && (!female || strcmp(original, sheet.female) != 0)) continue;
+        if (use_obelisk_uniform()) return female ? sheet.obeliskFemale : sheet.obeliskMale;
+        if (use_ra_uniform()) return female ? sheet.raFemale : sheet.raMale;
+        return female ? sheet.female : nullptr;
+    }
+    return nullptr;
+}
+
+static bool player_sprite_overlay_path(const std::string &path, std::string *hostPath) {
     std::string folded = path;
     for (char &ch : folded) {
         if (ch == '\\') ch = '/';
         ch = (char)tolower((unsigned char)ch);
     }
-    const char *suffixes[] = {
-        "field/sdchr/sd_fem_sla.gim",
-        "field/sdchr/sd_fem_ver.gim",
-    };
-    bool match = false;
-    for (const char *suffix : suffixes) {
-        const size_t n = strlen(suffix);
-        if (folded.size() >= n && folded.compare(folded.size() - n, n, suffix) == 0) { match = true; break; }
-    }
-    if (!match) return false;
-
     const size_t slash = folded.find_last_of('/');
-    if (slash == std::string::npos || slash + 1 >= folded.size()) return false;
-    const std::string name = folded.substr(slash + 1);
-    if (academy_rank::use_ra_uniform()) {
-        const char *yellow = name == "sd_fem_sla.gim" ? "sd_ray_sla.gim" : "sd_ray_ver.gim";
-        if (find_female_sprite(yellow, hostPath)) {
-            return true;
-        }
+    constexpr char prefix[] = "field/sdchr";
+    if (slash == std::string::npos || slash < sizeof(prefix) - 1 ||
+        folded.compare(slash - (sizeof(prefix) - 1), sizeof(prefix) - 1, prefix) != 0) return false;
+    const char *name = folded.c_str() + slash + 1;
+    const bool female = campaign_stats::female_protagonist();
+    if (const char *mapped = academy_rank::player_sprite(name, female)) {
+        if (find_player_sprite(mapped, hostPath)) return true;
+        if (female) return find_player_sprite(strstr(name, "_sla.") ? "sd_fem_sla.gim" : "sd_fem_ver.gim", hostPath);
     }
-    return find_female_sprite(name.c_str(), hostPath);
+    for (const auto &sheet : playerSheets) {
+        const char *privateNames[] = {sheet.raFemale, sheet.obeliskFemale, sheet.raMale, sheet.obeliskMale};
+        for (const char *privateName : privateNames)
+            if (strcmp(name, privateName) == 0) return find_player_sprite(name, hostPath);
+    }
+    return false;
 }
 
 static bool native_title_archive_path(const std::string &path, std::string *hostPath) {
@@ -129,6 +154,12 @@ static bool native_title_archive_path(const std::string &path, std::string *host
     if (at == std::string::npos || folded.size() != at + sizeof(suffix) - 1 + 5 ||
         std::string("efgisj").find(folded[at + sizeof(suffix) - 1]) == std::string::npos ||
         folded.compare(at + sizeof(suffix) - 1 + 1, 4, ".ehp") != 0) return false;
+
+    // A translation can replace this archive while keeping the locally patched artwork.
+    uint32_t lba, size;
+    bool isDirectory;
+    uint64_t modSize;
+    if (iso_find(path, &lba, &size, &isDirectory) == 0 && !isDirectory && mods_size(lba, &modSize)) return false;
 
     const char language = folded[at + sizeof(suffix) - 1];
     const std::string candidate = std::string("jogo/PSP_GAME/USRDIR/title_menu/title_menu_") + language + ".ehp";
@@ -164,7 +195,7 @@ static int64_t do_open_(const std::string &path, uint32_t flags) {
     File f;
     std::string overlayPath, nativeTitlePath;
     bool nativeTitleArchive = false;
-    if (female_sprite_overlay_path(actualPath, &overlayPath)) {
+    if (player_sprite_overlay_path(actualPath, &overlayPath)) {
         if (flags & 0x0002) return 0x80010001u;
         f.fp = fopen(overlayPath.c_str(), "rb");
         if (!f.fp) return ERR_NOENT;
@@ -269,7 +300,7 @@ static int64_t do_close(uint32_t fd) {
 static int64_t do_getstat(const std::string &path, uint32_t p) {
     const std::string actualPath = protagonist_portrait_path(path);
     std::string overlayPath;
-    if (female_sprite_overlay_path(actualPath, &overlayPath)) {
+    if (player_sprite_overlay_path(actualPath, &overlayPath)) {
         WIN32_FILE_ATTRIBUTE_DATA d;
         if (!GetFileAttributesExA(overlayPath.c_str(), GetFileExInfoStandard, &d)) return ERR_NOENT;
         fill_stat(p, false, d.nFileSizeLow); return 0;

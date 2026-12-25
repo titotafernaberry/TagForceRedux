@@ -1,6 +1,5 @@
 /* libfield: the camera of the map: the 3D drawing state, the view that follows the player (with a small random shake), the light, a full-screen quad. */
 #include "../common/swap.h"
-#include "../common/academy_rank.h"
 #include "../common/ehsys.h"
 #include "field_data.h"
 #include "field_engine.h"
@@ -82,17 +81,10 @@ void swap_SetupCamera3D(SwapCtx &x) {
     list = gu::DisableState(x, list, gu::kFog);
     x.callNid(engine::nid::MatrixMode, 0);
     x.callNid(engine::nid::LoadIdentity);
-    float range = 1.0f;
-    switch (mapScene(x).mapId) {
-    case academy_rank::kRaRoomMap: range = 1.55f; break;
-    case academy_rank::kRaHallMap: range = 2.28f; break;
-    case academy_rank::kRaDiningMap: range = 1.82f; break;
-    case academy_rank::kRaLoungeMap: range = 1.95f; break;
-    }
-    x.c->f[12].f = -240.0f * range;
-    x.c->f[13].f = 240.0f * range;
-    x.c->f[14].f = -136.0f * range;
-    x.c->f[15].f = 136.0f * range;
+    x.c->f[12].f = -240.0f;
+    x.c->f[13].f = 240.0f;
+    x.c->f[14].f = -136.0f;
+    x.c->f[15].f = 136.0f;
     x.c->f[16].f = -10000.0f;
     x.c->f[17].f = 10000.0f;
     x.callNid(engine::nid::Ortho);
@@ -117,17 +109,8 @@ void swap_SetupLookAt(SwapCtx &x) {
     const uint32_t up = frame.addr(), target = frame.addr() + 16, eye = frame.addr() + 32, position = frame.addr() + 48;
     memcpy(x.mem(up), x.mem(guest(x, kUpVector)), 16);
     x.callNid(engine::nid::MatrixMode, 1);
-    Vec3 focus{};
-    switch (mapScene(x).mapId) {
-    case academy_rank::kRaRoomMap: focus = {3.95f, 1.02f, 2.68f}; break;
-    case academy_rank::kRaHallMap: focus = {3.15f, 1.13f, 5.60f}; break;
-    case academy_rank::kRaDiningMap: focus = {5.0f, 1.0f, 3.75f}; break;
-    case academy_rank::kRaLoungeMap: focus = {4.25f, 1.12f, 3.25f}; break;
-    default:
-        x.callLocal(fn::PlayerPosition, position);
-        focus = *view<Vec3>(x, position);
-        break;
-    }
+    x.callLocal(fn::PlayerPosition, position);
+    const Vec3 &focus = *view<Vec3>(x, position);
     float *t = (float *)x.mem(target), *e = (float *)x.mem(eye);
     t[0] = focus.x; t[1] = focus.y; t[2] = focus.z; t[3] = 1.0f;
     e[0] = focus.x + datum<float>(x, kEyeOffset);

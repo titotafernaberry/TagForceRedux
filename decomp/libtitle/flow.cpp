@@ -1,6 +1,7 @@
 /* libtitle swaps: The title flow: small helpers, the per-frame screen dispatcher, widget initialisers, resource slots and the logo steps. */
 #include "internal.h"
 #include "../common/academy_rank.h"
+#include "../../runtime/mods/mods.h"
 #include <stdio.h>
 
 /* FUN_08f015f0: phase of the running screen */
@@ -145,12 +146,10 @@ uint32_t screenFunction(int16_t code) {
 
 static void swap_RunScreen(SwapCtx &x) {
     State &s = state(x);
-    updateNameSceneLifecycle(s);
     GuestStack frame(x, 32);
     const uint32_t slot = frame.addr() + 28;   /* the command list value lives here, its address is passed to PollLoad */
     uint32_t list = x.callNid(nid::BeginList, 0, 0);
     if (nameGenderChoiceActive()) list = x.callNid(nid::SetClearColor, list, 0xFF000000u);
-    else if (femaleNameSceneOwnsMenu(s)) list = x.callNid(nid::SetClearColor, list, 0xFF2E1408u);
     list = x.callNid(nid::Clear, list, 23);
     list = x.callLocal(fn::SetupDrawState, list, 0);
     list = x.callNid(nid::SetBlendColor, list, 0xFFFFFFFFu);
@@ -165,11 +164,7 @@ static void swap_RunScreen(SwapCtx &x) {
     if (x.callNid(nid::DrawFade, slot) == 1 && s.phase == 1) s.phase = 2;
     x.callNid(nid::EndList, x.at<uint32_t>(slot));
 
-    /* Select the name-screen artwork against the state that produced this
-       frame. The flow step below can change arg0/arg1 (for example when the
-       name keyboard accepts or cancels), so refreshing the host artwork
-       afterwards made it alternate with the original background for a frame. */
-    updateNameFlowOverlay(s);
+    updateGenderChoiceOverlay();
 
     /* some screens tell the flow to move on once their step is reached */
     auto arg0 = [&] { return state(x).arg0; };   /* read when tested: advancing can change them */
@@ -283,7 +278,7 @@ static SwapReg reg_Slot13Progress({"libtitle.Slot13Progress", MODULE, off(0x08ef
 
 GraphicsScreen graphics;
 
-/* Draw an ASCII text (the engine wants UTF-16) at (px, py) in a field `width` pixels wide; with `centre`, a narrower text is centred in it.
+/* Draw Latin-1 text (the engine wants UTF-16) at (px, py) in a field `width` pixels wide; with `centre`, a narrower text is centred in it.
  * Returns the new list. For the texts this screen adds to the game: the game's own texts come from its message files. */
 uint32_t drawAscii(SwapCtx &x, uint32_t list, int32_t px, int32_t py, int32_t width, const char *text, bool centre) {
     GuestStack frame(x, 128);
@@ -456,7 +451,21 @@ static SwapReg reg_SlotSetRange({"libtitle.SlotSetRange", MODULE, off(0x08f02f68
 static void swap_SlotLoad(SwapCtx &x) {
     const uint32_t slot = x.arg(0), mode = x.arg(1), a = x.arg(2), b = x.arg(3);
     const uint32_t archive = currentArchive(x);
-    x.at<uint32_t>(kHandleTable + 4 * slot) = x.callNid(nid::FindTexture, archive, x.addr(off(0x08f24938)) + (slot << 6), 0);
+    uint32_t resource = 0;
+    // Only the animated name scene uses slot 16. Its scenery and timing are shared.
+    if (slot == 16 && useFemaleNamePortrait()) {
+        constexpr char femaleScene[] = "fema_name01.ehf";
+        GuestStack name(x, 64);
+        memcpy(x.mem(name.addr()), femaleScene, sizeof(femaleScene));
+        resource = ehsys::FindTexture(x, archive, name.addr(), 0);
+        if (!resource)
+            fprintf(stderr, "[title-native] missing %s in title archive\n", femaleScene);
+    }
+    if (!resource) {
+        const uint32_t name = x.addr(off(0x08f24938)) + (slot << 6);
+        resource = ehsys::FindTexture(x, archive, name, 0);
+    }
+    x.at<uint32_t>(kHandleTable + 4 * slot) = resource;
     slotSetRange(x, slot, mode, a, b);
 }
 static SwapReg reg_SlotLoad({"libtitle.SlotLoad", MODULE, off(0x08f02edc), swap_SlotLoad});
@@ -579,7 +588,10 @@ static void swap_DrawTitleItem(SwapCtx &x) {
     switch (item) {
     case kContinue: x.ret(drawMessageText(x, list, a, b + 4, c, 0, kContinueText, 1)); break;
     case kNewGame: x.ret(drawMessageText(x, list, a, b + 4, c, 0, kNewGameText, 1)); break;
-    case kExitToDesktop: x.ret(drawAscii(x, list, (int32_t)a, (int32_t)b + 4, (int32_t)c, "Exit to Desktop", true)); break;
+    case kExitToDesktop:
+        x.ret(drawAscii(x, list, (int32_t)a, (int32_t)b + 4, (int32_t)c,
+                        mods_portuguese_active() && ehsys::GetLanguage(x) == 1 ? "Sair do jogo" : "Exit to Desktop", true));
+        break;
     default: x.ret(list); break;
     }
 }

@@ -3,6 +3,7 @@
 #include "../common/swap.h"
 #include "../common/ehsys.h"
 #include "../common/academy_rank.h"
+#include "../common/campaign_stats.h"
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
@@ -19,6 +20,27 @@ namespace gu = ehsys;
 
 constexpr int32_t kLoadMapHandler = 3, kLoadWalkersHandler = 8, kSpawnPlayerHandler = 10;
 constexpr uint32_t kMapResourceIndex = offsetOf(0x091CF52C);
+
+bool spawnAtObeliskDoor(SwapCtx &x, uint32_t start) {
+    using namespace academy_rank;
+    if (!obelisk_welcome_pending() &&
+        !(awaiting_arrival() && transfer_promotion() == Promotion::Obelisk)) return false;
+    const bool female = campaign_stats::female_protagonist();
+    if (mapScene(x).mapId != obelisk_exterior_map(female)) return false;
+
+    // The front landing of the girls' dorm and the lawn outside the boys' front door.
+    const int cellX = female ? 26 : 17;
+    const int cellZ = female ? 41 : 30;
+    if (x.callLocal(fn::CellIsWalkable, cellX, cellZ, 0) == 0) return false;
+
+    GuestStack spawn(x, 16);
+    auto *args = view<uint32_t>(x, spawn.addr());
+    const float coordinates[] = {0.25f + 0.5f * cellX, 0.25f + 0.5f * cellZ};
+    memcpy(args, coordinates, sizeof coordinates);
+    args[2] = 5;
+    x.callAddr(start, spawn.addr());
+    return true;
+}
 
 void swap_MapResourceIndex(SwapCtx &x) {
     if (academy_rank::is_ra_interior_map(x.arg(0))) x.ret(academy_rank::kRaRoomResource);
@@ -148,7 +170,10 @@ void swap_Invoke(SwapCtx &x) {
         x.ret(1);
         return;
     }
-    if (handler == kLoadMapHandler) resetRaDoor();
+    if (handler == kLoadMapHandler) {
+        resetRaDoor();
+        resetRaInteriorDoors();
+    }
     const auto target = ra_destination();
     const int32_t targetMap = ra_destination_map(target);
     const uint32_t start = entry.start;
@@ -163,17 +188,22 @@ void swap_Invoke(SwapCtx &x) {
                (insideRa || (mapScene(x).mapId == kRaExteriorMap && target == RaDestination::Door))) {
         GuestStack spawn(x, 16);
         auto *args = view<uint32_t>(x, spawn.addr());
-        const RaSpawn interior = raInteriorSpawn(target);
+        const RaSpawn interior = target == RaDestination::Room &&
+            (ra_tour_stop() == RaTourStop::Room || ra_uniform_pending())
+            ? RaSpawn{9, 6, 3}
+            : raInteriorSpawn(target);
         const float xz[] = {insideRa ? 0.25f + 0.5f * interior.cellX : kRaDoorCenterX,
                             insideRa ? 0.25f + 0.5f * interior.cellZ : kRaDoorLandingZ};
         memcpy(args, xz, sizeof xz);
         args[2] = insideRa ? interior.direction : kRaDoorOutward;
+        if (insideRa) loadRaResidents(x, mapScene(x).mapId, handlers(x)[kLoadWalkersHandler].start);
         x.callAddr(start, spawn.addr());
+        if (target == RaDestination::RoomWardrobe) set_ra_destination(RaDestination::Room);
         if (!insideRa) {
             set_ra_destination(RaDestination::Exterior);
             showRaDoorExit();
         }
-    } else {
+    } else if (handler != kSpawnPlayerHandler || !spawnAtObeliskDoor(x, start)) {
         x.callAddr(start, argument);
     }
     handlers(x)[handler].active = 1;
@@ -188,7 +218,13 @@ void swap_HandlerDone(SwapCtx &x) {
         x.ret(1);
         return;
     }
-    const uint32_t done = x.callAddr(handlers(x)[handler].isDone, x.arg(1));
+    const uint32_t result = x.arg(1);
+    if (handler == kSpawnPlayerHandler && academy_rank::is_ra_interior_map(mapScene(x).mapId) &&
+        x.callAddr(handlers(x)[kLoadWalkersHandler].isDone, 0) == 0) {
+        x.ret(0);
+        return;
+    }
+    const uint32_t done = x.callAddr(handlers(x)[handler].isDone, result);
     if (done != 0) handlers(x)[handler].active = 0;
     x.ret(done != 0 ? 1 : 0);
 }

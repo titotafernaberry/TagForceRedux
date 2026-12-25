@@ -7,6 +7,7 @@
 #include "../common/academy_rank.h"
 #include "story_data.h"
 #include "story_functions.h"
+#include "../../runtime/mods/hooks.h"
 #include <string.h>
 
 #define MODULE "libstory"
@@ -31,6 +32,41 @@ struct StepState {
     uint32_t callback;       /* +0x14 */
 };
 StepState &stepState(SwapCtx &x) { return datum<StepState>(x, kStepState); }
+
+// The lesson script stores its result as exactly one of flags 2..7 on
+// script character 41, representing zero through five correct answers.
+void recordNativeWrittenExam(SwapCtx &x, size_t exam = academy_rank::kWrittenExamCount) {
+    const uint32_t character = x.callLocal(offsetOf(0x08F09740), 41);
+    if (character >= kCharacterCount) return;
+    const uint32_t records = datum<uint32_t>(x, 0x08F16420);
+    if (records == 0) return;
+    const uint32_t flags = x.at<CharacterState>(records + character * sizeof(CharacterState)).seenMask;
+    const uint32_t grade = (flags >> 1) & 0x3F;
+    if (grade == 0 || (grade & (grade - 1)) != 0) return;
+    uint32_t correct = 0;
+    while ((grade >> correct) != 1) ++correct;
+    academy_rank::record_written_exam(correct, exam);
+}
+
+// Opcode C351 displays the closing line after the actual grading branches.
+// Check the command's position in LessonESM, independent of the text language.
+constexpr uint32_t kLessonMessage = offsetOf(0x08EFFFF4);
+void swap_LessonMessage(SwapCtx &x) {
+    const uint32_t script = datum<uint32_t>(x, 0x08F218A8);
+    const uint32_t index = datum<uint32_t>(x, 0x08F218B0);
+    const uint32_t lessons = datum<uint32_t>(x, 0x091C44C4);
+    const uint32_t offset = script + index * 10 - lessons;
+    constexpr uint32_t closingLines[academy_rank::kWrittenExamCount] = {14060, 16860, 19630};
+    size_t exam = 0;
+    while (exam < academy_rank::kWrittenExamCount && closingLines[exam] != offset) ++exam;
+    hook_call_original(x.c, x.addr(kLessonMessage));
+    if (lessons != 0 && exam < academy_rank::kWrittenExamCount) {
+        const CPU saved = *x.c;
+        recordNativeWrittenExam(x, exam);
+        *x.c = saved;
+    }
+}
+SwapReg reg_LessonMessage({"libstory.LessonMessage", MODULE, kLessonMessage, swap_LessonMessage});
 
 constexpr uint32_t kSceneMap = 12, kStepAfterMap = 2, kStepPlaceChosen = 3, kStepMapIdle = 12, kStoryModeLeave = 9;
 constexpr uint32_t kFinishVoiceScenes[] = {7, 9, 8, 2};   /* the scenes that start the voices when the loads end */
@@ -69,7 +105,7 @@ constexpr uint32_t kPlaceMenuCallbacks[2] = {0x08F0911C, 0x08F09124};
 constexpr uint32_t kPlaceBeforeBreak = 0x20, kPlaceInStoryPhase = 0x24;     /* places added by the flags */
 constexpr uint32_t kHolidayPlaces[13] = {1, 3, 4, 0xC, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1D, 0x1E, 0x1F};   /* then 0x24 twice */
 constexpr int32_t kHolidayPlaceCount = 15;
-bool gResumeAtRa = false;
+uint32_t gResumeDormChoice = 0;
 auto gResumeRaDestination = academy_rank::RaDestination::Exterior;
 void swap_PlaceMenu(SwapCtx &x) {
     const int32_t player = (int32_t)x.callLocal(fn::PlayerCharacter);
@@ -85,8 +121,8 @@ void swap_PlaceMenu(SwapCtx &x) {
     }
     arguments[0] = block.addr();
     arguments[1] = kMenuCharacters;
-    arguments[2] = gResumeAtRa ? academy_rank::kRaMapChoice : x.callLocal(fn::PlaceTextNumber, x.callLocal(fn::PlayerValue));
-    gResumeAtRa = false;
+    arguments[2] = gResumeDormChoice ? gResumeDormChoice : x.callLocal(fn::PlaceTextNumber, x.callLocal(fn::PlayerValue));
+    gResumeDormChoice = 0;
     arguments[3] = block.addr() + 72;
     arguments[5] = x.callLocal(fn::AfterFirstBreak);
     arguments[6] = x.addr(offsetOf(kPlaceMenuCallbacks[0]));
@@ -172,11 +208,15 @@ void swap_PlaceChosen(SwapCtx &x) {
     uint32_t *result = (uint32_t *)x.mem(block.addr());
     invokeHandler(x, kPlaceChoiceHandler, block.addr() + 24);
     waitForHandler(x, kPlaceChoiceHandler, block.addr());
-    const uint32_t place = x.callLocal(fn::Fun08F0AAD0, result[1]);
+    uint32_t place = x.callLocal(fn::Fun08F0AAD0, result[1]);
     StepState &state = stepState(x);
     if (result[0] == 1) { state.step = kStepMapIdle; x.callLocal(fn::SetStoryMode, kStoryModeLeave); return; }
-    if (gResumeRaDestination != academy_rank::RaDestination::Exterior && place == academy_rank::kRaStoryPlace)
+    if (academy_rank::ra_uniform_pending()) {
+        place = academy_rank::kRaStoryPlace;
+        academy_rank::set_ra_destination(academy_rank::resume_ra_destination());
+    } else if (gResumeRaDestination != academy_rank::RaDestination::Exterior && place == academy_rank::kRaStoryPlace) {
         academy_rank::set_ra_destination(gResumeRaDestination);
+    }
     gResumeRaDestination = academy_rank::RaDestination::Exterior;
     x.callLocal(fn::Fun08EFED34, place);
     x.callLocal(fn::SetOverlayState, 0, 1, 0);
@@ -195,11 +235,14 @@ void swap_AdvanceTime(SwapCtx &x) {
     case 4: x.callLocal(fn::Fun08F044AC, value); break;
     case 5: x.callLocal(fn::Fun08F04544); break;
     case 6: x.callLocal(fn::Fun08F04418, value); break;
-    case 7:
-        x.callLocal(fn::Fun08EFED34, academy_rank::resides_at_ra() ? academy_rank::kRaStoryPlace : 0xE);
+    case 7: {
+        const uint32_t home = academy_rank::resides_at_obelisk()
+            ? academy_rank::obelisk_story_place(campaign_stats::female_protagonist())
+            : academy_rank::resides_at_ra() ? academy_rank::kRaStoryPlace : 0xE;
+        x.callLocal(fn::Fun08EFED34, home);
         x.callLocal(fn::Fun08F04544);
         x.callLocal(fn::Fun08F044AC, 1);
-        break;
+        break; }
     case 8: x.callLocal(fn::Fun08F044D8); break;
     case 9: x.callLocal(fn::Fun08F04404, value); break;
     case 10: x.callLocal(fn::Fun08F044AC, 10); break;
@@ -248,7 +291,7 @@ void swap_Step(SwapCtx &x) {
         x.callLocal(fn::StepRunner06);
         if (academy_rank::transfer_requested() && state.step != 6) {
             constexpr uint32_t currentPlace = offsetOf(0x08EFED70);
-            if (state.step == kIdleStep && x.callLocal(currentPlace) == academy_rank::kRaStoryPlace)
+            if (state.step == kIdleStep && x.callLocal(currentPlace) == academy_rank::transfer_story_place())
                 academy_rank::start_arrival();
             else
                 academy_rank::finish_arrival(false);
@@ -311,7 +354,7 @@ void swap_Start(SwapCtx &x) {
     if (x.callLocal(fn::StoryMode) != 3) { x.callLocal(fn::FinishSoundLoads); x.callLocal(fn::StartVoiceScenes); }
     campaign_stats::begin_story((progress & kProgressNewStoryBit) == 0);
     academy_rank::begin_campaign((progress & kProgressNewStoryBit) == 0);
-    gResumeAtRa = false;
+    gResumeDormChoice = 0;
     gResumeRaDestination = academy_rank::RaDestination::Exterior;
     StepState &state = stepState(x);
     state.scene = kSceneAfterStart;
@@ -358,6 +401,7 @@ void swap_Start(SwapCtx &x) {
         return;
     }
     /* an existing story: picks up by the mode it was left in */
+    recordNativeWrittenExam(x);
     x.callLocal(fn::SetFlag44D4, 1);
     x.callLocal(fn::AdvanceTime, 1, 0);
     if (x.callLocal(fn::FieldStateMode) != 0) x.callLocal(fn::Fun08F0B820, x.callLocal(fn::Fun08F0964C));
@@ -401,7 +445,10 @@ void swap_Start(SwapCtx &x) {
     case 9:
         // Start the island map with the dorm selected and let its native
         // entry handler initialize the area when the player confirms.
-        gResumeAtRa = academy_rank::resides_at_ra() && academy_rank::ra_uniform_available();
+        if (academy_rank::resides_at_obelisk())
+            gResumeDormChoice = academy_rank::obelisk_map_choice(campaign_stats::female_protagonist());
+        else if (academy_rank::resides_at_ra())
+            gResumeDormChoice = academy_rank::kRaMapChoice;
         gResumeRaDestination = academy_rank::resume_ra_destination();
         state.step = kStepMap;
         break;

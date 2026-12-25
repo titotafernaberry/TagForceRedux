@@ -13,12 +13,15 @@
 #include "field_functions.h"
 #include "ra_door.h"
 #include "ra_interiors.h"
+#include "ranking_portraits.h"
 #include "../../runtime/mods/hooks.h"
+#include "../../runtime/mods/mods.h"
 #include <algorithm>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string_view>
 
 const char *town_rank_build_id(void);
 void town_rank_trace(const char *format, ...);
@@ -35,18 +38,35 @@ enum FlowStep : int32_t {
     kStepMessage = 9, kStepMessageWait = 10, kStepMenu = 11, kStepMenuWait = 12, kStepCallA = 13, kStepCallAWait = 14, kStepCallB = 15, kStepCallBWait = 16,
     kStepPanel = 17, kStepPanelWait = 18, kStepList = 19, kStepListWait = 20, kStepRequestA = 21, kStepRequestB = 22, kStepAnswer = 23,
     kStepRanking = 24, kStepPromotionAsk = 25, kStepPromotionReply = 26, kStepRestReply = 27, kStepRaDoor = 28,
+    kStepRaWardrobe = 29, kStepRaTour = 30, kStepRaTourClosing = 31, kStepRaTourGuideLoading = 32,
+    kStepRaTourPortraitLoading = 33,
 };
 constexpr uint32_t kSystemSpriteTexts = 5;                            /* the system sprite archive that holds the field's texts */
 constexpr uint32_t kTextAskTalk = 0x66, kTextAskTalkMore = 0x65;
 constexpr int32_t kNoCharacter = -1;
 constexpr uint32_t kRankingPageSize = 8;
 constexpr uint32_t kRankingTextBufferSize = 0xC0;
-constexpr uint32_t kRankingTextBufferCount = kRankingPageSize * 3 + 2;
-constexpr uint32_t kRankingCursorBuffer = kRankingPageSize * 3;
-constexpr uint32_t kRankingFooterBuffer = kRankingCursorBuffer + 1;
+constexpr uint32_t kRankingRowBuffers = 4;
+constexpr uint32_t kRankingHeaderBuffer = kRankingPageSize * kRankingRowBuffers;
+constexpr uint32_t kRankingFooterBuffer = kRankingHeaderBuffer + 1;
+constexpr uint32_t kRankingTextBufferCount = kRankingFooterBuffer + 3;
 uint32_t gPromotionQuestion = 0;
 uint32_t gRestQuestion = 0;
+uint32_t gRaTourText = 0;
+uint32_t gRaTourSpeaker = 0;
+int32_t gRaTourPreviousSpeaker = -1;
+uint32_t gRaTourPreviousFade = 0;
+constexpr int32_t kRaTourPortraitSlot = 0;
+// The original dialogue loader resolves this kind to field/bustup/bu_mis.ehp.gz.
+uint32_t gPromotionGuideBustup = 7;
+bool gObeliskWelcome = false;
+constexpr uint32_t kLoadBustupHandler = 14;
+constexpr uint32_t kSpriteUseScreenOffset = 0x10000;
+constexpr float kBastionCenterOffsetX = 108.0f; // Native artwork is centered at x=132 on the 480px canvas.
 constexpr uint32_t kTownMenuStatePointer = 0x09996FB8;
+constexpr uint32_t kPdaStatusScreen = 4, kPdaHistoryButton = 0x200;
+bool gAcademicHistoryOpen = false;
+size_t gAcademicSelection = 0;
 
 /* Island standings, ordered by expected duel strength. The first five follow the requested order. */
 struct RankedDuelist { uint16_t character; const char *name; };
@@ -197,12 +217,45 @@ uint32_t gRankingReturnFrames = 0;
 
 /* the answers the story gets (flow.answer) */
 enum Answer : int32_t { kAnswerTalk = 1, kAnswerMenuA = 2, kAnswerMenuB = 3, kAnswerMenuC = 4, kAnswerMessageA = 5, kAnswerMenu8 = 8, kAnswerMenu9 = 9, kAnswerList = 0x14 };
+constexpr int32_t kAnswerWalkExit = 0, kAnswerMapExit = 1, kAnswerRest = 11, kAnswerTravel = 21;
 
 bool isMessageAnswer(int32_t answer) { return answer == 5 || answer == 4 || answer == 3 || answer == 2; }
 
 uint32_t townMenuCursorIndex(SwapCtx &x) {
     const uint32_t menu = *view<uint32_t>(x, guest(x, kTownMenuStatePointer));
     return menu != 0 ? (uint32_t)*view<uint16_t>(x, menu) : 0xFFFFFFFFu;
+}
+
+bool isAcademicStatus(SwapCtx &x) {
+    const FieldFlow &state = flow(x);
+    return state.active != 0 && state.step == kStepMenuWait &&
+        academy_rank::campaign_active() && townMenuCursorIndex(x) == kPdaStatusScreen;
+}
+
+bool updateAcademicStatus(SwapCtx &x, uint32_t pressed, uint32_t repeating) {
+    if (!isAcademicStatus(x)) {
+        gAcademicHistoryOpen = false;
+        return false;
+    }
+    if (!gAcademicHistoryOpen) {
+        if ((pressed & kPdaHistoryButton) == 0) return false;
+        gAcademicHistoryOpen = true;
+        gAcademicSelection = 0;
+        gu::PlaySound(x, 25107);
+        return true;
+    }
+    const uint32_t cancel = x.callNid(gu::nid::GetButtonMask, 1) & 0xFFFFu;
+    if ((pressed & (cancel | kPdaHistoryButton)) != 0) {
+        gAcademicHistoryOpen = false;
+        gu::PlaySound(x, 25108);
+    } else if (((pressed | repeating) & 0x10u) != 0 && gAcademicSelection > 0) {
+        --gAcademicSelection;
+        gu::PlaySound(x, 25106);
+    } else if (((pressed | repeating) & 0x40u) != 0 && gAcademicSelection + 1 < academy_rank::kWrittenExamCount) {
+        ++gAcademicSelection;
+        gu::PlaySound(x, 25106);
+    }
+    return true;
 }
 
 void putAscii(uint16_t *out, const char *text, size_t capacity) {
@@ -262,7 +315,8 @@ void buildIslandStandings(SwapCtx &x) {
     gRankingPlayerPosition = 0;
     if (!campaign) return;
 
-    const Dormitory playerDorm = resides_at_ra() ? Dormitory::Ra : Dormitory::Slifer;
+    const Dormitory playerDorm = resides_at_obelisk() ? Dormitory::Obelisk
+                              : resides_at_ra() ? Dormitory::Ra : Dormitory::Slifer;
     gIslandStandings[gRankingRowCount++] = {kRankingPlayer, nullptr, points(), playerDorm};
     std::stable_sort(gIslandStandings, gIslandStandings + gRankingRowCount,
                      [](const IslandStanding &a, const IslandStanding &b) { return a.points > b.points; });
@@ -359,13 +413,15 @@ bool openRankingWindow(SwapCtx &x) {
     gRankingWindowAddress = address;
     gRankingCursor = 0;
     gRankingReturnFrames = 0;
-    town_rank_trace("[town-rank] RANKING WINDOW OPEN native openAnimation=%u closeAnimation=%u",
-                    style.openAnimation, style.closeAnimation);
+    const unsigned portraits = loadRankingPortraits(x);
+    town_rank_trace("[town-rank] RANKING WINDOW OPEN native openAnimation=%u closeAnimation=%u portraits=%u",
+                    style.openAnimation, style.closeAnimation, portraits);
     return true;
 }
 
 void freeRankingWindow(SwapCtx &x) {
     if (gRankingWindowAddress == 0) return;
+    freeRankingPortraits(x);
     x.callNid(gu::nid::ClearWindow, gRankingWindowAddress);
     x.callLocal(fn::HeapFree, gRankingWindowAddress);
     gRankingWindowAddress = 0;
@@ -381,37 +437,120 @@ void setRankingText(SwapCtx &x, uint32_t index, const char *text) {
     putAscii(wide, text, kRankingTextBufferSize / sizeof(uint16_t));
 }
 
+constexpr int32_t kRankingLeft = 40, kRankingWidth = 218;
+constexpr int32_t kRankingTop = 25, kRankingStride = 24, kRankingRowHeight = 22;
+constexpr int32_t kPortraitColumnWidth = 29, kPortraitDisplaySize = 18;
+constexpr int32_t kRankNameX = 99, kRankNameWidth = 89, kRankBadgeX = 190;
+constexpr int32_t kRankBadgeWidth = 38, kRankPointsRight = 252;
+constexpr int32_t kRankingFooterY = 236, kFooterBadgeX = 103, kFooterBadgeWidth = 86;
+constexpr uint32_t kFooterBadgeFont = 9;
+constexpr uint32_t kNativePdaAtlas = 0x09993618;
+
+struct DormBadge {
+    const char *label;
+    uint32_t border;
+    uint32_t fill;
+    uint32_t text;
+};
+constexpr DormBadge kDormBadges[] = {
+    {"Slifer", 0xFF81251Fu, 0xFFC42F28u, 0xFFFFFFFFu},
+    {"Ra", 0xFF705307u, 0xFFB58A13u, 0xFF191304u},
+    {"Obelisco", 0xFF123A78u, 0xFF2262B6u, 0xFFFFFFFFu},
+    {"-", 0xFF47687Au, 0xFFA6C3CEu, 0xFF0B3550u},
+};
+
+struct RankingRowLayout {
+    uint32_t portrait;
+    int32_t pointsX;
+    int32_t badgeTextX;
+    uint8_t nameSize;
+};
+RankingRowLayout gRankingRows[kRankingPageSize]{};
+int32_t gRankingFooterPointsX = 0;
+int32_t gRankingFooterBadgeX = 0;
+
+int32_t measureRankingText(SwapCtx &x, uint32_t buffer, uint32_t size) {
+    gu::SetFontSize(x, size, size);
+    return (gu::TextWidth(x, buffer) + 63) / 64;
+}
+
+uint8_t fitRankingName(SwapCtx &x, uint32_t buffer, int32_t width) {
+    for (uint8_t size : {11, 10, 9}) {
+        if (measureRankingText(x, buffer, size) <= width) return size;
+    }
+    auto *text = view<uint16_t>(x, buffer);
+    size_t length = 0;
+    while (text[length] != 0) ++length;
+    while (length > 1) {
+        text[--length] = 0;
+        text[length - 1] = 0x2026;
+        if (measureRankingText(x, buffer, 9) <= width) break;
+    }
+    return 9;
+}
+
+academy_rank::Promotion promotionAvailableToTravel(SwapCtx &x) {
+    using namespace academy_rank;
+    const auto promotion = available_promotion();
+    if (promotion != Promotion::Obelisk) return promotion;
+
+    // Scripted scenes such as the practical exam pin the story to one place.
+    SwapCtx campaign{};
+    if (!swap_module_ctx("libstory", x.c, campaign) || campaign.callLocal(story::fn::FieldStateMode) != 0)
+        return Promotion::None;
+    return promotion;
+}
+
 void refreshRankingPage(SwapCtx &x, uint32_t first) {
     if (gRankTextFirst == first) return;
     gRankTextFirst = first;
-    for (uint32_t row = 0; row < kRankingPageSize; ++row) {
+    const bool female = campaign_stats::female_protagonist();
+    const uint32_t visible = std::min(kRankingPageSize, gRankingRowCount - std::min(first, gRankingRowCount));
+    for (uint32_t row = 0; row < visible; ++row) {
         const uint32_t index = first + row;
-        const uint32_t slot = row * 3;
-        char number[8] = "", pointsText[16] = "";
-        const char *name = "";
-        if (index < gRankingRowCount) {
-            const IslandStanding &standing = gIslandStandings[index];
-            snprintf(number, sizeof(number), "%03u", index + 1);
-            snprintf(pointsText, sizeof(pointsText), "%u", standing.points);
-            name = standing.name;
-        }
+        const uint32_t slot = row * kRankingRowBuffers;
+        const IslandStanding &standing = gIslandStandings[index];
+        const DormBadge &dorm = kDormBadges[(unsigned)standing.dorm];
+
+        char number[8], points[16];
+        snprintf(number, sizeof number, "%03u", index + 1);
+        snprintf(points, sizeof points, "%u", standing.points);
         setRankingText(x, slot, number);
-        setRankingText(x, slot + 2, pointsText);
-        if (name) setRankingText(x, slot + 1, name);
+        setRankingText(x, slot + 2, dorm.label);
+        setRankingText(x, slot + 3, points);
+        if (standing.name) setRankingText(x, slot + 1, standing.name);
         else memcpy(x.mem(rankingTextBuffer(slot + 1)), gRankingPlayerName, sizeof gRankingPlayerName);
+
+        RankingRowLayout &layout = gRankingRows[row];
+        layout.portrait = rankingPortrait(standing.character, female);
+        layout.nameSize = fitRankingName(x, rankingTextBuffer(slot + 1), kRankNameWidth);
+        layout.badgeTextX = kRankBadgeX + (kRankBadgeWidth - measureRankingText(x, rankingTextBuffer(slot + 2), 8)) / 2;
+        layout.pointsX = kRankPointsRight - measureRankingText(x, rankingTextBuffer(slot + 3), 11);
     }
-    setRankingText(x, kRankingCursorBuffer, ">");
-    char progress[80] = "";
-    if (academy_rank::campaign_active()) {
-        if (academy_rank::promotion_available() && campaign_stats::female_protagonist())
-            snprintf(progress, sizeof(progress), "Ra Amarelo: confirme para mudar");
-        else if (academy_rank::resides_at_ra())
-            snprintf(progress, sizeof(progress), "Ra Amarelo | %u pts | #%03u", academy_rank::points(), gRankingPlayerPosition);
-        else
-            snprintf(progress, sizeof(progress), "Slifer | %u/%u pts | #%03u", academy_rank::points(),
-                     academy_rank::kRaThreshold, gRankingPlayerPosition);
-    }
-    setRankingText(x, kRankingFooterBuffer, progress);
+    setRankingText(x, kRankingHeaderBuffer, "PTS");
+    if (!academy_rank::campaign_active()) return;
+
+    char position[24], progress[32];
+    constexpr char16_t player[] = u"Voc\u00ea";
+    uint16_t *footer = view<uint16_t>(x, rankingTextBuffer(kRankingFooterBuffer));
+    memcpy(footer, player, sizeof player);
+    snprintf(position, sizeof position, " #%03u", gRankingPlayerPosition);
+    putAscii(footer + 4, position, 20);
+    const bool ra = academy_rank::resides_at_ra(), obelisk = academy_rank::resides_at_obelisk();
+    setRankingText(x, kRankingFooterBuffer + 1, obelisk ? "Obelisco Azul" : ra ? "Ra Amarelo" : "Slifer Vermelho");
+
+    const auto promotion = promotionAvailableToTravel(x);
+    if (promotion != academy_rank::Promotion::None)
+        snprintf(progress, sizeof progress, "%s", promotion == academy_rank::Promotion::Ra ? "Mudar p/ Ra" : "Mudar p/ Azul");
+    else if (obelisk)
+        snprintf(progress, sizeof progress, "%u pts", academy_rank::points());
+    else
+        snprintf(progress, sizeof progress, "%u/%u pts", academy_rank::points(),
+                 ra ? academy_rank::kObeliskThreshold : academy_rank::kRaThreshold);
+    setRankingText(x, kRankingFooterBuffer + 2, progress);
+    gRankingFooterBadgeX = kFooterBadgeX + (kFooterBadgeWidth -
+        measureRankingText(x, rankingTextBuffer(kRankingFooterBuffer + 1), kFooterBadgeFont)) / 2;
+    gRankingFooterPointsX = kRankPointsRight - measureRankingText(x, rankingTextBuffer(kRankingFooterBuffer + 2), 10);
 }
 
 uint32_t rankingNativeColour(uint32_t argb) {
@@ -420,75 +559,352 @@ uint32_t rankingNativeColour(uint32_t argb) {
 
 uint32_t fadeUiColour(uint32_t colour, uint32_t opacity);
 
-void drawRankingText(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, int32_t width,
-                     uint32_t colour, uint32_t text, uint32_t fontSize) {
-    const uint32_t oldUiFlag4 = gu::GetUiFlag4(x);
-    const uint32_t oldWideScreenFlag = gu::GetWideScreenFlag(x);
-    gu::BeginText(x, list);
+void drawRankingText(SwapCtx &x, int32_t px, int32_t py, int32_t width, uint32_t colour,
+                     uint32_t fade, uint32_t text, uint32_t fontSize) {
     gu::SetFontSize(x, fontSize, fontSize);
-    gu::SetUiFlag4(x, true);
-    gu::SetWideScreenFlag(x, 0);
-    gu::SetTextColor(x, rankingNativeColour(colour));
-    gu::DrawText(x, px << 6, py << 6, width << 6, text);
-    list = gu::EndText(x);
-    gu::SetUiFlag4(x, oldUiFlag4 != 0);
-    gu::SetWideScreenFlag(x, oldWideScreenFlag);
+    gu::SetTextColor(x, rankingNativeColour(fadeUiColour(colour, fade)));
+    gu::DrawText(x, px * 64, py * 64, width * 64, text);
 }
 
-/* Draw rank, name and points into the native PDA screen. */
+void rankingSprite(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, int32_t width, int32_t height,
+                   int32_t u, int32_t v, int32_t sourceWidth, int32_t sourceHeight) {
+    list = gu::SetSpriteSize(x, list, sourceWidth, sourceHeight, width, height);
+    list = gu::DrawSprite(x, list, px, py, 0, u, v, 0, 0);
+}
+
+void drawPdaCell(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, int32_t width,
+                 int32_t u, int32_t sourceWidth, int32_t height = kRankingRowHeight) {
+    constexpr int32_t edge = 4, atlasY = 16, sourceHeight = 29;
+    rankingSprite(x, list, px, py, edge, height, u, atlasY, edge, sourceHeight);
+    rankingSprite(x, list, px + edge, py, width - 2 * edge, height,
+                  u + edge, atlasY, sourceWidth - 2 * edge, sourceHeight);
+    rankingSprite(x, list, px + width - edge, py, edge, height,
+                  u + sourceWidth - edge, atlasY, edge, sourceHeight);
+}
+
+void drawPdaSelection(SwapCtx &x, uint32_t &list, int32_t px, int32_t py,
+                      int32_t width = kRankingWidth, int32_t height = kRankingRowHeight) {
+    // The selection frame in pda_pack01.gim, sliced around its transparent centre.
+    constexpr int32_t srcX[] = {199, 203, 210}, srcY[] = {16, 20, 27};
+    constexpr int32_t srcSize[] = {4, 7, 4};
+    const int32_t dstX[] = {0, 4, width - 4}, dstY[] = {0, 4, height - 4};
+    const int32_t dstW[] = {4, width - 8, 4}, dstH[] = {4, height - 8, 4};
+    for (int32_t y = 0; y < 3; ++y) {
+        for (int32_t col = 0; col < 3; ++col) {
+            if (y == 1 && col == 1) continue;
+            rankingSprite(x, list, px + dstX[col], py + dstY[y], dstW[col], dstH[y],
+                          srcX[col], srcY[y], srcSize[col], srcSize[y]);
+        }
+    }
+}
+
+void writePdaText(SwapCtx &x, uint32_t address, std::u16string_view text) {
+    auto *buffer = view<char16_t>(x, address);
+    memcpy(buffer, text.data(), text.size() * sizeof(char16_t));
+    buffer[text.size()] = 0;
+}
+
+void drawAcademicText(SwapCtx &x, uint32_t buffer, int32_t left, int32_t y, int32_t width,
+                      std::u16string_view text, uint32_t size, uint32_t colour, bool alignRight = false) {
+    writePdaText(x, buffer, text);
+    if (alignRight) left += width - measureRankingText(x, buffer, size);
+    drawRankingText(x, left, y, width, colour, 255, buffer, size);
+}
+
+constexpr int32_t kStatusPanelWidth = 215;
+constexpr uint32_t kStatusInk = 0xFF0B2743u;
+
+void rankingRect(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, int32_t width, int32_t height) {
+    rankingSprite(x, list, px, py, width, height, 0, 0, 1, 1);
+}
+
+void fillPdaPixels(SwapCtx &x, uint32_t &list, uint32_t colour, int32_t px, int32_t py, int32_t width, int32_t height) {
+    list = gu::SetColor(x, list, rankingNativeColour(colour));
+    rankingRect(x, list, px, py, width, height);
+}
+
+void drawExamCheck(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, uint32_t colour) {
+    list = gu::SetColor(x, list, rankingNativeColour(colour));
+    rankingRect(x, list, px, py + 2, 2, 2);
+    rankingRect(x, list, px + 2, py + 3, 2, 2);
+    rankingRect(x, list, px + 3, py + 2, 2, 2);
+    rankingRect(x, list, px + 4, py + 1, 2, 2);
+    rankingRect(x, list, px + 5, py, 2, 2);
+}
+
+void drawExamSheet(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, bool heading) {
+    fillPdaPixels(x, list, 0xFF12304Au, px, py, 16, 20);
+    fillPdaPixels(x, list, 0xFFD3E4EBu, px + 1, py + 1, 14, 18);
+    fillPdaPixels(x, list, 0xFFFFFBEEu, px + 2, py + 2, 12, 16);
+    fillPdaPixels(x, list, 0xFF91A8B9u, px + 11, py + 1, 4, 4);
+    list = gu::SetColor(x, list, rankingNativeColour(0xFF657B87u));
+    for (int32_t line = 5; line <= 14; line += 3) rankingRect(x, list, px + 3, py + line, 7, 1);
+    if (heading) {
+        drawExamCheck(x, list, px + 8, py + 5, 0xFFD23742u);
+        drawExamCheck(x, list, px + 8, py + 11, 0xFFD23742u);
+    } else {
+        drawExamCheck(x, list, px + 8, py + 12, 0xFF258A48u);
+    }
+}
+
+void drawExamScoreMeter(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, int best) {
+    constexpr int32_t width = 13, stride = 15;
+    for (int32_t i = 0; i < (int32_t)academy_rank::kExamQuestions; ++i) {
+        const int32_t left = px + i * stride;
+        const bool filled = i < best;
+        fillPdaPixels(x, list, 0xFF294C65u, left, py, width, width);
+        fillPdaPixels(x, list, filled ? 0xFFB17A12u : 0xFF638BA5u, left + 1, py + 1, width - 2, width - 2);
+        fillPdaPixels(x, list, filled ? 0xFFFFCD36u : 0xFF9DBBD0u, left + 2, py + 2, width - 4, width - 5);
+        fillPdaPixels(x, list, filled ? 0xFFFFED91u : 0xFFC2D9E7u, left + 2, py + 2, width - 4, 2);
+    }
+}
+
+void drawPdaButtonBadge(SwapCtx &x, uint32_t &list, int32_t px, int32_t py) {
+    fillPdaPixels(x, list, 0xFF536F83u, px + 3, py, 10, 16);
+    rankingRect(x, list, px, py + 3, 16, 10);
+    fillPdaPixels(x, list, 0xFF152C41u, px + 3, py + 1, 10, 14);
+    rankingRect(x, list, px + 1, py + 3, 14, 10);
+}
+
+uint32_t drawAcademicHistory(SwapCtx &x, uint32_t list, int32_t x0, int32_t y0, uint32_t atlas, bool portuguese) {
+    using namespace academy_rank;
+    constexpr int32_t categoryY = 24, firstRowY = 64, stride = 34, rowHeight = 28;
+    constexpr int32_t summaryY = 179, summaryHeight = 40, returnY = 230;
+    constexpr int32_t iconWellWidth = 34, labelInset = 42, rightInset = 10;
+    constexpr int32_t textWidth = kStatusPanelWidth - labelInset - rightInset;
+    constexpr std::u16string_view datesBr[kWrittenExamCount] = {u"17 de maio", u"6 de junho", u"6 de julho"};
+    constexpr std::u16string_view datesEn[kWrittenExamCount] = {u"17 May", u"6 June", u"6 July"};
+    const FieldArguments &calendar = fieldArguments(x);
+    const int32_t month = calendar.month ? *view<int32_t>(x, calendar.month) : 0;
+    const int32_t day = calendar.day ? *view<int32_t>(x, calendar.day) : 0;
+    const uint32_t cancel = x.callNid(gu::nid::GetButtonMask, 1) & 0xFFFFu;
+    const int best = best_written_exam();
+    int scores[kWrittenExamCount]{};
+    list = gu::BindTexture(x, list, atlas);
+    list = gu::SetColor(x, list, 0xFFFFFFFFu);
+    drawPdaCell(x, list, x0, y0 + categoryY, iconWellWidth, 71, 34, rowHeight);
+    drawPdaCell(x, list, x0 + iconWellWidth, y0 + categoryY, kStatusPanelWidth - iconWellWidth, 106, 27, rowHeight);
+    for (size_t i = 0; i < kWrittenExamCount; ++i) {
+        const int32_t rowY = y0 + firstRowY + (int32_t)i * stride;
+        const bool selected = i == gAcademicSelection;
+        scores[i] = written_exam_score(i);
+        drawPdaCell(x, list, x0, rowY, kStatusPanelWidth, selected ? 170 : 106, 27, rowHeight);
+        if (selected) drawPdaSelection(x, list, x0, rowY, kStatusPanelWidth, rowHeight);
+        // The Agenda icon uses the first calendar frame in pda_pack01.gim.
+        if (scores[i] < 0) rankingSprite(x, list, x0 + 9, rowY + 4, 19, 20, 370, 24, 20, 23);
+    }
+    drawPdaCell(x, list, x0, y0 + summaryY, iconWellWidth, 170, 27, summaryHeight);
+    drawPdaCell(x, list, x0 + iconWellWidth, y0 + summaryY, kStatusPanelWidth - iconWellWidth, 106, 27, summaryHeight);
+    // Use the same trophy tile as the native win counter in Status.
+    rankingSprite(x, list, x0 + 6, y0 + summaryY + 9, 22, 22, 172, 68, 14, 13);
+    drawPdaCell(x, list, x0, y0 + returnY, kStatusPanelWidth, 106, 27);
+
+    list = gu::DisableState(x, list, gu::kTexture2D);
+    drawExamSheet(x, list, x0 + 9, y0 + categoryY + 4, true);
+    for (size_t i = 0; i < kWrittenExamCount; ++i) {
+        if (scores[i] >= 0) drawExamSheet(x, list, x0 + 9, y0 + firstRowY + (int32_t)i * stride + 4, false);
+    }
+    drawExamScoreMeter(x, list, x0 + labelInset, y0 + summaryY + 22, best);
+    fillPdaPixels(x, list, 0xFF729DB6u, x0 + 160, y0 + summaryY + 7, 1, summaryHeight - 14);
+    drawPdaButtonBadge(x, list, x0 + 10, y0 + returnY + 3);
+    list = gu::SetColor(x, list, 0xFFFFFFFFu);
+    list = gu::EnableState(x, list, gu::kTexture2D);
+
+    GuestStack text(x, 96);
+    const uint32_t buffer = text.addr();
+    const int32_t labelX = x0 + labelInset;
+    gu::BeginText(x, list);
+    drawAcademicText(x, buffer, labelX, y0 + categoryY + 5, textWidth,
+                     portuguese ? u"Provas escritas" : u"Written exams", 13, kStatusInk);
+    for (size_t i = 0; i < kWrittenExamCount; ++i) {
+        const int32_t textY = y0 + firstRowY + (int32_t)i * stride + 5;
+        const uint32_t colour = i == gAcademicSelection ? 0xFFF4FBFFu : kStatusInk;
+        const int score = scores[i];
+        const ExamDate date = kWrittenExamDates[i];
+        const bool past = month > date.month || (month == date.month && day > date.day);
+        const char16_t grade[] = {(char16_t)(u'0' + score), u'/', u'0' + kExamQuestions, 0};
+        const std::u16string_view missing = past ? (portuguese ? u"Sem registro" : u"No record")
+                                                 : (portuguese ? u"Pendente" : u"Pending");
+        drawAcademicText(x, buffer, labelX, textY, textWidth, portuguese ? datesBr[i] : datesEn[i], 13, colour);
+        drawAcademicText(x, buffer, labelX, textY, textWidth,
+                         score >= 0 ? std::u16string_view(grade) : missing, 12, colour, true);
+    }
+    const char16_t bestGrade[] = {(char16_t)(u'0' + best), u'/', u'0' + kExamQuestions, 0};
+    drawAcademicText(x, buffer, labelX, y0 + summaryY + 4, textWidth,
+                     portuguese ? u"Melhor nota" : u"Best score", 13, kStatusInk);
+    drawAcademicText(x, buffer, x0 + 165, y0 + summaryY + 10, kStatusPanelWidth - 165 - rightInset,
+                     best >= 0 ? bestGrade : u"\u2014", 15, kStatusInk, true);
+    const bool circleBack = (cancel & 0x2000u) != 0;
+    drawAcademicText(x, buffer, x0 + 13, y0 + returnY + 4, 13,
+                     circleBack ? u"\u25CB" : u"\u00D7", 10, 0xFFF4FBFFu);
+    drawAcademicText(x, buffer, x0 + 33, y0 + returnY + 4, textWidth,
+                     portuguese ? u"Voltar ao Status" : u"Back to Status", 11, kStatusInk);
+    return gu::EndText(x);
+}
+
+// DrawTownMenu already supplies the frame, background and title strip.
+constexpr uint32_t kNativePdaStatusContent = offsetOf(0x091E0E40);
+constexpr uint32_t kNativePdaTitle = offsetOf(0x091E091C);
+
+void swap_PdaStatusContent(SwapCtx &x) {
+    const uint32_t atlas = datum<uint32_t>(x, kNativePdaAtlas);
+    if (!isAcademicStatus(x) || atlas == 0) {
+        hook_call_original(x.c, x.addr(kNativePdaStatusContent));
+        return;
+    }
+    const int32_t left = (int32_t)x.arg(1) + 3, top = (int32_t)x.arg(2);
+    const bool portuguese = mods_portuguese_active();
+    if (gAcademicHistoryOpen) {
+        x.ret(drawAcademicHistory(x, x.arg(0), left, top, atlas, portuguese));
+        return;
+    }
+
+    hook_call_original(x.c, x.addr(kNativePdaStatusContent));
+    uint32_t list = x.c->r[2];
+    list = gu::BindTexture(x, list, atlas);
+    list = gu::SetColor(x, list, 0xFFFFFFFFu);
+    drawPdaCell(x, list, left, top + 232, kStatusPanelWidth, 106, 27);
+    GuestStack hint(x, 96);
+    gu::BeginText(x, list);
+    drawAcademicText(x, hint.addr(), left + 10, top + 236, kStatusPanelWidth - 20,
+                     portuguese ? u"R   Hist\u00f3rico acad\u00eamico" : u"R   Academic history", 11, kStatusInk);
+    x.ret(gu::EndText(x));
+}
+SwapReg reg_PdaStatusContent({"libfield.PdaStatusContent", MODULE, kNativePdaStatusContent, swap_PdaStatusContent});
+
+void swap_PdaTitle(SwapCtx &x) {
+    if (gAcademicHistoryOpen && isAcademicStatus(x)) {
+        GuestStack title(x, 64);
+        writePdaText(x, title.addr(), mods_portuguese_active() ? u"Hist\u00f3rico acad\u00eamico" : u"Academic history");
+        x.c->r[7] = title.addr();
+        hook_call_original(x.c, x.addr(kNativePdaTitle));
+        return;
+    }
+    hook_call_original(x.c, x.addr(kNativePdaTitle));
+}
+SwapReg reg_PdaTitle({"libfield.PdaTitle", MODULE, kNativePdaTitle, swap_PdaTitle});
+
+void drawRankingBadge(SwapCtx &x, uint32_t &list, int32_t px, int32_t py, int32_t width,
+                      const DormBadge &badge, uint32_t opacity) {
+    list = gu::SetColor(x, list, rankingNativeColour(fadeUiColour(badge.border, opacity)));
+    rankingRect(x, list, px, py + 1, width, 11);
+    list = gu::SetColor(x, list, rankingNativeColour(fadeUiColour(badge.fill, opacity)));
+    rankingRect(x, list, px + 1, py + 2, width - 2, 9);
+}
+
+void drawRankingSilhouette(SwapCtx &x, uint32_t &list, int32_t px, int32_t py) {
+    rankingRect(x, list, px + 6, py + 2, 6, 1);
+    rankingRect(x, list, px + 5, py + 3, 8, 7);
+    rankingRect(x, list, px + 7, py + 10, 4, 2);
+    rankingRect(x, list, px + 4, py + 12, 10, 2);
+    rankingRect(x, list, px + 2, py + 14, 14, 3);
+}
+
+void drawRankingIndicator(SwapCtx &x, uint32_t &list, int32_t centre, int32_t y, bool down) {
+    for (int32_t line = 0; line < 5; ++line) {
+        const int32_t half = down ? 5 - line : line + 1;
+        rankingRect(x, list, centre - half, y + line, 2 * half, 1);
+    }
+}
+
+/* The PDA's shell still comes from DrawTownMenu. Only its page content is drawn here. */
 void drawRankingRows(SwapCtx &x) {
     if (gRankingWindowAddress == 0 || gRankingTextBuffers == 0) return;
     const boot::WindowBlock &window = x.at<boot::WindowBlock>(gRankingWindowAddress);
-    GuestStack cursor(x, 16);
-    uint32_t &list = *view<uint32_t>(x, cursor.addr());
-    list = gu::BeginList(x, 3, 0);
+    const uint32_t first = std::min<uint32_t>(window.firstCell, gRankingRowCount);
+    const uint32_t visible = std::min(kRankingPageSize, gRankingRowCount - first);
+    const uint32_t selected = window.selection & 0x1Fu;
+    const bool campaign = academy_rank::campaign_active();
     const uint32_t fade = gRankingReturnFrames == 0 ? 255 : (gRankingReturnFrames * 255) / 5;
     const int32_t slide = gRankingReturnFrames == 0 ? 0 : (int32_t)(5 - gRankingReturnFrames) * 5;
-    drawRankingText(x, list, 40 - slide, 4, 310, fadeUiColour(0xFFF4FBFFu, fade), gRankingMenuLabel, 16);
-    refreshRankingPage(x, window.firstCell);
-    for (uint32_t row = 0; row < kRankingPageSize; ++row) {
-        const uint32_t rank = (uint32_t)window.firstCell + row;
-        if (rank >= gRankingRowCount) break;
-        using academy_rank::Dormitory;
-        const IslandStanding &standing = gIslandStandings[rank];
-        constexpr uint32_t dormColours[] = {0xFF812D25u, 0xFF684703u, 0xFF163E85u, 0xFF0B3550u};
-        const uint32_t colour = fadeUiColour(dormColours[(unsigned)standing.dorm], fade);
-        const uint32_t numberColour = fadeUiColour(0xFF0B3550u, fade);
-        const int32_t rowY = 38 + (int32_t)row * 24;
-        const bool selected = row == (window.selection & 0x1Fu);
-        /* Thin separators and a selection outline stay on the PDA's native
-           striped body and need no extra texture or temporary window state. */
-        list = gu::DisableState(x, list, gu::kTexture2D);
-        list = gu::DisableState(x, list, gu::kDepthTest);
-        const uint32_t lineColour = fadeUiColour(selected ? 0xD8FFE05Au : 0x70407888u, fade);
-        list = gu::SetColor(x, list, lineColour);
-        list = gu::SetSpriteSize(x, list, 1, 1, selected ? 212 : 208, 1);
-        if (selected) {
-            list = gu::DrawSprite(x, list, 44 - slide, rowY, 0, 0, 0, 0, 0);
-            list = gu::DrawSprite(x, list, 44 - slide, rowY + 21, 0, 0, 0, 0, 0);
-            list = gu::SetSpriteSize(x, list, 1, 1, 1, 22);
-            list = gu::DrawSprite(x, list, 44 - slide, rowY, 0, 0, 0, 0, 0);
-            list = gu::DrawSprite(x, list, 255 - slide, rowY, 0, 0, 0, 0, 0);
-        } else {
-            list = gu::DrawSprite(x, list, 48 - slide, rowY + 21, 0, 0, 0, 0, 0);
+    const int32_t left = kRankingLeft - slide;
+    const uint32_t atlas = datum<uint32_t>(x, kNativePdaAtlas);
+
+    const uint32_t oldUiFlag4 = gu::GetUiFlag4(x);
+    const uint32_t oldWideScreenFlag = gu::GetWideScreenFlag(x);
+    gu::SetUiFlag4(x, true);
+    gu::SetWideScreenFlag(x, 0);
+    refreshRankingPage(x, first);
+
+    uint32_t list = gu::BeginList(x, 3, 0);
+    list = gu::DisableState(x, list, gu::kDepthTest);
+    list = gu::SetBlend(x, list, 0, 2, 3, 0, 0);
+    list = gu::EnableState(x, list, gu::kBlend);
+    list = gu::EnableState(x, list, gu::kTexture2D);
+    list = gu::SetTextureFunction(x, list, 0, 1);
+    list = gu::SetTextureFilter(x, list, 0, 0);
+    list = gu::SetColor(x, list, fadeUiColour(0xFFFFFFFFu, fade));
+
+    if (atlas != 0) {
+        list = gu::BindTexture(x, list, atlas);
+        for (uint32_t row = 0; row < visible; ++row) {
+            const int32_t y = kRankingTop + (int32_t)row * kRankingStride;
+            const bool highlight = row == selected;
+            drawPdaCell(x, list, left, y, kPortraitColumnWidth, highlight ? 136 : 71, 34);
+            drawPdaCell(x, list, left + kPortraitColumnWidth, y, kRankingWidth - kPortraitColumnWidth,
+                             highlight ? 170 : 106, 27);
+            if (highlight) drawPdaSelection(x, list, left, y);
         }
-        list = gu::EnableState(x, list, gu::kDepthTest);
-        list = gu::EnableState(x, list, gu::kTexture2D);
-        const uint32_t y = (uint32_t)(rowY + 4);
-        const uint32_t textIndex = row * 3;
-        drawRankingText(x, list, 61 - slide, (int32_t)y, 32, numberColour,
-                        rankingTextBuffer(textIndex), 12);
-        drawRankingText(x, list, 94 - slide, (int32_t)y, 133, colour,
-                        rankingTextBuffer(textIndex + 1), 11);
-        drawRankingText(x, list, 228 - slide, (int32_t)y, 35, numberColour,
-                        rankingTextBuffer(textIndex + 2), 11);
-        if (selected)
-            drawRankingText(x, list, 49 - slide, (int32_t)y, 12, numberColour,
-                            rankingTextBuffer(kRankingCursorBuffer), 12);
+        if (campaign) drawPdaCell(x, list, left, kRankingFooterY, kRankingWidth, 106, 27);
     }
-    if (academy_rank::campaign_active())
-        drawRankingText(x, list, 47 - slide, 229, 209, fadeUiColour(0xFF0B3550u, fade),
-                        rankingTextBuffer(kRankingFooterBuffer), 11);
+
+    constexpr int32_t portraitInset = 5;
+    for (uint32_t row = 0; row < visible; ++row) {
+        const uint32_t portrait = gRankingRows[row].portrait;
+        if (portrait == 0) continue;
+        list = gu::BindTexture(x, list, portrait);
+        // The original uses the top-left 40x40 part of its 64x64 GIM.
+        rankingSprite(x, list, left + portraitInset, kRankingTop + 2 + (int32_t)row * kRankingStride,
+                      kPortraitDisplaySize, kPortraitDisplaySize, 0, 0, 40, 40);
+    }
+
+    list = gu::DisableState(x, list, gu::kTexture2D);
+    for (uint32_t row = 0; row < visible; ++row) {
+        const int32_t y = kRankingTop + (int32_t)row * kRankingStride;
+        if (gRankingRows[row].portrait == 0) {
+            list = gu::SetColor(x, list, rankingNativeColour(fadeUiColour(0xFF07354Eu, fade)));
+            drawRankingSilhouette(x, list, left + portraitInset, y + 2);
+        }
+        const IslandStanding &standing = gIslandStandings[first + row];
+        drawRankingBadge(x, list, kRankBadgeX - slide, y + 4, kRankBadgeWidth, kDormBadges[(unsigned)standing.dorm], fade);
+    }
+    if (campaign) {
+        const unsigned dorm = academy_rank::resides_at_obelisk() ? 2 : academy_rank::resides_at_ra() ? 1 : 0;
+        drawRankingBadge(x, list, kFooterBadgeX - slide, kRankingFooterY + 4, kFooterBadgeWidth, kDormBadges[dorm], fade);
+    }
+    list = gu::SetColor(x, list, rankingNativeColour(fadeUiColour(0xFF0B3550u, fade)));
+    if (window.firstCell > 0) drawRankingIndicator(x, list, left + 8, 224, false);
+    if (first + visible < gRankingRowCount) drawRankingIndicator(x, list, left + kRankingWidth / 2, 224, true);
+    list = gu::EnableState(x, list, gu::kTexture2D);
+    list = gu::EnableState(x, list, gu::kDepthTest);
+
+    gu::BeginText(x, list);
+    drawRankingText(x, 40 - slide, 4, 180, 0xFFF4FBFFu, fade, gRankingMenuLabel, 16);
+    drawRankingText(x, 232 - slide, 6, 25, 0xFFF4FBFFu, fade, rankingTextBuffer(kRankingHeaderBuffer), 11);
+    for (uint32_t row = 0; row < visible; ++row) {
+        const uint32_t slot = row * kRankingRowBuffers;
+        const int32_t y = kRankingTop + (int32_t)row * kRankingStride;
+        const RankingRowLayout &layout = gRankingRows[row];
+        const uint32_t colour = row == selected ? 0xFFF4FBFFu : 0xFF0B2743u;
+        const IslandStanding &standing = gIslandStandings[first + row];
+        drawRankingText(x, 76 - slide, y + 4, 22, colour, fade, rankingTextBuffer(slot), 11);
+        drawRankingText(x, kRankNameX - slide, y + 4, kRankNameWidth, colour, fade, rankingTextBuffer(slot + 1), layout.nameSize);
+        drawRankingText(x, layout.badgeTextX - slide, y + 6, kRankBadgeWidth,
+                        kDormBadges[(unsigned)standing.dorm].text, fade, rankingTextBuffer(slot + 2), 8);
+        drawRankingText(x, layout.pointsX - slide, y + 4, kRankingWidth, colour, fade, rankingTextBuffer(slot + 3), 11);
+    }
+    if (campaign) {
+        const uint32_t footerText = kRankingFooterBuffer;
+        const unsigned dorm = academy_rank::resides_at_obelisk() ? 2 : academy_rank::resides_at_ra() ? 1 : 0;
+        drawRankingText(x, 47 - slide, kRankingFooterY + 5, 55, 0xFF0B2743u, fade, rankingTextBuffer(footerText), 10);
+        drawRankingText(x, gRankingFooterBadgeX - slide, kRankingFooterY + 6, kFooterBadgeWidth,
+                        kDormBadges[dorm].text, fade, rankingTextBuffer(footerText + 1), kFooterBadgeFont);
+        drawRankingText(x, gRankingFooterPointsX - slide, kRankingFooterY + 5, 78, 0xFF0B2743u,
+                        fade, rankingTextBuffer(footerText + 2), 10);
+    }
+    list = gu::EndText(x);
+    gu::SetUiFlag4(x, oldUiFlag4 != 0);
+    gu::SetWideScreenFlag(x, oldWideScreenFlag);
     gu::EndList(x, list);
 }
 
@@ -594,9 +1010,113 @@ SwapReg reg_OnSystemSprites({"libfield.OnSystemSprites", MODULE, offsetOf(0x091D
 
 void travelWithinRa(FieldFlow &state, academy_rank::RaDestination destination) {
     academy_rank::set_ra_destination(destination);
-    state.answer = 21;
+    state.answer = kAnswerTravel;
     state.travelDestination = academy_rank::kRaMapChoice;
     state.step = kStepAnswer;
+}
+
+void showRaUniformReminder(SwapCtx &x, FieldFlow &state) {
+    constexpr char16_t text[] = u"Interaja com o guarda-roupa para vestir\no uniforme do Ra Amarelo.";
+    gRaTourText = x.callLocal(fn::HeapAlloc, sizeof text);
+    if (gRaTourText == 0) {
+        state.step = kStepRaTourClosing;
+        return;
+    }
+    memcpy(x.mem(gRaTourText), text, sizeof text);
+    x.callLocal(fn::SetMessageMode, 1);
+    x.callLocal(fn::StartMessage, gRaTourText, 0);
+    state.step = kStepRaTour;
+}
+
+bool startPromotionWelcome(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
+    using namespace academy_rank;
+    const RaTourStop stop = ra_tour_stop();
+    const bool obelisk = obelisk_welcome_pending();
+    if ((!obelisk && stop == RaTourStop::None) || playerAddress == 0 || state.playerArrivedPending != 0 ||
+        state.argumentsPending != 0 || state.dialogPending != 0 ||
+        fieldFlags(x).drawing == 0 || fieldFlags(x).fadePending != 0) return false;
+    const int32_t map = mapScene(x).mapId;
+    const bool female = campaign_stats::female_protagonist();
+    if (obelisk ? map != obelisk_exterior_map(female) : (map != kRaExteriorMap && !is_ra_interior_map(map)))
+        return false;
+    remember_ra_map(map);
+    gObeliskWelcome = obelisk;
+    if (stop == RaTourStop::UniformReminder) {
+        if (map != kRaRoomMap) return false;
+        showRaUniformReminder(x, state);
+        return true;
+    }
+
+    const char16_t *speaker = obelisk ? (female ? u"Alexis Rhodes" : u"Vellian Crowler") : u"Bastion Misawa";
+    constexpr const char16_t *lines[] = {
+        u"Parab\u00e9ns pela promo\u00e7\u00e3o! Este \u00e9 o Ra Amarelo.\nSou Bastion Misawa. Venha conhecer o dormit\u00f3rio.",
+        u"Esta \u00e9 a sala de conviv\u00eancia. Aqui voc\u00ea pode\nconversar e trocar ideias sobre baralhos.",
+        u"Os quartos dos alunos ficam neste corredor.\nA porta dupla no fim leva ao refeit\u00f3rio.",
+        u"Aqui \u00e9 o refeit\u00f3rio. A gente se re\u00fane para\ncomer e conversar entre as aulas.",
+        u"Este \u00e9 o seu quarto. Use a cama para descansar.\nBoas-vindas ao Ra Amarelo!",
+    };
+    static_assert(sizeof lines / sizeof lines[0] == static_cast<unsigned>(RaTourStop::Room));
+    const char16_t *line = obelisk
+        ? (female ? u"Parab\u00e9ns pela promo\u00e7\u00e3o! Sou Alexis Rhodes.\nEsta \u00e9 a entrada do Obelisco Azul feminino."
+                  : u"Sou o professor Vellian Crowler.\nBem-vindo ao Obelisco Azul masculino!")
+        : lines[static_cast<unsigned>(stop) - 1];
+    const uint32_t textBytes = (uint32_t)((std::char_traits<char16_t>::length(line) + 1) * sizeof(char16_t));
+    const uint32_t speakerBytes = (uint32_t)((std::char_traits<char16_t>::length(speaker) + 1) * sizeof(char16_t));
+    gRaTourText = x.callLocal(fn::HeapAlloc, textBytes + speakerBytes);
+    if (gRaTourText == 0) {
+        state.step = kStepRaTourClosing;
+        return true;
+    }
+    memcpy(x.mem(gRaTourText), line, textBytes);
+    gRaTourSpeaker = gRaTourText + textBytes;
+    memcpy(x.mem(gRaTourSpeaker), speaker, speakerBytes);
+
+    // Both tables use native asset indices. Alexis's bustup is index 4.
+    const uint32_t guide = obelisk ? (female ? duelist::kAlexis : duelist::kCrowler) : duelist::kBastion;
+    const uint32_t sprite = obelisk ? (female ? 5 : 10) : 8;
+    gPromotionGuideBustup = obelisk ? (female ? 4 : 9) : 7;
+    positionPromotionGuide(x, x.at<SceneObject>(playerAddress).position, guide, sprite);
+    state.step = kStepRaTourGuideLoading;
+    return true;
+}
+
+void loadRaTourBustup(SwapCtx &x, FieldFlow &state) {
+    GuestStack portrait(x, 32);
+    const uint32_t records = portrait.addr() + 2 * sizeof(uint32_t);
+    const uint32_t args[] = {records, 1, gPromotionGuideBustup, (uint32_t)kRaTourPortraitSlot, 0};
+    memcpy(x.mem(portrait.addr()), args, sizeof args);
+    gRaTourPreviousSpeaker = fieldState(x).selected;
+    gRaTourPreviousFade = indicatorHeader(x).fadeEnabled;
+    x.callAddr(handlers(x)[kLoadBustupHandler].start, portrait.addr());
+    indicatorHeader(x).fadeEnabled = 1;
+    state.step = kStepRaTourPortraitLoading;
+}
+
+void finishRaTourDialogue(SwapCtx &x, FieldFlow &state) {
+    using namespace academy_rank;
+    if (gRaTourSpeaker != 0) {
+        x.callLocal(fn::ClearIndicator, guest(x, kIndicatorObjects) + kRaTourPortraitSlot * sizeof(Indicator));
+        indicatorHeader(x).fadeInRequest[kRaTourPortraitSlot] = 0;
+        indicatorHeader(x).fadeEnabled = gRaTourPreviousFade;
+        fieldState(x).selected = gRaTourPreviousSpeaker;
+    }
+    if (gRaTourText != 0) x.callLocal(fn::HeapFree, gRaTourText);
+    gRaTourText = gRaTourSpeaker = 0;
+    restoreRaTourGuide(x);
+
+    if (gObeliskWelcome) {
+        finish_obelisk_welcome();
+        gObeliskWelcome = false;
+        state.step = kStepStart;
+        return;
+    }
+    advance_ra_tour();
+    const RaDestination destination = ra_tour_destination(ra_tour_stop());
+    const int32_t targetMap = ra_destination_map(destination);
+    if (targetMap != mapScene(x).mapId && ra_map_available(targetMap))
+        travelWithinRa(state, destination);
+    else
+        state.step = kStepStart;
 }
 
 bool useRaRoomFixture(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
@@ -608,29 +1128,44 @@ bool useRaRoomFixture(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
 
     const int32_t map = mapScene(x).mapId;
     remember_ra_map(map);
+    const bool changingUniform = map == kRaRoomMap && ra_uniform_pending();
     if (!is_ra_interior_map(map) && map != kRaExteriorMap) return false;
     const Vec3 &position = view<SceneObject>(x, playerAddress)->position;
     const int32_t cellX = truncate(position.x * 2.0f), cellZ = truncate(position.z * 2.0f);
     const bool entrance = map == kRaExteriorMap && nearRaDoor(position);
-    RaDestination destination = RaDestination::Exterior;
-    for (const auto &portal : kRaPortals) {
-        if (portal.map == map && portal.contains(cellX, cellZ)) {
-            destination = raPortalDestination(portal);
-            break;
+    RaDestination destination = takeRaInteriorDoorApproach(map);
+    const bool animatedDoors = raInteriorDoorsActive(map);
+    if (animatedDoors) {
+        updateRaInteriorDoors(map, position);
+    } else if (map == kRaExteriorMap) {
+        updateRaExteriorDoor(position);
+    } else {
+        // Older terrain packs still use their fixed door meshes and passage markers.
+        for (const auto &portal : kRaPortals) {
+            if (portal.map == map && portal.contains(cellX, cellZ)) {
+                destination = raPortalDestination(portal);
+                break;
+            }
         }
     }
-    const bool exit = destination != RaDestination::Exterior;
-    const bool bed = map == kRaRoomMap && cellX == kRaBedX && cellZ >= kRaBedFirstZ && cellZ <= kRaBedLastZ;
-    if (!entrance && !exit && !bed) return false;
+    const bool exit = !changingUniform && destination != RaDestination::Exterior;
+    const bool bed = !changingUniform && map == kRaRoomMap && cellX == kRaBedX &&
+                     cellZ >= kRaBedFirstZ && cellZ <= kRaBedLastZ;
+    const bool wardrobe = map == kRaRoomMap && nearRaWardrobe(position) &&
+                          (changingUniform || raWardrobeTexture(campaign_stats::female_protagonist()) != 0);
+    if (!entrance && !exit && !bed && !wardrobe) return false;
     const uint32_t pressed = view<uint32_t>(x, gu::GetInput(x))[1];
     const uint32_t confirm = gu::GetButtonMask(x, 0) & 0xFFFF;
-    if ((pressed & confirm) == 0 && !(entrance && walkedToDoor)) return false;
+    if (!(entrance && walkedToDoor) && !(exit && animatedDoors) && (pressed & confirm) == 0) return false;
 
     if (entrance) {
         startRaDoorEntry();
         state.step = kStepRaDoor;
     } else if (exit) {
         travelWithinRa(state, destination);
+    } else if (wardrobe) {
+        if (!changingUniform) state.step = kStepRaWardrobe;
+        else if (equip_ra_uniform()) travelWithinRa(state, RaDestination::RoomWardrobe);
     } else {
         constexpr uint32_t capacity = 48;
         gRestQuestion = x.callLocal(fn::HeapAlloc, capacity * sizeof(uint16_t));
@@ -670,34 +1205,76 @@ void swap_UpdateFlow(SwapCtx &x) {
                 state.step = kStepWalking;
                 break;
             case kStepWalking:
-                if (mapScene(x).mapId == academy_rank::kRaExteriorMap) updateRaDoorExit();
                 if (academy_rank::awaiting_arrival() && state.playerArrivedPending == 0 &&
                     state.argumentsPending == 0 && fieldFlags(x).drawing != 0 && fieldFlags(x).fadePending == 0) {
                     SwapCtx story{};
                     if (swap_module_ctx("libstory", x.c, story)) {
                         constexpr uint32_t currentPlace = 0x08EFED70 - 0x08EFCA00;
-                        academy_rank::finish_arrival(story.callLocal(currentPlace) == academy_rank::kRaStoryPlace);
+                        const bool correctMap = academy_rank::transfer_promotion() != academy_rank::Promotion::Obelisk ||
+                            mapScene(x).mapId == academy_rank::obelisk_exterior_map(campaign_stats::female_protagonist());
+                        const bool arrived = correctMap &&
+                            story.callLocal(currentPlace) == academy_rank::transfer_story_place();
+                        academy_rank::finish_arrival(arrived);
                     }
                 }
-                if (academy_rank::introduction_due() && campaign_stats::female_protagonist()
+                if (academy_rank::introduction_due() && promotionAvailableToTravel(x) != academy_rank::Promotion::None
                     && state.playerArrivedPending == 0 && state.argumentsPending == 0 &&
                     state.dialogPending == 0 && fieldFlags(x).fadePending == 0 && fieldFlags(x).drawing != 0) {
                     state.step = kStepPromotionAsk;
                     break;
                 }
+                if (startPromotionWelcome(x, state, playerAddress)) break;
                 if (!useRaRoomFixture(x, state, playerAddress))
                     x.callLocal(fn::WalkingStep, flowAddress(x, offsetof(FieldFlow, step)), flowAddress(x, offsetof(FieldFlow, answer)));
                 break;
+            case kStepRaTourGuideLoading:
+                // Match the story's order: complete field actors before requesting the bustup.
+                if (raTourGuideReady(x)) loadRaTourBustup(x, state);
+                break;
+            case kStepRaTourPortraitLoading:
+                if (x.callAddr(handlers(x)[kLoadBustupHandler].isDone, 0) != 0) {
+                    Indicator &portrait = indicators(x)[kRaTourPortraitSlot];
+                    portrait.spriteFlags |= kSpriteUseScreenOffset;
+                    portrait.spriteFlags2 |= kSpriteUseScreenOffset;
+                    portrait.spriteOffsetX += kBastionCenterOffsetX;
+                    portrait.spriteOffsetX2 += kBastionCenterOffsetX;
+                    fieldState(x).selected = kRaTourPortraitSlot;
+                    x.callLocal(fn::SetMessageMode, 1);
+                    x.callLocal(fn::StartMessage, gRaTourText, gRaTourSpeaker);
+                    state.step = kStepRaTour;
+                }
+                break;
+            case kStepRaTour:
+                if (x.callLocal(fn::MessageDone) != 0) {
+                    x.callLocal(fn::CloseMessage);
+                    state.step = kStepRaTourClosing;
+                }
+                break;
+            case kStepRaTourClosing:
+                if (x.callLocal(fn::MessageVisible) == 0) finishRaTourDialogue(x, state);
+                break;
             case kStepPromotionAsk: {
                 constexpr uint32_t capacity = 128;
+                const auto promotion = promotionAvailableToTravel(x);
+                if (promotion == academy_rank::Promotion::None) {
+                    state.step = kStepWalking;
+                    break;
+                }
+                if (!academy_rank::uniform_available(promotion)) {
+                    academy_rank::mark_introduction_seen();
+                    state.step = kStepWalking;
+                    break;
+                }
                 gPromotionQuestion = x.callLocal(fn::HeapAlloc, capacity * sizeof(uint16_t));
                 if (gPromotionQuestion == 0) {
                     academy_rank::mark_introduction_seen();
                     state.step = kStepWalking;
                     break;
                 }
-                putAscii((uint16_t *)x.mem(gPromotionQuestion),
-                         "Promovida ao Ra Amarelo! Mudar agora?\nSim: mudar. Nao: mais tarde.", capacity);
+                const char16_t *question = promotion == academy_rank::Promotion::Obelisk
+                    ? u"Promo\u00e7\u00e3o para o Obelisco Azul!\nMudar agora? N\u00e3o: mais tarde."
+                    : u"Promo\u00e7\u00e3o para o Ra Amarelo!\nMudar agora? N\u00e3o: mais tarde.";
+                memcpy(x.mem(gPromotionQuestion), question, (std::char_traits<char16_t>::length(question) + 1) * sizeof(char16_t));
                 x.callLocal(fn::OpenAsk, gPromotionQuestion, 3, 2);
                 academy_rank::mark_introduction_seen();
                 state.step = kStepPromotionReply;
@@ -708,13 +1285,13 @@ void swap_UpdateFlow(SwapCtx &x) {
                 if (reply == -1) break;
                 x.callLocal(fn::HeapFree, gPromotionQuestion);
                 gPromotionQuestion = 0;
-                if (reply == 2 && academy_rank::promotion_available() && academy_rank::ra_uniform_available()) {
-                    academy_rank::request_transfer();
-                    state.answer = 21; // Native travel to the map choice below.
-                    state.travelDestination = academy_rank::kRaMapChoice;
+                if (reply == 2 && promotionAvailableToTravel(x) != academy_rank::Promotion::None &&
+                    academy_rank::request_transfer()) {
+                    state.answer = kAnswerTravel;
+                    state.travelDestination = academy_rank::transfer_map_choice();
                     state.step = kStepAnswer;
                 } else {
-                    if (reply == 2) fprintf(stderr, "[academy] yellow uniform unavailable; offer remains available\n");
+                    if (reply == 2) fprintf(stderr, "[academy] could not start the transfer; offer remains available\n");
                     state.step = kStepStart;
                 }
                 break;
@@ -731,13 +1308,19 @@ void swap_UpdateFlow(SwapCtx &x) {
                 }
                 break;
             }
+            case kStepRaWardrobe:
+                if (mapScene(x).mapId != academy_rank::kRaRoomMap ||
+                    (view<uint32_t>(x, gu::GetInput(x))[1] & gu::GetButtonMask(x, 1)) != 0) {
+                    state.step = kStepStart;
+                }
+                break;
             case kStepRestReply: {
                 const int32_t reply = (int32_t)x.callLocal(fn::AskReply);
                 if (reply == -1) break;
                 x.callLocal(fn::HeapFree, gRestQuestion);
                 gRestQuestion = 0;
                 if (reply == 2) {
-                    state.answer = 11; // Native overnight rest.
+                    state.answer = kAnswerRest;
                     state.step = kStepAnswer;
                 } else state.step = kStepStart;
                 break;
@@ -796,6 +1379,7 @@ void swap_UpdateFlow(SwapCtx &x) {
                 }
                 break;
             case kStepMenu:
+                gAcademicHistoryOpen = false;
                 gSelectedTownMenuTextId = 0;
                 x.callLocal(fn::OpenTownMenu, x.callLocal(fn::HeapHandle), *view<uint32_t>(x, state.systemArchive), 0);
                 x.callLocal(fn::TownMenuReset);
@@ -811,6 +1395,7 @@ void swap_UpdateFlow(SwapCtx &x) {
                     const int32_t stepBefore = state.step;
                     const uint32_t pad = gu::GetInput(x);
                     const uint32_t pressed = view<uint32_t>(x, pad)[1];
+                    if (updateAcademicStatus(x, pressed, view<uint32_t>(x, pad)[3])) break;
                     const uint32_t confirmMask = x.callNid(ehsys::nid::GetButtonMask, 0) & 0xFFFFu;
                     const bool confirmPressed = (pressed & confirmMask) != 0;
                     const uint32_t selectedTextId = gSelectedTownMenuTextId;
@@ -860,7 +1445,7 @@ void swap_UpdateFlow(SwapCtx &x) {
                 const uint32_t cancelMask = x.callNid(ehsys::nid::GetButtonMask, 1) & 0xFFFFu;
                 const uint32_t confirmMask = x.callNid(ehsys::nid::GetButtonMask, 0) & 0xFFFFu;
                 if (gRankingReturnFrames == 0 && (pressed & confirmMask) != 0 &&
-                    academy_rank::promotion_available() && campaign_stats::female_protagonist()) {
+                    promotionAvailableToTravel(x) != academy_rank::Promotion::None) {
                     freeRankingWindow(x);
                     x.callLocal(fn::TownMenuClose);
                     gSelectedTownMenuTextId = 0;
@@ -958,8 +1543,16 @@ void swap_UpdateFlow(SwapCtx &x) {
                 break;
         }
         if (state.step == kStepAnswer && state.active == 1) {
-            state.lastCharacter = state.character;
-            if (state.character == kNoCharacter && isMessageAnswer(state.answer)) state.step = kStepMessage;
+            const bool leavingRoom = state.answer == kAnswerWalkExit || state.answer == kAnswerMapExit ||
+                state.answer == kAnswerRest || state.answer == kAnswerTravel;
+            if (leavingRoom && mapScene(x).mapId == academy_rank::kRaRoomMap && academy_rank::ra_uniform_pending()) {
+                x.callLocal(fn::SetTalkTarget, 0xFFFFFFFFu);
+                state.answer = -1;
+                showRaUniformReminder(x, state);
+            } else {
+                state.lastCharacter = state.character;
+                if (state.character == kNoCharacter && isMessageAnswer(state.answer)) state.step = kStepMessage;
+            }
         }
     }
     x.callLocal(fn::UpdateFlowB);
@@ -1044,6 +1637,68 @@ void drawDimmer(SwapCtx &x, bool drawTownMenu = true, uint32_t opacity = 255) {
     gu::EndList(x, list);
     if (drawTownMenu) x.callLocal(fn::DrawTownMenu);
 }
+void drawWardrobeText(SwapCtx &x, int32_t y, uint32_t size, const char16_t *label, size_t bytes) {
+    GuestStack text(x, 128);
+    memcpy(x.mem(text.addr()), label, bytes);
+    gu::SetFontSize(x, size, size);
+    const int32_t width = (gu::TextWidth(x, text.addr()) + 63) / 64;
+    drawRankingText(x, (480 - width) / 2, y, width + 4, 0xFFFFE8B2u, 255, text.addr(), size);
+}
+
+void drawWardrobe(SwapCtx &x, bool inspection, uint32_t texture, bool changingUniform) {
+    constexpr char16_t title[] = u"Guarda-roupa";
+    constexpr char16_t back[] = u"Voltar";
+    constexpr char16_t prompt[] = u"Abrir guarda-roupa";
+    constexpr char16_t changePrompt[] = u"Vestir uniforme do Ra";
+    if (inspection) drawDimmer(x, false);
+
+    const uint32_t oldUiFlag4 = gu::GetUiFlag4(x);
+    const uint32_t oldWideScreenFlag = gu::GetWideScreenFlag(x);
+    gu::SetUiFlag4(x, true);
+    gu::SetWideScreenFlag(x, 0);
+    uint32_t list = gu::BeginList(x, 3, 0);
+    list = gu::DisableState(x, list, gu::kDepthTest);
+    list = gu::SetBlend(x, list, 0, 2, 3, 0, 0);
+    list = gu::EnableState(x, list, gu::kBlend);
+    list = gu::DisableState(x, list, gu::kTexture2D);
+
+    const int32_t left = inspection ? 121 : 151;
+    const int32_t top = inspection ? 10 : 234;
+    const int32_t width = 480 - 2 * left, height = inspection ? 232 : 24;
+    list = gu::SetColor(x, list, rankingNativeColour(0xFFAACDCFu));
+    rankingRect(x, list, left, top, width, height);
+    list = gu::SetColor(x, list, rankingNativeColour(0xFF253F52u));
+    rankingRect(x, list, left + 1, top + 1, width - 2, height - 2);
+    list = gu::SetColor(x, list, rankingNativeColour(0xFF101E30u));
+    rankingRect(x, list, left + 3, top + 3, width - 6, height - 6);
+    list = gu::SetColor(x, list, rankingNativeColour(0xFFD4AA59u));
+    rankingRect(x, list, 218, top, 44, 2);
+    if (inspection) rankingRect(x, list, left + 21, 218, width - 42, 1);
+
+    list = gu::SetColor(x, list, 0xFFFFFFFFu);
+    list = gu::EnableState(x, list, gu::kTexture2D);
+    if (inspection) {
+        list = gu::SetTextureFunction(x, list, 0, 1);
+        list = gu::SetTextureFilter(x, list, 1, 1);
+        list = gu::BindTexture(x, list, texture);
+        rankingSprite(x, list, 149, 37, 182, 182, 0, 0, 256, 256);
+    }
+    list = gu::EnableState(x, list, gu::kDepthTest);
+    gu::BeginText(x, list);
+    if (inspection) {
+        drawWardrobeText(x, 17, 16, title, sizeof title);
+        drawWardrobeText(x, 224, 10, back, sizeof back);
+    } else if (changingUniform) {
+        drawWardrobeText(x, 239, 12, changePrompt, sizeof changePrompt);
+    } else {
+        drawWardrobeText(x, 239, 12, prompt, sizeof prompt);
+    }
+    list = gu::EndText(x);
+    gu::SetUiFlag4(x, oldUiFlag4 != 0);
+    gu::SetWideScreenFlag(x, oldWideScreenFlag);
+    gu::EndList(x, list);
+}
+
 void swap_DrawFlow(SwapCtx &x) {
     static int32_t tracedStep = -1;
     FieldFlow &state = flow(x);
@@ -1082,6 +1737,19 @@ void swap_DrawFlow(SwapCtx &x) {
     }
     if (state.townMenuOpen != 0) drawDimmer(x);
     if (step == kStepRanking && state.active != 0) drawRankingRows(x);
+    if (state.active != 0 && mapScene(x).mapId == academy_rank::kRaRoomMap) {
+        const bool changingUniform = academy_rank::ra_uniform_pending();
+        const uint32_t texture = raWardrobeTexture(campaign_stats::female_protagonist());
+        if (!changingUniform && texture != 0 && step == kStepRaWardrobe) {
+            drawWardrobe(x, true, texture, false);
+        } else if ((changingUniform || texture != 0) && step == kStepWalking && state.dialogPending == 0 &&
+                   state.playerArrivedPending == 0 && state.argumentsPending == 0 &&
+                   fieldFlags(x).fadePending == 0 && fieldFlags(x).drawing != 0) {
+            const uint32_t player = playerObject(x);
+            if (player != 0 && nearRaWardrobe(view<SceneObject>(x, player)->position))
+                drawWardrobe(x, false, texture, changingUniform);
+        }
+    }
 }
 SwapReg reg_DrawFlow({"libfield.DrawFlow", MODULE, offsetOf(0x091D1544), swap_DrawFlow});
 

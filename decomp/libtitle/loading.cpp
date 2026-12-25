@@ -1,5 +1,7 @@
 /* libtitle swaps: Loading the language-dependent title menu archives, flow initialisation, the per-screen step functions, fades and the title menu text layout. */
 #include "internal.h"
+#include "../../runtime/hle/hle.h"
+#include "../../runtime/mods/mods.h"
 #include <stdio.h>
 
 /* ---- loading the language-dependent title menu archives, a fade table, the menu setup ---- */
@@ -20,8 +22,15 @@ static void swap_LoadMenuArchive(SwapCtx &x) {
         std::string("efgisj").find(relativePath[sizeof(kTitlePrefix) - 1]) != std::string::npos &&
         relativePath.compare(relativePath.size() - 4, 4, ".ehp") == 0;
     if (nativeTitleArchive) {
-        const std::string hostPath = "jogo/PSP_GAME/USRDIR/" + relativePath;
-        FILE *file = fopen(hostPath.c_str(), "rb");
+        const std::string isoPath = "PSP_GAME/USRDIR/" + relativePath;
+        const std::string hostPath = "jogo/" + isoPath;
+        uint32_t lba, originalSize;
+        bool directory;
+        uint64_t modOffset = 0, modSize = 0;
+        FILE *file = nullptr;
+        const bool fromMod = iso_find(isoPath, &lba, &originalSize, &directory) == 0 && !directory &&
+            mods_open(lba, &file, &modOffset, &modSize);
+        if (!fromMod) file = fopen(hostPath.c_str(), "rb");
         if (file) {
             if (_fseeki64(file, 0, SEEK_END) != 0) {
                 fprintf(stderr, "[title-native] failed to seek %s\n", hostPath.c_str());
@@ -29,15 +38,20 @@ static void swap_LoadMenuArchive(SwapCtx &x) {
                 x.ret(0xFFFFFFFFu);
                 return;
             }
-            const int64_t fileSize = _ftelli64(file);
+            const int64_t fileSize = fromMod ? (int64_t)modSize : _ftelli64(file);
             if (fileSize <= 0 || (uint64_t)fileSize > 0xFFFFFFFFu ||
-                _fseeki64(file, 0, SEEK_SET) != 0) {
+                _fseeki64(file, (int64_t)modOffset, SEEK_SET) != 0) {
                 fprintf(stderr, "[title-native] invalid size for %s: %lld\n", hostPath.c_str(), (long long)fileSize);
                 fclose(file);
                 x.ret(0xFFFFFFFFu);
                 return;
             }
             const uint32_t block = ehsys::Alloc(x, state(x).heap, (uint32_t)fileSize);
+            if (block == 0) {
+                fclose(file);
+                x.ret(0xFFFFFFFFu);
+                return;
+            }
             const size_t bytesRead = fread(x.mem(block), 1, (size_t)fileSize, file);
             fclose(file);
             if (bytesRead != (size_t)fileSize) {
@@ -47,7 +61,8 @@ static void swap_LoadMenuArchive(SwapCtx &x) {
                 return;
             }
             state(x).menuBuffer[i] = block;
-            fprintf(stderr, "[title-native] loaded %s (%lld bytes)\n", hostPath.c_str(), (long long)fileSize);
+            fprintf(stderr, "[title-native] loaded %s%s (%lld bytes)\n", fromMod ? "mod: " : "",
+                    fromMod ? isoPath.c_str() : hostPath.c_str(), (long long)fileSize);
             x.callLocal(fn::RegisterArchive, block, (uint32_t)fileSize);
             x.ret((uint32_t)fileSize);
             return;
@@ -71,6 +86,7 @@ static void swap_LoadMenuArchives(SwapCtx &x) {
         x.callNid(nid::SetTutorialAndMessageSpeed, state(x).previousLanguage);
     }
     const uint32_t lang = x.callNidKeepRegs(nid::GetLanguage);
+    mods_sync_portuguese(lang);
     x.at<uint32_t>(kLogoIndexAddr) = lang;     /* the "logo index" is the language */
     if (lang >= 6) return;
     x.callLocal(fn::LoadMenuArchive, 3 + lang);   /* one archive per language, numbered from 3 */
@@ -209,11 +225,35 @@ static void swap_LoadingStep(SwapCtx &x) {
 }
 static SwapReg reg_LoadingStep({"libtitle.LoadingStep", MODULE, off(0x08effb44), swap_LoadingStep});
 
+static bool drawTitleBackgroundHD(SwapCtx &x, uint32_t archive, uint32_t nameAddr, uint32_t &list) {
+    char name[] = "tf_jaden_hd0.gim";
+    uint32_t tiles[4];
+    for (int index = 0; index < 4; ++index) {
+        name[11] = '0' + index;
+        memcpy(x.mem(nameAddr), name, sizeof(name));
+        tiles[index] = ehsys::FindTexture(x, archive, nameAddr, 0);
+        if (!tiles[index]) return false;
+    }
+    static bool logged;
+    if (!logged) {
+        logged = true;
+        fprintf(stderr, "[title-native] drawing the HD title background\n");
+    }
+    for (int index = 0; index < 4; ++index) {
+        list = ehsys::BindTexture(x, list, tiles[index]);
+        list = ehsys::SetTextureFilter(x, list, 1, 1);
+        list = ehsys::SetSpriteSize(x, list, 480, 272, 240, 136);
+        list = ehsys::DrawSprite(x, list, index % 2 * 240, index / 2 * 136, 0, 1, 1, 0, 0);
+    }
+    return true;
+}
+
 static uint32_t drawCustomTitleBackground(SwapCtx &x, uint32_t list) {
     static constexpr char kBackgroundName[] = "tf_jaden_bg.gim";
     GuestStack frame(x, 32);
-    memcpy(x.mem(frame.addr()), kBackgroundName, sizeof(kBackgroundName));
     const uint32_t archive = currentArchive(x);
+    if (drawTitleBackgroundHD(x, archive, frame.addr(), list)) return list;
+    memcpy(x.mem(frame.addr()), kBackgroundName, sizeof(kBackgroundName));
     const uint32_t texture = ehsys::FindTexture(x, archive, frame.addr(), 0);
     if (!texture) {
         static bool loggedMissingTexture;
@@ -276,7 +316,12 @@ static void swap_DrawListLabel(SwapCtx &x) {
     x.callNid(nid::SetFontSize, 15, 15);
     x.callNid(nid::SetTextColor, itemColor(x, kTitleList, item));
     x.callNid(nid::SetUiFlag4, 1);
-    if (item == kGraphics) { x.ret(drawAscii(x, list, (int32_t)rowX + 8, (int32_t)rowY + 4, (int32_t)rowWidth - 16, "Graphics", true)); return; }
+    if (item == kGraphics) {
+        const bool portuguese = mods_portuguese_active() && ehsys::GetLanguage(x) == 1;
+        x.ret(drawAscii(x, list, (int32_t)rowX + 8, (int32_t)rowY + 4,
+                        (int32_t)rowWidth - 16, portuguese ? "Gr\xE1" "ficos" : "Graphics", true));
+        return;
+    }
     x.ret(x.callLocal(fn::DrawMessageText, list, rowX + 8, rowY + 4, rowWidth - 16, 0, message, 3));
 }
 static SwapReg reg_DrawListLabel({"libtitle.DrawListLabel", MODULE, off(0x08efd538), swap_DrawListLabel});
@@ -405,7 +450,6 @@ static void swap_StartFade(SwapCtx &x) {
         case 5: x.callNid(nid::FadeTo, mode, colour, frames); break;
         }
     }
-    nameBoxScreenFadeStart(type, colour, frames);
     s.phase = 1;
     s.nextScreen = (int16_t)kNone;
 }

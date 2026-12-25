@@ -1,6 +1,8 @@
 #include "academy_rank.h"
+#include "campaign_stats.h"
 #include "duelists.h"
 #include "ehsys.h"
+#include <algorithm>
 #include <windows.h>
 #include <filesystem>
 #include <limits>
@@ -22,13 +24,23 @@ struct RankFile {
     uint32_t insideRaRoom; // Keep the bedroom flag readable by older builds.
     uint32_t raInteriorMap;
     uint32_t insideRaLounge; // Older builds resume a lounge visit at the attached hall.
+    RaTourStop tourStop;  // Older saves have no pending tour.
+    uint32_t raUniformPending; // Existing Ra residents have already received their uniform.
+    uint32_t writtenExam; // Correct answers plus one. Zero means no recorded attempt.
+    uint32_t atObelisk;
+    uint32_t obeliskOfferSeen;
+    uint32_t obeliskWelcomePending;
+    uint32_t examScores[kWrittenExamCount]; // Same encoding as writtenExam, indexed by the lesson schedule.
 };
-static_assert(sizeof(RankFile) == 32);
+static_assert(offsetof(RankFile, tourStop) == 32 && offsetof(RankFile, raUniformPending) == 36 &&
+              offsetof(RankFile, writtenExam) == 40 && offsetof(RankFile, examScores) == 56 &&
+              sizeof(RankFile) == 68);
 enum class Transfer { Idle, Requested, Arriving };
 
 RankFile rank{};
 bool active = false;
 Transfer transfer = Transfer::Idle;
+Promotion transferTarget = Promotion::None;
 RaDestination destination = RaDestination::Exterior;
 struct RaArchive {
     int32_t map;
@@ -91,12 +103,27 @@ void begin_campaign(bool new_game) {
         const size_t bytes = fread(&previous, 1, sizeof previous, file);
         const bool valid = (bytes == offsetof(RankFile, insideRaRoom) ||
                             bytes == offsetof(RankFile, raInteriorMap) ||
-                            bytes == offsetof(RankFile, insideRaLounge) || bytes == sizeof previous) &&
+                            bytes == offsetof(RankFile, insideRaLounge) ||
+                            bytes == offsetof(RankFile, tourStop) ||
+                            bytes == offsetof(RankFile, raUniformPending) ||
+                            bytes == offsetof(RankFile, writtenExam) ||
+                            bytes == offsetof(RankFile, examScores) || bytes == sizeof previous) &&
+                           previous.tourStop <= RaTourStop::UniformReminder &&
+                           (previous.tourStop != RaTourStop::UniformReminder || previous.raUniformPending != 0) &&
+                           previous.raUniformPending <= 1 &&
+                           (previous.raUniformPending == 0 || previous.atRa == 1) &&
                            (previous.raInteriorMap == 0 || (previous.raInteriorMap >= kRaRoomMap &&
                             previous.raInteriorMap <= kRaDiningMap)) &&
                            previous.insideRaLounge <= 1 &&
                            (previous.insideRaLounge == 0 || previous.raInteriorMap == kRaHallMap) &&
                            previous.insideRaRoom <= 1 &&
+                           previous.writtenExam <= kExamQuestions + 1 &&
+                           std::all_of(previous.examScores, previous.examScores + kWrittenExamCount,
+                                       [&](uint32_t score) { return score <= previous.writtenExam; }) &&
+                           previous.atObelisk <= 1 && previous.obeliskOfferSeen <= 1 &&
+                           previous.obeliskWelcomePending <= previous.atObelisk &&
+                           (previous.atObelisk == 0 || (previous.atRa == 1 &&
+                            previous.raUniformPending == 0 && previous.tourStop == RaTourStop::None)) &&
                            memcmp(previous.magic, kMagic, sizeof kMagic) == 0 &&
                            previous.atRa <= 1 && previous.introductionSeen <= 1;
         fclose(file);
@@ -108,25 +135,56 @@ void begin_campaign(bool new_game) {
     }
     active = true;
     transfer = Transfer::Idle;
+    transferTarget = Promotion::None;
     destination = RaDestination::Exterior;
     lastRoomLocation = -1;
-    if (resides_at_ra())
+    if (rank.atRa != 0)
         for (auto &archive : roomArchives) load_room_archive(archive);
 }
 
 void return_to_title() {
     active = false;
     transfer = Transfer::Idle;
+    transferTarget = Promotion::None;
     destination = RaDestination::Exterior;
     for (auto &archive : roomArchives) archive.data.clear();
 }
 bool campaign_active() { return active; }
 uint32_t points() { return rank.points; }
-bool resides_at_ra() { return rank.atRa != 0; }
-bool promotion_available() {
-    return active && !resides_at_ra() && rank.points >= kRaThreshold && transfer == Transfer::Idle;
+bool resides_at_ra() { return rank.atRa != 0 && !resides_at_obelisk(); }
+bool resides_at_obelisk() { return rank.atObelisk != 0; }
+Promotion available_promotion() {
+    if (!active || transfer != Transfer::Idle || resides_at_obelisk()) return Promotion::None;
+    if (rank.atRa == 0) return rank.points >= kRaThreshold ? Promotion::Ra : Promotion::None;
+    if (rank.points >= kObeliskThreshold && rank.writtenExam > kObeliskMinCorrect &&
+        !ra_uniform_pending() && rank.tourStop == RaTourStop::None) return Promotion::Obelisk;
+    return Promotion::None;
 }
-bool introduction_due() { return promotion_available() && rank.introductionSeen == 0; }
+bool introduction_due() {
+    switch (available_promotion()) {
+    case Promotion::Ra: return rank.introductionSeen == 0;
+    case Promotion::Obelisk: return rank.obeliskOfferSeen == 0;
+    default: return false;
+    }
+}
+
+int best_written_exam() { return (int)rank.writtenExam - 1; }
+int written_exam_score(size_t exam) {
+    return exam < kWrittenExamCount ? (int)rank.examScores[exam] - 1 : -1;
+}
+
+void record_written_exam(uint32_t correct, size_t exam) {
+    if (!active || correct > kExamQuestions || exam > kWrittenExamCount) return;
+    const uint32_t score = correct + 1;
+    RankFile update = rank;
+    if (exam < kWrittenExamCount) update.examScores[exam] = std::max(update.examScores[exam], score);
+    update.writtenExam = std::max(update.writtenExam, score);
+    if (update.writtenExam == rank.writtenExam &&
+        (exam == kWrittenExamCount || update.examScores[exam] == rank.examScores[exam])) return;
+    if (!save(update)) return;
+    rank = update;
+    fprintf(stderr, "[academy] written exam: %u/%u\n", correct, kExamQuestions);
+}
 
 Dormitory duelist_dormitory(SwapCtx &x, uint16_t character) {
     using namespace duelist;
@@ -173,45 +231,97 @@ void record_duel(int outcome, Dormitory opponent) {
 }
 
 void mark_introduction_seen() {
-    rank.introductionSeen = 1;
-    save(rank);
+    RankFile update = rank;
+    switch (available_promotion()) {
+    case Promotion::Ra: update.introductionSeen = 1; break;
+    case Promotion::Obelisk: update.obeliskOfferSeen = 1; break;
+    default: return;
+    }
+    if (save(update)) rank = update;
     fprintf(stderr, "[academy] promotion offer shown, points=%u\n", rank.points);
 }
 
-void request_transfer() {
-    if (promotion_available()) {
-        transfer = Transfer::Requested;
-        fprintf(stderr, "[academy] transfer requested\n");
-    }
+bool request_transfer() {
+    const auto target = available_promotion();
+    if (target == Promotion::None || !uniform_available(target)) return false;
+    transferTarget = target;
+    transfer = Transfer::Requested;
+    fprintf(stderr, "[academy] transfer requested, destination=%u\n", (unsigned)target);
+    return true;
 }
 bool transfer_requested() { return transfer == Transfer::Requested; }
+Promotion transfer_promotion() { return transferTarget; }
+uint32_t obelisk_map_choice(bool female) { return female ? 0x18 : 0x17; }
+uint32_t obelisk_story_place(bool female) { return female ? 18 : 17; }
+int32_t obelisk_exterior_map(bool female) { return female ? 24 : 23; }
+uint32_t transfer_map_choice() {
+    return transferTarget == Promotion::Obelisk ? obelisk_map_choice(campaign_stats::female_protagonist()) : kRaMapChoice;
+}
+uint32_t transfer_story_place() {
+    return transferTarget == Promotion::Obelisk ? obelisk_story_place(campaign_stats::female_protagonist()) : kRaStoryPlace;
+}
 void start_arrival() {
     if (transfer_requested()) {
         transfer = Transfer::Arriving;
-        fprintf(stderr, "[academy] native travel selected Ra Yellow\n");
+        fprintf(stderr, "[academy] native travel selected place=%u\n", transfer_story_place());
     }
 }
 bool awaiting_arrival() { return transfer == Transfer::Arriving; }
-bool use_ra_uniform() { return active && (awaiting_arrival() || resides_at_ra()); }
+bool ra_uniform_pending() { return active && resides_at_ra() && rank.raUniformPending != 0; }
+bool use_ra_uniform() { return active && resides_at_ra() && !ra_uniform_pending(); }
+bool use_obelisk_uniform() {
+    return active && (resides_at_obelisk() || (awaiting_arrival() && transferTarget == Promotion::Obelisk));
+}
 
-void finish_arrival(bool at_ra) {
-    if (at_ra && awaiting_arrival()) {
+bool equip_ra_uniform() {
+    if (!ra_uniform_pending() || ra_tour_stop() != RaTourStop::None || !uniform_available(Promotion::Ra)) return false;
+    RankFile update = rank;
+    update.raUniformPending = 0;
+    update.insideRaRoom = 1;
+    update.raInteriorMap = kRaRoomMap;
+    update.insideRaLounge = 0;
+    if (!save(update)) return false;
+    rank = update;
+    fprintf(stderr, "[academy] Ra uniform equipped in the bedroom\n");
+    return true;
+}
+
+void finish_arrival(bool at_destination) {
+    if (at_destination && awaiting_arrival()) {
         RankFile update = rank;
-        update.atRa = 1;
+        if (transferTarget == Promotion::Obelisk) {
+            update.atObelisk = 1;
+            update.obeliskWelcomePending = 1;
+            update.insideRaRoom = update.raInteriorMap = update.insideRaLounge = 0;
+        } else {
+            update.atRa = 1;
+            update.tourStop = RaTourStop::Welcome;
+            update.raUniformPending = 1;
+        }
         if (save(update)) {
             rank = update;
-            for (auto &archive : roomArchives) load_room_archive(archive);
-            fprintf(stderr, "[academy] arrived at Ra Yellow; promotion saved\n");
+            if (resides_at_ra())
+                for (auto &archive : roomArchives) load_room_archive(archive);
+            fprintf(stderr, "[academy] arrived at place=%u; promotion saved\n", transfer_story_place());
         }
     } else {
-        fprintf(stderr, "[academy] transfer did not enter Ra Yellow; offer remains available\n");
+        fprintf(stderr, "[academy] transfer did not enter the destination; offer remains available\n");
     }
     transfer = Transfer::Idle;
+    transferTarget = Promotion::None;
+}
+
+bool obelisk_welcome_pending() { return active && resides_at_obelisk() && rank.obeliskWelcomePending != 0; }
+void finish_obelisk_welcome() {
+    if (!obelisk_welcome_pending()) return;
+    RankFile update = rank;
+    update.obeliskWelcomePending = 0;
+    if (save(update)) rank = update;
 }
 
 const uint8_t *ra_map_archive(int32_t map, size_t &bytes) {
     bytes = 0;
-    if (!active || !resides_at_ra()) return nullptr;
+    if (!active || rank.atRa == 0) return nullptr;
     for (const auto &archive : roomArchives) {
         if (archive.map == map && !archive.data.empty()) {
             bytes = archive.data.size();
@@ -231,7 +341,25 @@ bool ra_room_available() { return ra_map_available(kRaRoomMap); }
 RaDestination ra_destination() { return destination; }
 void set_ra_destination(RaDestination target) { destination = target; }
 
+RaTourStop ra_tour_stop() { return resides_at_ra() ? rank.tourStop : RaTourStop::None; }
+
+void advance_ra_tour() {
+    const RaTourStop stop = ra_tour_stop();
+    if (stop == RaTourStop::None) return;
+    if (stop == RaTourStop::UniformReminder || (stop == RaTourStop::Room && !ra_uniform_pending()))
+        rank.tourStop = RaTourStop::None;
+    else
+        rank.tourStop = static_cast<RaTourStop>(static_cast<uint32_t>(stop) + 1);
+    save(rank);
+}
+
 RaDestination resume_ra_destination() {
+    const RaTourStop tour = ra_tour_stop();
+    if (tour != RaTourStop::None) {
+        const RaDestination target = ra_tour_destination(tour);
+        return ra_map_available(ra_destination_map(target)) ? target : RaDestination::Exterior;
+    }
+    if (ra_uniform_pending() && ra_room_available()) return RaDestination::Room;
     if (rank.insideRaLounge != 0 && ra_map_available(kRaLoungeMap)) return RaDestination::LoungeFromOutside;
     if (!ra_map_available(rank.raInteriorMap)) return RaDestination::Exterior;
     switch (rank.raInteriorMap) {
@@ -243,7 +371,7 @@ RaDestination resume_ra_destination() {
 }
 
 void remember_ra_map(int32_t map) {
-    if (!ra_room_available()) return;
+    if (!resides_at_ra() || !ra_room_available()) return;
     const int32_t location = is_ra_interior_map(map) ? map : 0;
     if (lastRoomLocation == location) return;
     lastRoomLocation = location;

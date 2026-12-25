@@ -41,7 +41,11 @@ struct Indicator {
     uint32_t sprite;                /* +0x08 sprite resource */
     uint32_t unknown0C;
     int32_t frame;                  /* +0x10 animation frame of the sprite */
-    uint32_t unknown14[18];
+    uint32_t unknown14[2];
+    uint32_t spriteFlags;           /* +0x1C */
+    uint32_t unknown20;
+    float spriteOffsetX;            /* +0x24 */
+    uint32_t unknown28[13];
     int32_t alpha;                  /* +0x5C 0..255 while fading */
     uint32_t unknown60[4];
     int32_t variant;                /* +0x70 which sprite record the indicator uses (with `kind`) */
@@ -49,7 +53,11 @@ struct Indicator {
     int32_t blinkWait;              /* +0x78 frames left until the next blink */
     uint32_t sprite2;               /* +0x7C second sprite, drawn behind the first */
     int32_t frame2;                 /* +0x80 its animation frame */
-    uint32_t unknown84[18];
+    uint32_t unknown84[2];
+    uint32_t spriteFlags2;          /* +0x8C */
+    uint32_t unknown90;
+    float spriteOffsetX2;           /* +0x94 */
+    uint32_t unknown98[13];
     int32_t alpha2;                 /* +0xCC follows `alpha` */
     uint32_t unknownD0[4];
     int32_t animate2;               /* +0xE0 the second sprite's frame counts up while this is set */

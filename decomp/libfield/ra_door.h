@@ -21,7 +21,7 @@ void startRaDoorEntry();
 bool raDoorEntryActive(SwapCtx &x);
 bool advanceRaDoorEntry(SwapCtx &x, uint32_t player);
 void showRaDoorExit();
-void updateRaDoorExit();
+void updateRaExteriorDoor(const Vec3 &position);
 uint32_t drawRaDoor(SwapCtx &x, uint32_t list);
 
 } // namespace field

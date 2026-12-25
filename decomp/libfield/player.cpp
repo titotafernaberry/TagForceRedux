@@ -6,6 +6,7 @@
 #include "field_engine.h"
 #include "field_functions.h"
 #include "ra_door.h"
+#include "ra_interiors.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -79,6 +80,14 @@ bool atBlockedSpot(SwapCtx &x, const SceneObject &object) {
            7.25f <= object.position.x && 0.0f < object.velocity.x;
 }
 void step(SwapCtx &x, SceneObject &object) {
+    using namespace academy_rank;
+    constexpr float closedDoorLimit = kRaRoomExitX * kCellSize - .28f;
+    if (mapScene(x).mapId == kRaRoomMap && ra_uniform_pending() && object.velocity.x > 0.0f &&
+        object.position.z >= kRaRoomExitFirstZ * kCellSize - .18f &&
+        object.position.z <= (kRaRoomExitFirstZ + 2) * kCellSize + .18f &&
+        object.position.x + object.velocity.x > closedDoorLimit) {
+        object.velocity.x = 0.0f;
+    }
     x.callNid(engine::nid::VectorAdd, guest(x, kPlayer) + offsetof(Player, object) + offsetof(SceneObject, position), guest(x, kPlayer) + offsetof(Player, object) + offsetof(SceneObject, position),
               guest(x, kPlayer) + offsetof(Player, object) + offsetof(SceneObject, velocity));
 }
@@ -89,8 +98,11 @@ void swap_UpdatePlayer(SwapCtx &x) {
         memset(&object.velocity, 0, sizeof(Vec3));
     } else {
         x.callLocal(fn::PlayerReadInput);
-        if (mapScene(x).mapId == academy_rank::kRaExteriorMap && academy_rank::ra_room_available())
+        const int32_t map = mapScene(x).mapId;
+        if (map == academy_rank::kRaExteriorMap && academy_rank::ra_room_available())
             checkRaDoorApproach(object.position, object.velocity);
+        else if (raInteriorDoorsActive(map))
+            checkRaInteriorDoorApproach(map, object.position, object.velocity);
         x.callLocal(fn::PlayerCollide);
         if (atBlockedSpot(x, object)) object.velocity.x = 0.0f;
         if (object.slow != 0) {

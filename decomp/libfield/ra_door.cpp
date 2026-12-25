@@ -26,7 +26,8 @@ constexpr float kEntryThresholdZ = kWallZ + .23f;
 constexpr uint32_t kLighting = 10;
 
 int entryFrame = 0;
-int exitFrame = 0;
+int proximityFrame = 0;
+bool nearby = false;
 bool walkRequested = false;
 
 struct Vertex {
@@ -82,7 +83,8 @@ void emitRectangle(Vertex *&vertices, const Rectangle &r, float sine, float cosi
 } // namespace
 
 void resetRaDoor() {
-    entryFrame = exitFrame = 0;
+    entryFrame = proximityFrame = 0;
+    nearby = false;
     walkRequested = false;
 }
 
@@ -105,7 +107,6 @@ bool takeRaDoorApproach() {
 
 void startRaDoorEntry() {
     entryFrame = 1;
-    exitFrame = 0;
 }
 
 bool raDoorEntryActive(SwapCtx &x) {
@@ -121,7 +122,9 @@ bool advanceRaDoorEntry(SwapCtx &x, uint32_t address) {
         player.direction = kRaDoorInward;
         x.callLocal(fn::AnimateObject, address);
     }
-    const bool opening = ++entryFrame <= kSwingFrames;
+    ++entryFrame;
+    proximityFrame = std::min(proximityFrame + 1, kSwingFrames);
+    const bool opening = proximityFrame < kSwingFrames;
 
     // Center on the frame as the leaf swings, then walk straight through the opening.
     const float nextX = player.position.x + std::clamp(kRaDoorCenterX - player.position.x, -.045f, .045f);
@@ -139,10 +142,16 @@ bool advanceRaDoorEntry(SwapCtx &x, uint32_t address) {
     return !opening && nextZ == kEntryThresholdZ;
 }
 
-void showRaDoorExit() { exitFrame = kSwingFrames + 7; }
+void showRaDoorExit() {
+    nearby = true;
+    proximityFrame = kSwingFrames;
+}
 
-void updateRaDoorExit() {
-    if (exitFrame > 0) --exitFrame;
+void updateRaExteriorDoor(const Vec3 &position) {
+    const float reach = nearby ? 1.41f : 1.12f;
+    const float dx = position.x - kRaDoorCenterX, dz = position.z - kWallZ;
+    nearby = position.y >= .80f && dz >= .10f && dx * dx + dz * dz <= reach * reach;
+    proximityFrame = nearby ? std::min(kSwingFrames, proximityFrame + 1) : std::max(0, proximityFrame - 1);
 }
 
 uint32_t drawRaDoor(SwapCtx &x, uint32_t list) {
@@ -154,7 +163,7 @@ uint32_t drawRaDoor(SwapCtx &x, uint32_t list) {
     if (vertices == 0) return current;
 
     auto *out = view<Vertex>(x, vertices);
-    const float open = std::min(kSwingFrames, std::max(entryFrame, exitFrame)) / (float)kSwingFrames;
+    const float open = proximityFrame / (float)kSwingFrames;
     const float angle = 2.20f * open * open * (3.0f - 2.0f * open);
     const float sine = std::sin(angle), cosine = std::cos(angle);
     for (const Rectangle &rectangle : kFrame) emitRectangle(out, rectangle, 0, 1);

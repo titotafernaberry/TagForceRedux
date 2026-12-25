@@ -12,6 +12,7 @@
 #include "hle.h"
 #include "mods.h"
 #include "util.h"
+#include "gameid.h"
 #include <windows.h>
 #include <shellapi.h>
 #include <string>
@@ -22,7 +23,10 @@
 struct ModFile { std::wstring host; uint64_t size; uint32_t lba, iso_size; int mod; std::string iso_path; };
 struct Mod { std::wstring dir, label, detail, texext; std::string name, folder; bool enabled; int files = 0; };   /* label = nome, detail = "v1.0 . autor"; texext: pasta externa de texturas (mod.txt: textures=) */
 static std::vector<Mod> g_mods;
-static std::map<uint32_t, ModFile> g_by_lba;   /* LBA inicial do arquivo na ISO -> arquivo do mod */
+using ModFiles = std::map<uint32_t, ModFile>;
+static ModFiles g_by_lba, g_with_portuguese;
+static bool g_portuguese_available, g_portuguese_requested, g_portuguese_active;
+static const ModFiles &active_files() { return g_portuguese_active ? g_with_portuguese : g_by_lba; }
 
 static bool exists(const std::wstring &p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
 /* pasta dos mods: mods/ na pasta de trabalho; TF_MODS_DIR=pasta usa outra (testes/reproducoes: o pacote de texturas tem 2 GB e
@@ -164,6 +168,8 @@ void mods_init(void) {
         Mod m = make_mod(mods_root(), d);
         int idx = (int)g_mods.size(); g_mods.push_back(m);
         if (!m.enabled) { fprintf(stderr, "[mods] %s: desligado\n", m.name.c_str()); continue; }
+        const bool portuguese = d == "PortugueseBrazil";
+        if (portuguese && game_id_built() != "ULES-00600") continue;
         std::vector<std::pair<std::wstring, uint64_t>> files; walk(m.dir, L"", files);
         int n = 0;
         for (auto &fp : files) {
@@ -176,15 +182,20 @@ void mods_init(void) {
             }
             uint32_t lba, size; bool isdir;
             if (iso_find(iso, &lba, &size, &isdir) != 0 || isdir) { fprintf(stderr, "[mods] %s: %s nao existe na ISO (ignorado)\n", m.name.c_str(), iso.c_str()); continue; }
-            auto it = g_by_lba.find(lba);
-            if (it != g_by_lba.end()) fprintf(stderr, "[mods] %s substitui a troca de %s feita por %s\n", m.name.c_str(), iso.c_str(), g_mods[it->second.mod].name.c_str());
-            g_by_lba[lba] = ModFile{m.dir + L"\\" + fp.first, fp.second, lba, size, idx, iso};
+            auto it = g_with_portuguese.find(lba);
+            if (it != g_with_portuguese.end()) fprintf(stderr, "[mods] %s substitui a troca de %s feita por %s\n", m.name.c_str(), iso.c_str(), g_mods[it->second.mod].name.c_str());
+            const ModFile file{m.dir + L"\\" + fp.first, fp.second, lba, size, idx, iso};
+            g_with_portuguese[lba] = file;
+            if (!portuguese) g_by_lba[lba] = file;
             if (fp.second != size) fprintf(stderr, "[mods] %s: %s tem %llu bytes (original %u)\n", m.name.c_str(), iso.c_str(), (unsigned long long)fp.second, size);
             n++;
         }
         g_mods[idx].files = n;
+        if (portuguese) g_portuguese_available = n > 0;
         fprintf(stderr, "[mods] %s: %d arquivo(s) trocado(s)\n", m.name.c_str(), n);
     }
+    g_portuguese_requested = g_portuguese_available && GetPrivateProfileIntW(L"language", L"portuguese_brazil", 1, app_ini_path().c_str()) != 0;
+    g_portuguese_active = g_portuguese_requested;
     build_dir_patches();
 }
 /* Arquivos de mod com tamanho diferente do original: o jogo monta o proprio indice de arquivos (nome -> setor e tamanho,
@@ -194,7 +205,8 @@ void mods_init(void) {
 struct DirPatch { uint32_t sector, off, size; };
 static std::vector<DirPatch> g_dirpatch;
 static void build_dir_patches(void) {
-    for (auto &kv : g_by_lba) {
+    g_dirpatch.clear();
+    for (const auto &kv : active_files()) {
         const ModFile &m = kv.second;
         if (m.size == m.iso_size || m.size > 0xffffffffu) continue;
         size_t slash = m.iso_path.rfind('/'); if (slash == std::string::npos) continue;
@@ -219,8 +231,8 @@ void mods_patch_raw(uint32_t lba, uint8_t *buf, uint32_t nsectors) {
     }
 }
 static const ModFile *lookup(uint32_t lba, uint64_t *off) {   /* arquivo trocado que contem o setor lba */
-    if (g_by_lba.empty()) return nullptr;
-    auto it = g_by_lba.upper_bound(lba); if (it == g_by_lba.begin()) return nullptr;
+    const auto &files = active_files();
+    auto it = files.upper_bound(lba); if (it == files.begin()) return nullptr;
     --it; const ModFile &m = it->second;
     uint64_t sectors = ((uint64_t)m.iso_size + 2047) / 2048; if (!sectors) sectors = 1;
     if (lba >= m.lba + sectors) return nullptr;
@@ -231,8 +243,12 @@ bool mods_open(uint32_t lba, FILE **fp, uint64_t *base, uint64_t *size) {
     FILE *f = _wfopen(m->host.c_str(), L"rb");
     if (!f) { fprintf(stderr, "[mods] nao consegui abrir %s do mod\n", m->iso_path.c_str()); return false; }
     *fp = f; *base = off; *size = m->size > off ? m->size - off : 0;
-    static std::map<uint32_t, bool> logged;
-    if (!logged[lba]) { logged[lba] = true; fprintf(stderr, "[mods] lendo %s do mod %s%s\n", m->iso_path.c_str(), g_mods[m->mod].name.c_str(), off ? " (trecho)" : ""); }
+    static std::map<uint32_t, int> logged;
+    auto inserted = logged.emplace(lba, m->mod);
+    if (inserted.second || inserted.first->second != m->mod) {
+        inserted.first->second = m->mod;
+        fprintf(stderr, "[mods] lendo %s do mod %s%s\n", m->iso_path.c_str(), g_mods[m->mod].name.c_str(), off ? " (trecho)" : "");
+    }
     return true;
 }
 bool mods_size(uint32_t lba, uint64_t *size) {
@@ -251,6 +267,47 @@ void mods_plugin_dirs(std::vector<std::pair<std::string, std::wstring>> &out) { 
 const wchar_t *mods_label(int i) { return i >= 0 && i < (int)g_mods.size() ? g_mods[i].label.c_str() : L""; }
 const wchar_t *mods_detail(int i) { return i >= 0 && i < (int)g_mods.size() ? g_mods[i].detail.c_str() : L""; }
 bool mods_enabled(int i) { return i >= 0 && i < (int)g_mods.size() && g_mods[i].enabled; }
+bool mods_portuguese_available() { return g_portuguese_available; }
+bool mods_portuguese_active() { return g_portuguese_active; }
+static bool apply_portuguese(bool enabled) {
+    if (enabled == g_portuguese_active) return true;
+    if (enabled && !g_portuguese_available) return false;
+
+    // The ULES-00600 BOOT caches the ISO directory as 16-byte records.
+    // Refresh their sizes before the title requests the new language's data.
+    constexpr uint32_t indexBeginAddr = 0x08901C78, indexEndAddr = indexBeginAddr + 4;
+    const uint32_t begin = rd32(indexBeginAddr), end = rd32(indexEndAddr);
+    if (begin < 0x08800000u || end > 0x0A000000u || end <= begin || end - begin > 0x10000u ||
+        (begin & 3) != 0 || (end - begin) % 16 != 0) return false;
+    for (uint32_t entry = begin; entry < end; entry += 16) {
+        const uint32_t lba = rd32(entry + 4);
+        const auto pt = g_with_portuguese.find(lba);
+        if (pt == g_with_portuguese.end()) continue;
+        const auto base = g_by_lba.find(lba);
+        const uint64_t baseSize = base == g_by_lba.end() ? pt->second.iso_size : base->second.size;
+        if (baseSize == pt->second.size) continue;
+        const uint64_t size = enabled ? pt->second.size : baseSize;
+        if (size <= UINT32_MAX) wr32(entry + 8, (uint32_t)size);
+    }
+    g_portuguese_active = enabled;
+    build_dir_patches();
+    fprintf(stderr, "[mods] Portuguese (Brazil): %s\n", enabled ? "active" : "inactive");
+    return true;
+}
+bool mods_select_portuguese(bool enabled) {
+    if (!apply_portuguese(enabled)) return false;
+    if (g_portuguese_requested != enabled) {
+        g_portuguese_requested = enabled;
+        if (!WritePrivateProfileStringW(L"language", L"portuguese_brazil", enabled ? L"1" : L"0", app_ini_path().c_str()))
+            fprintf(stderr, "[mods] Could not save the Portuguese (Brazil) language preference\n");
+    }
+    return true;
+}
+void mods_sync_portuguese(unsigned nativeLanguage) {
+    // A save may use another original language even when PT-BR is preferred.
+    if (nativeLanguage != 0 && !apply_portuguese(nativeLanguage == 1 && g_portuguese_requested))
+        fprintf(stderr, "[mods] Could not apply the language preference to the loaded save\n");
+}
 void mods_set_enabled(int i, bool on) {
     if (i < 0 || i >= (int)g_mods.size()) return;
     std::wstring marker = g_mods[i].dir + L"\\disabled";

@@ -47,6 +47,7 @@ if [ -z "$OUT" ]; then
   [ "$TITLE_DATA_FOUND" = 1 ] || echo "note: native title background waits for installed jogo/ data"
   mkdir -p $PKG/assets/ui $PKG/assets/field
   cp -u assets/ui/*.png $PKG/assets/ui/
+  cp -ru assets/field/uniforms $PKG/assets/field/
   for room in ra_room ra_bedroom_hall ra_dining ra_lounge; do
     for archive in "$room.ehp" "${room}_textured.ehp"; do
       [ ! -f "assets/field/$archive" ] || cp -u "assets/field/$archive" "$PKG/assets/field/"

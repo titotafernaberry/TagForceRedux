@@ -28,6 +28,10 @@ def src_path(n, iso=''):
 
 if __name__ == '__main__':
     want = set(sys.argv[1:])
+    title_patch = os.path.join(ROOT, "tools", "build", "patch_title_background.py")
+    if (not want and not VER and os.environ.get("TF_JOGO") and
+            os.path.isdir(os.path.join(JOGO, "PSP_GAME", "USRDIR", "title_menu"))):
+        subprocess.check_call([sys.executable, title_patch, JOGO])
     os.makedirs(GEN, exist_ok=True)
     idx = ['#include "hle.h"', '', 'extern "C" {']
     tab = []

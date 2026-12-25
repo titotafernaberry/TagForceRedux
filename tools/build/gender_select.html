@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Seleção de protagonista</title>
+<style>
+:root {
+  font-family: Bahnschrift, "Segoe UI", sans-serif;
+  color: #f2f5f5;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.screen {
+  position: relative; width: 1600px; height: 900px; overflow: hidden;
+  background:
+    linear-gradient(180deg,#061424eb 0%,#101e3499 23%,#0c233963 51%,#07121eeb 100%),
+    url("{BACKGROUND}") center 53% / cover;
+  isolation: isolate;
+}
+.screen::before {
+  content: ""; position: absolute; inset: 8px; border: 1px solid #9dcde56b;
+  clip-path: polygon(0 0, 13% 0, 13% 1.6%, 87% 1.6%, 87% 0, 100% 0, 100% 14%, 99% 14%,
+                     99% 86%, 100% 86%, 100% 100%, 89% 100%, 89% 98.4%, 11% 98.4%,
+                     11% 100%, 0 100%, 0 86%, 1% 86%, 1% 14%, 0 14%);
+  pointer-events: none;
+}
+.masthead { position: absolute; top: 38px; left: 85px; right: 85px; height: 148px; text-align: center; }
+.new-game {
+  position: absolute; top: 2px; left: 0; padding: 11px 30px 9px 20px;
+  clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
+  border-left: 4px solid #eaa75d;
+  background: linear-gradient(90deg,#883932ee,#302332e0);
+  font-size: 20px; font-weight: 700; letter-spacing: .14em;
+}
+.academy {
+  display: inline-flex; align-items: center; gap: 18px;
+  color: #daccac; font-size: 19px; font-weight: 700; letter-spacing: .24em;
+}
+.academy::before, .academy::after {
+  content: ""; display: inline-block; width: 55px; height: 1px; background: #c4a477;
+}
+h1 {
+  margin: 6px 0 0; font-family: Impact, "Bahnschrift Condensed", sans-serif;
+  font-weight: 400; font-size: 71px; letter-spacing: .035em; text-transform: uppercase;
+  text-shadow: 0 3px #132c43, 0 6px 15px #0009;
+}
+.rule {
+  position: absolute; top: 174px; left: 74px; width: 1452px; height: 2px;
+  background: linear-gradient(90deg,#b6d7e100,#b6d7e188 29%,#ddbe7e 50%,#b6d7e188 71%,#b6d7e100);
+}
+.cards {
+  position: absolute; top: 218px; left: 169px; right: 169px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 88px;
+}
+.card {
+  --cut: polygon(0 32px, 32px 0, 100% 0, 100% calc(100% - 30px),
+                 calc(100% - 30px) 100%, 0 100%);
+  position: relative; height: 494px;
+  color: #e5edf4;
+  filter: drop-shadow(0 13px 16px #03060cd9);
+}
+.card::before {
+  content: ""; position: absolute; inset: 0;
+  clip-path: var(--cut);
+  background: linear-gradient(144deg,#d3efff,#48758d 25%,#293e55 52%,#90b3c6 80%,#4d6b86);
+}
+[data-selected="male"] .male-card::before,
+[data-selected="female"] .female-card::before {
+  background: linear-gradient(142deg,#fff0ac,#e5a93f 31%,#fce5a1 56%,#854e25 80%,#f6c66e);
+}
+.panel {
+  position: absolute; inset: 5px; clip-path: var(--cut); overflow: hidden;
+  box-shadow: inset 0 0 0 1px #d1e6ee9c, inset 0 0 22px #030b17;
+  background:
+    linear-gradient(116deg, transparent 46%,#bce8ff23 46.2%,#bce8ff08 65%,transparent 65.2%),
+    radial-gradient(ellipse at 50% 47%,#7b9fb4 0%,#3c617b 48%,#172d45 100%);
+}
+.female-card .panel {
+  box-shadow: inset 0 0 0 1px #fff2b694, inset 0 0 26px #271019;
+  background:
+    linear-gradient(116deg, transparent 46%,#ffde8732 46.2%,#ffde8713 65%,transparent 65.2%),
+    radial-gradient(ellipse at 52% 44%,#c67167 0%,#88414b 53%,#2c2135 100%);
+}
+.panel::before {
+  content: ""; position: absolute; inset: 2px 1px 84px 1px; opacity: .33;
+  background: repeating-linear-gradient(0deg,#10131c00 0 4px,#14182370 5px,#10131c00 6px);
+  mix-blend-mode: multiply;
+}
+.panel::after {
+  content: ""; position: absolute; top: 23px; right: 21px; width: 42px; height: 17px;
+  background: repeating-linear-gradient(116deg,#93bfd6 0 4px,transparent 4px 10px);
+  opacity: .68;
+}
+.female-card .panel::after { background: repeating-linear-gradient(116deg,#ffe9a0 0 4px,transparent 4px 10px); }
+.portrait {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 680px; height: 490px; top: 18px; object-fit: contain; object-position: 50% 0;
+  filter: drop-shadow(0 8px 9px #13101a8c);
+}
+.caption {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 83px;
+  display: flex; align-items: center; justify-content: center;
+  border-top: 2px solid #9ccce6aa; color: #e7f3fa;
+  background: linear-gradient(180deg,#213d54ee,#142638);
+  box-shadow: inset 0 1px #cde1fa50;
+}
+.female-card .caption {
+  background: linear-gradient(180deg,#77313aef,#381f2e);
+  border-color: #c87983;
+}
+[data-selected="male"] .male-card .caption,
+[data-selected="female"] .female-card .caption {
+  color: #fff1b7; border-color: #f6d485;
+  box-shadow: inset 0 1px #fff2b674;
+}
+h2 { margin: 0; font-size: 43px; font-weight: 700; letter-spacing: .055em; text-shadow: 0 2px #050913aa; }
+[data-selected="male"] .male-card .caption::before, [data-selected="male"] .male-card .caption::after,
+[data-selected="female"] .female-card .caption::before, [data-selected="female"] .female-card .caption::after {
+  content: ""; width: 13px; height: 13px; transform: rotate(45deg); background: #ffe6a1;
+  margin: 0 29px;
+}
+.selection {
+  display: none; position: absolute; z-index: 2; top: -15px; left: calc(50% - 23px);
+  width: 46px; height: 26px; background: linear-gradient(#fff5be,#f4b647);
+  clip-path: polygon(0 0,100% 0,50% 100%);
+  filter: drop-shadow(0 2px 2px #28111c);
+}
+[data-selected="male"] .male-card .selection,
+[data-selected="female"] .female-card .selection { display: block; }
+.axis {
+  position: absolute; top: 289px; bottom: 251px; left: 799px; width: 2px;
+  background: linear-gradient(transparent,#bddfee8c 36%,#bddfee8c 64%,transparent);
+}
+.axis::after {
+  content: ""; position: absolute; top: calc(50% - 13px); left: -12px; width: 26px; height: 26px;
+  transform: rotate(45deg); border: 1px solid #a5c4cf; background: #203e50;
+  box-shadow: inset 0 0 0 5px #153040, 0 1px 15px #7ab1c54a;
+}
+.footer {
+  position: absolute; left: 310px; right: 310px; bottom: 41px; height: 73px;
+  display: flex; justify-content: center; align-items: center; gap: 80px;
+  background: linear-gradient(90deg,#0b1c2800,#061522e6 18%,#061522e6 82%,#0b1c2800);
+}
+.help { display: flex; align-items: center; gap: 9px; font-size: 24px; font-weight: 600; letter-spacing: .025em; }
+.help span { margin-left: 10px; }
+kbd {
+  display: inline-grid; place-items: center; min-width: 43px; height: 37px; padding: 0 10px;
+  border: 1px solid #88b4c7; border-radius: 5px; color: #edf7fa;
+  box-shadow: inset 0 1px #c8edf489, 0 2px #06131a; background: #1a394d;
+  font: 700 20px Bahnschrift, "Segoe UI", sans-serif;
+}
+.help:last-child kbd { color: #fff1c7; background: #62422a; border-color: #d1a465; box-shadow: inset 0 1px #ffe9bc89,0 2px #0f1015; }
+</style>
+<main class="screen" data-selected="{SELECTED}" aria-label="Seleção de protagonista">
+  <header class="masthead">
+    <div class="new-game">NOVO JOGO</div>
+    <div class="academy">DUEL ACADEMY</div>
+    <h1>Escolha seu duelista</h1>
+  </header>
+  <div class="rule"></div>
+  <div class="axis"></div>
+  <div class="cards">
+    <section class="card male-card">
+      <div class="selection"></div>
+      <div class="panel">
+        <img class="portrait" src="{MALE}" alt="Protagonista masculino">
+        <div class="caption"><h2>Masculino</h2></div>
+      </div>
+    </section>
+    <section class="card female-card">
+      <div class="selection"></div>
+      <div class="panel">
+        <img class="portrait" src="{FEMALE}" alt="Protagonista feminina">
+        <div class="caption"><h2>Feminino</h2></div>
+      </div>
+    </section>
+  </div>
+  <footer class="footer">
+    <div class="help"><kbd>←</kbd><kbd>→</kbd><span>Escolher</span></div>
+    <div class="help"><kbd>Enter</kbd><span>Confirmar</span></div>
+  </footer>
+</main>
+</html>
