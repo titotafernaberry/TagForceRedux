@@ -36,6 +36,8 @@ constexpr uint32_t BeginText = 0xB8AD96EA;   /* starts a text run on the list */
 constexpr uint32_t BindTexture = 0x9EA6989A;   /* texture handle */
 constexpr uint32_t BuildSavePath = 0x68728B41;   /* (buffer, device, name) joins the device path and a file name */
 constexpr uint32_t CardName = 0xAD0E1E03;
+constexpr uint32_t OwnedCardCopies = 0xD092D1BD;
+constexpr uint32_t ChangeOwnedCardCopies = 0xCAE5E2ED;  /* (id, 1 adds / 0 removes) one copy */
 constexpr uint32_t CardAttribute = 0xE62CCE79;   /* (card id) attribute: 1 light, 2 dark, 3 water, 4 fire, 5 earth, 6 wind, 8 spell, 9 trap */
 constexpr uint32_t CardIcon = 0xA72D71BF;   /* (card id) icon/type code; 2 selects the field-spell zone in the duel engine */
 constexpr uint32_t CardIdsEquivalent = 0x6F2C8118;   /* (card id, card id): same id or a known alternate/related card id */
@@ -62,7 +64,7 @@ constexpr uint32_t CharAlbumStep = 0x99D1857C;
 constexpr uint32_t CharaListStep = 0xFD65B042;   /* one frame of the character list (libcharalist): 1 or 2 when finished */
 constexpr uint32_t CheckDeckRules = 0xDAEC7B62;   /* validates a deck record (sizes 40..80, extra 0..30) */
 constexpr uint32_t Clear = 0xC62F9EAC;
-constexpr uint32_t ClearSoundScene = 0x4433B331;   /* (guess) drops the current sound scene before a screen change */
+constexpr uint32_t InitializeSave = 0x4433B331;   /* reset the in-memory save, player deck and collection */
 constexpr uint32_t ClearWindow = 0xE1139F1A;   /* frees the window's items and sets its state to 0 */
 constexpr uint32_t CopyDeckBuffer = 0xCD6A6481;   /* (out) copies the 0x108-byte deck buffer */
 constexpr uint32_t DisableState = 0x4175E3DB;   /* GE state off */
@@ -240,6 +242,14 @@ inline int32_t GetLineHeight(SwapCtx &x) { return (int32_t)x.callNid(nid::GetLin
 inline uint32_t GetText(SwapCtx &x, uint32_t table, uint32_t index) { return x.callNid(nid::GetText, table, index); }   /* string from a string table */
 inline int32_t MeasureText(SwapCtx &x, uint32_t style, uint32_t text) { return (int32_t)x.callNid(nid::MeasureTextInStyle, style, text); }
 inline uint32_t CardName(SwapCtx &x, uint32_t card) { return x.callNid(nid::CardName, card); }                        /* guest address of a card's name */
+constexpr uint32_t kMaxOwnedCardCopies = 99;
+inline uint32_t OwnedCardCopies(SwapCtx &x, uint32_t card) { return x.callNid(nid::OwnedCardCopies, card); }
+inline bool TryAddOwnedCardCopy(SwapCtx &x, uint32_t card) {
+    const uint32_t before = OwnedCardCopies(x, card);
+    if (before >= kMaxOwnedCardCopies) return false;
+    x.callNid(nid::ChangeOwnedCardCopies, card, 1);
+    return OwnedCardCopies(x, card) == before + 1;
+}
 inline void Format(SwapCtx &x, uint32_t out, uint32_t format, uint32_t arg) { x.callNid(nid::Format, out, format, arg); }   /* sprintf with one argument */
 
 /* ---- input and sound ---- */

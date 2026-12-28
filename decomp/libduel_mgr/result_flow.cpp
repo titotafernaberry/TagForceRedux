@@ -2,6 +2,7 @@
 #include "result_screen.h"
 #include "../common/campaign_stats.h"
 #include "../common/academy_rank.h"
+#include "../common/partner_gifts.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -28,20 +29,15 @@ void DuelResult::Start() {
         : GetDuelOutcome();
     campaign_stats::record_outcome(outcome);
     if (awardsRank) {
-        using namespace academy_rank;
         const bool tag = mode.teamMode == kTeamModeFour;
         const uint32_t slots = ehsys::GetSettingsBlock(x_) + kDuelSlotBase;
         const uint16_t first = x_.at<uint16_t>(slots + kPlayerRecordSize);
         const uint16_t second = tag ? x_.at<uint16_t>(slots + 3 * kPlayerRecordSize) : 0;
-        Dormitory dorm = duelist_dormitory(x_, first);
-        if (tag) {
-            const Dormitory partner = duelist_dormitory(x_, second);
-            if (dorm == Dormitory::Unassigned || (partner != Dormitory::Unassigned && partner > dorm))
-                dorm = partner;
+        academy_rank::record_duel(x_, outcome, first, second);
+        if (outcome == 1) {
+            partner_gifts::recordWin(x_, first);
+            if (tag) partner_gifts::recordWin(x_, second);
         }
-        fprintf(stderr, "[academy] campaign result kind=%u opponents=%u,%u outcome=%d\n",
-                (unsigned)mode.duelKind, (unsigned)first, (unsigned)second, outcome);
-        record_duel(outcome, dorm);
     }
     const uint32_t heap = x_.callNid(kGetDuelHeap);
     const uint32_t block = ehsys::Alloc(x_, heap, sizeof(ResultScreen));

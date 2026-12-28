@@ -198,7 +198,9 @@ void swap_Invoke(SwapCtx &x) {
         args[2] = insideRa ? interior.direction : kRaDoorOutward;
         if (insideRa) loadRaResidents(x, mapScene(x).mapId, handlers(x)[kLoadWalkersHandler].start);
         x.callAddr(start, spawn.addr());
-        if (target == RaDestination::RoomWardrobe) set_ra_destination(RaDestination::Room);
+        if (insideRa) showRaInteriorArrival(mapScene(x).mapId, {xz[0], 0.0f, xz[1]});
+        if (target == RaDestination::RoomWardrobe || target == RaDestination::RoomBed)
+            set_ra_destination(RaDestination::Room);
         if (!insideRa) {
             set_ra_destination(RaDestination::Exterior);
             showRaDoorExit();

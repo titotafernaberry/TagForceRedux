@@ -70,15 +70,7 @@ static SwapReg reg_BuildTitleList({"libtitle.BuildTitleList", MODULE, off(0x08ef
 static void swap_TitleMenuInput(SwapCtx &x) {
     State &s = state(x);
     x.callNidKeepRegs(nid::GetLanguage);
-    static bool newGameGenderPending;
-    if (newGameGenderPending) {
-        if (!stepGenderChoice(x)) return;
-        newGameGenderPending = false;
-        x.callLocal(fn::RequestScreen16, 1, 8, 0);
-        s.arg1 = 2;
-        x.callNidKeepRegs(nid::ClearSoundScene);
-        return;
-    }
+    if (stepCharacterCreation(x)) return;
     const int16_t step = s.arg1;
     if (step == 3) return;
     if (step == 2) {
@@ -89,14 +81,11 @@ static void swap_TitleMenuInput(SwapCtx &x) {
     if (step != 0 && step != 1) return;
     int32_t result = (int32_t)x.callLocal(fn::ListUpdate, kTitleList, 1);
     if (result == kNewGame) {
-        requestGenderChoice();
-        newGameGenderPending = true;
-        if (!stepGenderChoice(x)) return;
-        newGameGenderPending = false;
+        startCharacterCreation(x);
+        return;
     }
-    /* translate the chosen item to the number the game's own reactions below expect (0 = New Game, 1 = Continue) */
+    /* Continue occupies a different row from the original. */
     if (result == kContinue) result = kOriginalContinue;
-    else if (result == kNewGame) result = kOriginalNewGame;
     else if (result == kExitToDesktop) {
         if (display_confirm(L"Are you sure you want to quit the game?")) display_quit();
         /* answered No: the list had already closed after the confirm; open it again on the same item, as if nothing was pressed */
@@ -115,7 +104,6 @@ static void swap_TitleMenuInput(SwapCtx &x) {
         s.transition = 0;
         x.callLocal(fn::SlotSetRange, 1, 2, 0, 119);
         break;
-    case 3: x.callLocal(fn::RequestScreen16, 1, 8, 0); s.arg1 = 2; x.callNidKeepRegs(nid::ClearSoundScene); break;
     case 4: x.callLocal(fn::RequestScreen16, 1, 4095, 5); s.arg1 = 2; break;
     case 5: x.callLocal(fn::RequestScreen16, 1, 4095, 9); s.arg1++; break;
     case 6: x.callLocal(fn::RequestScreen16, 1, 6, 0); s.arg1++; break;
@@ -262,7 +250,7 @@ static void swap_SwitchScreen(SwapCtx &x) {
     case 26: call(fn::StartLoadA); break;
     case 27: case 28: x.callLocal(fn::StoreProgress, (uint32_t)((int32_t)code - 27), 0); returnsCode = false; break;
     case 29: case 30: call(fn::StartLoadB); break;
-    case 31: x.callNidKeepRegs(nid::ClearSoundScene); x.callLocal(fn::PushScene13, 2, 0); returnsCode = false; break;
+    case 31: x.callNidKeepRegs(nid::InitializeSave); x.callLocal(fn::PushScene13, 2, 0); returnsCode = false; break;
     case 32: call(fn::StartRandomDuel); returnsCode = false; break;
     case 33: call(fn::Original_08f02b34); returnsCode = false; break;
     case 34: x.callNidKeepRegs(nid::ReleaseScreenResources); x.callLocal(fn::UnloadHelperModule); x.callLocal(fn::StartFreeDuel); returnsCode = false; break;

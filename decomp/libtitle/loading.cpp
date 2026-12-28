@@ -165,6 +165,7 @@ static void swap_InitFlow(SwapCtx &x) {
     memset(x.mem(kStateAddr), 0, 13512);
     const uint32_t heap = ehsys::InitHeap(x, kHeapMemory, 0xC00000);
     state(x).heap = heap;
+    resetCharacterCreation();
     x.callNid(nid::SetScreenOverlay, 0);
     x.callLocal(fn::InitList, kTitleList);
     x.callNid(nid::SetUiFlag2, 1);
@@ -292,7 +293,7 @@ static void swap_DrawBackground(SwapCtx &x) {
         switch (v) {
         case 2: case 3: case 11: list = x.callLocal(fn::SlotDraw, list, 1); break;
         case 4: case 12: list = x.callLocal(fn::DrawList, list, kTitleList); break;
-        case 7: if (s.arg1 >= 3 && !nameGenderChoiceActive()) list = x.callLocal(fn::DrawWindowBlock, list, kWindowA); break;
+        case 7: if (s.arg1 >= 3) list = x.callLocal(fn::DrawWindowBlock, list, kWindowA); break;
         case 0: case 1: case 5: case 6: case 8: case 9: case 10: break;
         }
     }

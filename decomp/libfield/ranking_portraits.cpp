@@ -135,6 +135,8 @@ void freeRankingPortraits(SwapCtx &x) {
     portraitStorage = 0;
 }
 
+void forgetRankingPortraitStorage() { portraitStorage = 0; }
+
 uint32_t rankingPortrait(uint16_t character, bool femalePlayer) {
     if (portraitStorage == 0 || character > kLastCharacterId) return 0;
     if (character == 0 && femalePlayer) character = kAlexis;

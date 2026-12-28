@@ -4,6 +4,7 @@
 #include "../common/swap.h"
 #include "../common/ehsys.h"
 #include "../common/academy_rank.h"
+#include "../common/partner_gifts.h"
 #include "../common/duelists.h"
 #include "../libstory/story_functions.h"
 #include "../common/campaign_stats.h"
@@ -14,6 +15,7 @@
 #include "ra_door.h"
 #include "ra_interiors.h"
 #include "ranking_portraits.h"
+#include "hidden_cards.h"
 #include "../../runtime/mods/hooks.h"
 #include "../../runtime/mods/mods.h"
 #include <algorithm>
@@ -21,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <string_view>
 
 const char *town_rank_build_id(void);
@@ -38,8 +41,8 @@ enum FlowStep : int32_t {
     kStepMessage = 9, kStepMessageWait = 10, kStepMenu = 11, kStepMenuWait = 12, kStepCallA = 13, kStepCallAWait = 14, kStepCallB = 15, kStepCallBWait = 16,
     kStepPanel = 17, kStepPanelWait = 18, kStepList = 19, kStepListWait = 20, kStepRequestA = 21, kStepRequestB = 22, kStepAnswer = 23,
     kStepRanking = 24, kStepPromotionAsk = 25, kStepPromotionReply = 26, kStepRestReply = 27, kStepRaDoor = 28,
-    kStepRaWardrobe = 29, kStepRaTour = 30, kStepRaTourClosing = 31, kStepRaTourGuideLoading = 32,
-    kStepRaTourPortraitLoading = 33,
+    kStepRaWardrobe = 29, kStepFieldDialogue = 30, kStepFieldDialogueClosing = 31, kStepRaTourGuideLoading = 32,
+    kStepFieldDialoguePortraitLoading = 33, kStepHiddenCardMessage = 34, kStepHiddenCardClosing = 35,
 };
 constexpr uint32_t kSystemSpriteTexts = 5;                            /* the system sprite archive that holds the field's texts */
 constexpr uint32_t kTextAskTalk = 0x66, kTextAskTalkMore = 0x65;
@@ -52,19 +55,32 @@ constexpr uint32_t kRankingFooterBuffer = kRankingHeaderBuffer + 1;
 constexpr uint32_t kRankingTextBufferCount = kRankingFooterBuffer + 3;
 uint32_t gPromotionQuestion = 0;
 uint32_t gRestQuestion = 0;
-uint32_t gRaTourText = 0;
-uint32_t gRaTourSpeaker = 0;
-int32_t gRaTourPreviousSpeaker = -1;
-uint32_t gRaTourPreviousFade = 0;
+uint32_t gFieldDialogueText = 0;
+uint32_t gHiddenCardText = 0;
+uint32_t gFieldDialogueSpeaker = 0;
+int32_t gFieldDialoguePreviousSpeaker = -1;
+uint32_t gFieldDialoguePreviousFade = 0;
 constexpr int32_t kRaTourPortraitSlot = 0;
 // The original dialogue loader resolves this kind to field/bustup/bu_mis.ehp.gz.
 uint32_t gPromotionGuideBustup = 7;
-bool gObeliskWelcome = false;
+enum class DialoguePurpose { RaTour, ObeliskWelcome, Reaction };
+DialoguePurpose gFieldDialoguePurpose = DialoguePurpose::RaTour;
+int32_t gFieldDialoguePortraitSlot = -1;
+
+struct PendingReaction {
+    int32_t character = kNoCharacter;
+    int32_t map = -1;
+};
+PendingReaction gPendingReaction;
+uint32_t gBastionReactionDay = 0, gRuneReactionDay = 0;
 constexpr uint32_t kLoadBustupHandler = 14;
 constexpr uint32_t kSpriteUseScreenOffset = 0x10000;
-constexpr float kBastionCenterOffsetX = 108.0f; // Native artwork is centered at x=132 on the 480px canvas.
+constexpr float kCenteredPortraitOffsetX = -2.0f; // Screen-space anchor near x=240, regardless of the native slot.
 constexpr uint32_t kTownMenuStatePointer = 0x09996FB8;
 constexpr uint32_t kPdaStatusScreen = 4, kPdaHistoryButton = 0x200;
+constexpr uint16_t kPdaTopScreen = 3, kPdaReturnScreen = 2;
+constexpr uint32_t kPdaSelectedRow = 10, kPdaTransitionFlags = 176, kPdaTransitionFrame = 177;
+constexpr uint8_t kPdaStatusRow = 1, kPdaTransitionLength = 12;
 bool gAcademicHistoryOpen = false;
 size_t gAcademicSelection = 0;
 
@@ -213,10 +229,10 @@ uint32_t gRankingTextBuffers = 0;
 uint32_t gRankingWindowAddress = 0;
 uint32_t gRankingBlankText = 0;
 uint32_t gSelectedTownMenuTextId = 0;
-uint32_t gRankingReturnFrames = 0;
+bool gRankingOpening = false;
 
 /* the answers the story gets (flow.answer) */
-enum Answer : int32_t { kAnswerTalk = 1, kAnswerMenuA = 2, kAnswerMenuB = 3, kAnswerMenuC = 4, kAnswerMessageA = 5, kAnswerMenu8 = 8, kAnswerMenu9 = 9, kAnswerList = 0x14 };
+enum Answer : int32_t { kAnswerTalk = 1, kAnswerConversation = 2, kAnswerMenuB = 3, kAnswerMenuC = 4, kAnswerMessageA = 5, kAnswerMenu8 = 8, kAnswerMenu9 = 9, kAnswerList = 0x14 };
 constexpr int32_t kAnswerWalkExit = 0, kAnswerMapExit = 1, kAnswerRest = 11, kAnswerTravel = 21;
 
 bool isMessageAnswer(int32_t answer) { return answer == 5 || answer == 4 || answer == 3 || answer == 2; }
@@ -412,7 +428,6 @@ bool openRankingWindow(SwapCtx &x) {
     x.callNid(gu::nid::LayoutWindow, address);
     gRankingWindowAddress = address;
     gRankingCursor = 0;
-    gRankingReturnFrames = 0;
     const unsigned portraits = loadRankingPortraits(x);
     town_rank_trace("[town-rank] RANKING WINDOW OPEN native openAnimation=%u closeAnimation=%u portraits=%u",
                     style.openAnimation, style.closeAnimation, portraits);
@@ -425,6 +440,36 @@ void freeRankingWindow(SwapCtx &x) {
     x.callNid(gu::nid::ClearWindow, gRankingWindowAddress);
     x.callLocal(fn::HeapFree, gRankingWindowAddress);
     gRankingWindowAddress = 0;
+}
+
+void advanceRankingOpening(SwapCtx &x, FieldFlow &state) {
+    const uint32_t menu = datum<uint32_t>(x, kTownMenuStatePointer);
+    if (menu == 0 || x.at<uint16_t>(menu) != kPdaTopScreen ||
+        (x.at<uint8_t>(menu + kPdaTransitionFlags) & 1) == 0) {
+        gRankingOpening = false;
+        freeRankingWindow(x);
+        return;
+    }
+    if (x.at<uint8_t>(menu + kPdaTransitionFrame) < kPdaTransitionLength) {
+        x.callLocal(fn::TownMenuChoice);
+        return;
+    }
+
+    // Let the native transition complete into its Status shell. Retain the
+    // selected Ranking row for the native animation back to the main menu.
+    uint8_t &selection = x.at<uint8_t>(menu + kPdaSelectedRow);
+    const uint8_t previousSelection = selection;
+    selection = (selection & 0xF0u) | kPdaStatusRow;
+    x.callLocal(fn::TownMenuChoice);
+    selection = previousSelection;
+    gRankingOpening = false;
+    if (x.at<uint16_t>(menu) == kPdaStatusScreen) {
+        state.townMenuOpen = 1;
+        state.step = kStepRanking;
+        town_rank_trace("[town-rank] native ranking entrance completed");
+    } else {
+        freeRankingWindow(x);
+    }
 }
 
 uint32_t rankingTextBuffer(uint32_t index) {
@@ -443,6 +488,9 @@ constexpr int32_t kPortraitColumnWidth = 29, kPortraitDisplaySize = 18;
 constexpr int32_t kRankNameX = 99, kRankNameWidth = 89, kRankBadgeX = 190;
 constexpr int32_t kRankBadgeWidth = 38, kRankPointsRight = 252;
 constexpr int32_t kRankingFooterY = 236, kFooterBadgeX = 103, kFooterBadgeWidth = 86;
+constexpr int32_t kRankPointsWidth = kRankPointsRight - (kRankBadgeX + kRankBadgeWidth + 2);
+constexpr int32_t kFooterPointsWidth = kRankPointsRight - (kFooterBadgeX + kFooterBadgeWidth + 2);
+constexpr uint8_t kRankPointsFont = 11, kFooterPointsFont = 10;
 constexpr uint32_t kFooterBadgeFont = 9;
 constexpr uint32_t kNativePdaAtlas = 0x09993618;
 
@@ -464,14 +512,25 @@ struct RankingRowLayout {
     int32_t pointsX;
     int32_t badgeTextX;
     uint8_t nameSize;
+    uint8_t pointsSize;
 };
 RankingRowLayout gRankingRows[kRankingPageSize]{};
 int32_t gRankingFooterPointsX = 0;
 int32_t gRankingFooterBadgeX = 0;
+uint8_t gRankingFooterPointsSize = kFooterPointsFont;
 
 int32_t measureRankingText(SwapCtx &x, uint32_t buffer, uint32_t size) {
     gu::SetFontSize(x, size, size);
     return (gu::TextWidth(x, buffer) + 63) / 64;
+}
+
+int32_t alignRankingPoints(SwapCtx &x, uint32_t buffer, int32_t width, uint8_t &size) {
+    int32_t textWidth = measureRankingText(x, buffer, size);
+    while (textWidth > width && size > 1) {
+        --size;
+        textWidth = measureRankingText(x, buffer, size);
+    }
+    return kRankPointsRight - textWidth;
 }
 
 uint8_t fitRankingName(SwapCtx &x, uint32_t buffer, int32_t width) {
@@ -525,7 +584,8 @@ void refreshRankingPage(SwapCtx &x, uint32_t first) {
         layout.portrait = rankingPortrait(standing.character, female);
         layout.nameSize = fitRankingName(x, rankingTextBuffer(slot + 1), kRankNameWidth);
         layout.badgeTextX = kRankBadgeX + (kRankBadgeWidth - measureRankingText(x, rankingTextBuffer(slot + 2), 8)) / 2;
-        layout.pointsX = kRankPointsRight - measureRankingText(x, rankingTextBuffer(slot + 3), 11);
+        layout.pointsSize = kRankPointsFont;
+        layout.pointsX = alignRankingPoints(x, rankingTextBuffer(slot + 3), kRankPointsWidth, layout.pointsSize);
     }
     setRankingText(x, kRankingHeaderBuffer, "PTS");
     if (!academy_rank::campaign_active()) return;
@@ -550,7 +610,9 @@ void refreshRankingPage(SwapCtx &x, uint32_t first) {
     setRankingText(x, kRankingFooterBuffer + 2, progress);
     gRankingFooterBadgeX = kFooterBadgeX + (kFooterBadgeWidth -
         measureRankingText(x, rankingTextBuffer(kRankingFooterBuffer + 1), kFooterBadgeFont)) / 2;
-    gRankingFooterPointsX = kRankPointsRight - measureRankingText(x, rankingTextBuffer(kRankingFooterBuffer + 2), 10);
+    gRankingFooterPointsSize = kFooterPointsFont;
+    gRankingFooterPointsX = alignRankingPoints(x, rankingTextBuffer(kRankingFooterBuffer + 2),
+                                             kFooterPointsWidth, gRankingFooterPointsSize);
 }
 
 uint32_t rankingNativeColour(uint32_t argb) {
@@ -747,6 +809,12 @@ constexpr uint32_t kNativePdaStatusContent = offsetOf(0x091E0E40);
 constexpr uint32_t kNativePdaTitle = offsetOf(0x091E091C);
 
 void swap_PdaStatusContent(SwapCtx &x) {
+    if (flow(x).active != 0 && flow(x).step == kStepRanking) {
+        // The PDA renders its own frame and title strip. The ranking content
+        // is rendered in the field's ranking pass after the native shell.
+        x.ret(x.arg(0));
+        return;
+    }
     const uint32_t atlas = datum<uint32_t>(x, kNativePdaAtlas);
     if (!isAcademicStatus(x) || atlas == 0) {
         hook_call_original(x.c, x.addr(kNativePdaStatusContent));
@@ -815,9 +883,8 @@ void drawRankingRows(SwapCtx &x) {
     const uint32_t visible = std::min(kRankingPageSize, gRankingRowCount - first);
     const uint32_t selected = window.selection & 0x1Fu;
     const bool campaign = academy_rank::campaign_active();
-    const uint32_t fade = gRankingReturnFrames == 0 ? 255 : (gRankingReturnFrames * 255) / 5;
-    const int32_t slide = gRankingReturnFrames == 0 ? 0 : (int32_t)(5 - gRankingReturnFrames) * 5;
-    const int32_t left = kRankingLeft - slide;
+    constexpr uint32_t fade = 255;
+    constexpr int32_t left = kRankingLeft;
     const uint32_t atlas = datum<uint32_t>(x, kNativePdaAtlas);
 
     const uint32_t oldUiFlag4 = gu::GetUiFlag4(x);
@@ -866,11 +933,11 @@ void drawRankingRows(SwapCtx &x) {
             drawRankingSilhouette(x, list, left + portraitInset, y + 2);
         }
         const IslandStanding &standing = gIslandStandings[first + row];
-        drawRankingBadge(x, list, kRankBadgeX - slide, y + 4, kRankBadgeWidth, kDormBadges[(unsigned)standing.dorm], fade);
+        drawRankingBadge(x, list, kRankBadgeX, y + 4, kRankBadgeWidth, kDormBadges[(unsigned)standing.dorm], fade);
     }
     if (campaign) {
         const unsigned dorm = academy_rank::resides_at_obelisk() ? 2 : academy_rank::resides_at_ra() ? 1 : 0;
-        drawRankingBadge(x, list, kFooterBadgeX - slide, kRankingFooterY + 4, kFooterBadgeWidth, kDormBadges[dorm], fade);
+        drawRankingBadge(x, list, kFooterBadgeX, kRankingFooterY + 4, kFooterBadgeWidth, kDormBadges[dorm], fade);
     }
     list = gu::SetColor(x, list, rankingNativeColour(fadeUiColour(0xFF0B3550u, fade)));
     if (window.firstCell > 0) drawRankingIndicator(x, list, left + 8, 224, false);
@@ -879,28 +946,30 @@ void drawRankingRows(SwapCtx &x) {
     list = gu::EnableState(x, list, gu::kDepthTest);
 
     gu::BeginText(x, list);
-    drawRankingText(x, 40 - slide, 4, 180, 0xFFF4FBFFu, fade, gRankingMenuLabel, 16);
-    drawRankingText(x, 232 - slide, 6, 25, 0xFFF4FBFFu, fade, rankingTextBuffer(kRankingHeaderBuffer), 11);
+    drawRankingText(x, 40, 4, 180, 0xFFF4FBFFu, fade, gRankingMenuLabel, 16);
+    drawRankingText(x, 232, 6, 25, 0xFFF4FBFFu, fade, rankingTextBuffer(kRankingHeaderBuffer), 11);
     for (uint32_t row = 0; row < visible; ++row) {
         const uint32_t slot = row * kRankingRowBuffers;
         const int32_t y = kRankingTop + (int32_t)row * kRankingStride;
         const RankingRowLayout &layout = gRankingRows[row];
         const uint32_t colour = row == selected ? 0xFFF4FBFFu : 0xFF0B2743u;
         const IslandStanding &standing = gIslandStandings[first + row];
-        drawRankingText(x, 76 - slide, y + 4, 22, colour, fade, rankingTextBuffer(slot), 11);
-        drawRankingText(x, kRankNameX - slide, y + 4, kRankNameWidth, colour, fade, rankingTextBuffer(slot + 1), layout.nameSize);
-        drawRankingText(x, layout.badgeTextX - slide, y + 6, kRankBadgeWidth,
+        drawRankingText(x, 76, y + 4, 22, colour, fade, rankingTextBuffer(slot), 11);
+        drawRankingText(x, kRankNameX, y + 4, kRankNameWidth, colour, fade, rankingTextBuffer(slot + 1), layout.nameSize);
+        drawRankingText(x, layout.badgeTextX, y + 6, kRankBadgeWidth,
                         kDormBadges[(unsigned)standing.dorm].text, fade, rankingTextBuffer(slot + 2), 8);
-        drawRankingText(x, layout.pointsX - slide, y + 4, kRankingWidth, colour, fade, rankingTextBuffer(slot + 3), 11);
+        drawRankingText(x, layout.pointsX, y + 4 + (kRankPointsFont - layout.pointsSize) / 2,
+                        kRankPointsWidth, colour, fade, rankingTextBuffer(slot + 3), layout.pointsSize);
     }
     if (campaign) {
         const uint32_t footerText = kRankingFooterBuffer;
         const unsigned dorm = academy_rank::resides_at_obelisk() ? 2 : academy_rank::resides_at_ra() ? 1 : 0;
-        drawRankingText(x, 47 - slide, kRankingFooterY + 5, 55, 0xFF0B2743u, fade, rankingTextBuffer(footerText), 10);
-        drawRankingText(x, gRankingFooterBadgeX - slide, kRankingFooterY + 6, kFooterBadgeWidth,
+        drawRankingText(x, 47, kRankingFooterY + 5, 55, 0xFF0B2743u, fade, rankingTextBuffer(footerText), 10);
+        drawRankingText(x, gRankingFooterBadgeX, kRankingFooterY + 6, kFooterBadgeWidth,
                         kDormBadges[dorm].text, fade, rankingTextBuffer(footerText + 1), kFooterBadgeFont);
-        drawRankingText(x, gRankingFooterPointsX - slide, kRankingFooterY + 5, 78, 0xFF0B2743u,
-                        fade, rankingTextBuffer(footerText + 2), 10);
+        drawRankingText(x, gRankingFooterPointsX,
+                        kRankingFooterY + 5 + (kFooterPointsFont - gRankingFooterPointsSize) / 2,
+                        kFooterPointsWidth, 0xFF0B2743u, fade, rankingTextBuffer(footerText + 2), gRankingFooterPointsSize);
     }
     list = gu::EndText(x);
     gu::SetUiFlag4(x, oldUiFlag4 != 0);
@@ -1015,17 +1084,35 @@ void travelWithinRa(FieldFlow &state, academy_rank::RaDestination destination) {
     state.step = kStepAnswer;
 }
 
+bool prepareFieldDialogue(SwapCtx &x, std::u16string_view line, std::u16string_view speaker) {
+    const uint32_t textBytes = (uint32_t)((line.size() + 1) * sizeof(char16_t));
+    const uint32_t speakerBytes = (uint32_t)((speaker.size() + 1) * sizeof(char16_t));
+    gFieldDialogueText = x.callLocal(fn::HeapAlloc, textBytes + speakerBytes);
+    if (gFieldDialogueText == 0) return false;
+    gFieldDialogueSpeaker = gFieldDialogueText + textBytes;
+    memcpy(x.mem(gFieldDialogueText), line.data(), textBytes - sizeof(char16_t));
+    memcpy(x.mem(gFieldDialogueSpeaker), speaker.data(), speakerBytes - sizeof(char16_t));
+    x.at<char16_t>(gFieldDialogueText + textBytes - sizeof(char16_t)) = 0;
+    x.at<char16_t>(gFieldDialogueSpeaker + speakerBytes - sizeof(char16_t)) = 0;
+    return true;
+}
+
+void openFieldDialogue(SwapCtx &x, FieldFlow &state) {
+    x.callLocal(fn::SetMessageMode, 1);
+    x.callLocal(fn::StartMessage, gFieldDialogueText, gFieldDialogueSpeaker);
+    state.step = kStepFieldDialogue;
+}
+
 void showRaUniformReminder(SwapCtx &x, FieldFlow &state) {
+    gFieldDialoguePurpose = DialoguePurpose::RaTour;
     constexpr char16_t text[] = u"Interaja com o guarda-roupa para vestir\no uniforme do Ra Amarelo.";
-    gRaTourText = x.callLocal(fn::HeapAlloc, sizeof text);
-    if (gRaTourText == 0) {
-        state.step = kStepRaTourClosing;
+    gFieldDialogueText = x.callLocal(fn::HeapAlloc, sizeof text);
+    if (gFieldDialogueText == 0) {
+        state.step = kStepFieldDialogueClosing;
         return;
     }
-    memcpy(x.mem(gRaTourText), text, sizeof text);
-    x.callLocal(fn::SetMessageMode, 1);
-    x.callLocal(fn::StartMessage, gRaTourText, 0);
-    state.step = kStepRaTour;
+    memcpy(x.mem(gFieldDialogueText), text, sizeof text);
+    openFieldDialogue(x, state);
 }
 
 bool startPromotionWelcome(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
@@ -1040,7 +1127,7 @@ bool startPromotionWelcome(SwapCtx &x, FieldFlow &state, uint32_t playerAddress)
     if (obelisk ? map != obelisk_exterior_map(female) : (map != kRaExteriorMap && !is_ra_interior_map(map)))
         return false;
     remember_ra_map(map);
-    gObeliskWelcome = obelisk;
+    gFieldDialoguePurpose = obelisk ? DialoguePurpose::ObeliskWelcome : DialoguePurpose::RaTour;
     if (stop == RaTourStop::UniformReminder) {
         if (map != kRaRoomMap) return false;
         showRaUniformReminder(x, state);
@@ -1060,16 +1147,10 @@ bool startPromotionWelcome(SwapCtx &x, FieldFlow &state, uint32_t playerAddress)
         ? (female ? u"Parab\u00e9ns pela promo\u00e7\u00e3o! Sou Alexis Rhodes.\nEsta \u00e9 a entrada do Obelisco Azul feminino."
                   : u"Sou o professor Vellian Crowler.\nBem-vindo ao Obelisco Azul masculino!")
         : lines[static_cast<unsigned>(stop) - 1];
-    const uint32_t textBytes = (uint32_t)((std::char_traits<char16_t>::length(line) + 1) * sizeof(char16_t));
-    const uint32_t speakerBytes = (uint32_t)((std::char_traits<char16_t>::length(speaker) + 1) * sizeof(char16_t));
-    gRaTourText = x.callLocal(fn::HeapAlloc, textBytes + speakerBytes);
-    if (gRaTourText == 0) {
-        state.step = kStepRaTourClosing;
+    if (!prepareFieldDialogue(x, line, speaker)) {
+        state.step = kStepFieldDialogueClosing;
         return true;
     }
-    memcpy(x.mem(gRaTourText), line, textBytes);
-    gRaTourSpeaker = gRaTourText + textBytes;
-    memcpy(x.mem(gRaTourSpeaker), speaker, speakerBytes);
 
     // Both tables use native asset indices. Alexis's bustup is index 4.
     const uint32_t guide = obelisk ? (female ? duelist::kAlexis : duelist::kCrowler) : duelist::kBastion;
@@ -1080,33 +1161,38 @@ bool startPromotionWelcome(SwapCtx &x, FieldFlow &state, uint32_t playerAddress)
     return true;
 }
 
-void loadRaTourBustup(SwapCtx &x, FieldFlow &state) {
+void loadFieldDialoguePortrait(SwapCtx &x, FieldFlow &state, int32_t slot, uint32_t bustup) {
     GuestStack portrait(x, 32);
     const uint32_t records = portrait.addr() + 2 * sizeof(uint32_t);
-    const uint32_t args[] = {records, 1, gPromotionGuideBustup, (uint32_t)kRaTourPortraitSlot, 0};
+    const uint32_t args[] = {records, 1, bustup, (uint32_t)slot, 0};
+    gFieldDialoguePortraitSlot = slot;
     memcpy(x.mem(portrait.addr()), args, sizeof args);
-    gRaTourPreviousSpeaker = fieldState(x).selected;
-    gRaTourPreviousFade = indicatorHeader(x).fadeEnabled;
+    gFieldDialoguePreviousSpeaker = fieldState(x).selected;
+    gFieldDialoguePreviousFade = indicatorHeader(x).fadeEnabled;
     x.callAddr(handlers(x)[kLoadBustupHandler].start, portrait.addr());
     indicatorHeader(x).fadeEnabled = 1;
-    state.step = kStepRaTourPortraitLoading;
+    state.step = kStepFieldDialoguePortraitLoading;
 }
 
-void finishRaTourDialogue(SwapCtx &x, FieldFlow &state) {
+void finishFieldDialogue(SwapCtx &x, FieldFlow &state) {
     using namespace academy_rank;
-    if (gRaTourSpeaker != 0) {
-        x.callLocal(fn::ClearIndicator, guest(x, kIndicatorObjects) + kRaTourPortraitSlot * sizeof(Indicator));
-        indicatorHeader(x).fadeInRequest[kRaTourPortraitSlot] = 0;
-        indicatorHeader(x).fadeEnabled = gRaTourPreviousFade;
-        fieldState(x).selected = gRaTourPreviousSpeaker;
+    if (gFieldDialoguePortraitSlot >= 0) {
+        x.callLocal(fn::ClearIndicator, guest(x, kIndicatorObjects) + gFieldDialoguePortraitSlot * sizeof(Indicator));
+        indicatorHeader(x).fadeInRequest[gFieldDialoguePortraitSlot] = 0;
+        indicatorHeader(x).fadeEnabled = gFieldDialoguePreviousFade;
+        fieldState(x).selected = gFieldDialoguePreviousSpeaker;
+        gFieldDialoguePortraitSlot = -1;
     }
-    if (gRaTourText != 0) x.callLocal(fn::HeapFree, gRaTourText);
-    gRaTourText = gRaTourSpeaker = 0;
-    restoreRaTourGuide(x);
+    if (gFieldDialogueText != 0) x.callLocal(fn::HeapFree, gFieldDialogueText);
+    gFieldDialogueText = gFieldDialogueSpeaker = 0;
 
-    if (gObeliskWelcome) {
+    if (gFieldDialoguePurpose == DialoguePurpose::Reaction) {
+        state.step = kStepStart;
+        return;
+    }
+    restoreRaTourGuide(x);
+    if (gFieldDialoguePurpose == DialoguePurpose::ObeliskWelcome) {
         finish_obelisk_welcome();
-        gObeliskWelcome = false;
         state.step = kStepStart;
         return;
     }
@@ -1117,6 +1203,108 @@ void finishRaTourDialogue(SwapCtx &x, FieldFlow &state) {
         travelWithinRa(state, destination);
     else
         state.step = kStepStart;
+}
+
+void openCharacterDialogue(SwapCtx &x, FieldFlow &state, uint8_t bustup) {
+    gFieldDialoguePurpose = DialoguePurpose::Reaction;
+    if (bustup != 0) {
+        for (int32_t slot = 0; slot < kIndicatorCount; ++slot) {
+            const Indicator &indicator = indicators(x)[slot];
+            if (indicator.block != 0 || indicator.active != 0) continue;
+            loadFieldDialoguePortrait(x, state, slot, bustup);
+            return;
+        }
+    }
+    openFieldDialogue(x, state);
+}
+
+bool showPartnerGift(SwapCtx &x, FieldFlow &state, const partner_gifts::Gift &gift) {
+    const uint32_t characterName = x.callNid(gu::nid::GetLanguageText, 0, gift.character);
+    const uint32_t cardName = gu::CardName(x, gift.card);
+    if (characterName == 0 || cardName == 0) return false;
+    const bool portuguese = mods_portuguese_active();
+    const bool collectionFull = gu::OwnedCardCopies(x, gift.card) >= gu::kMaxOwnedCardCopies;
+    std::u16string line;
+    if (collectionFull) {
+        line = portuguese ? u"Sua cole\u00e7\u00e3o j\u00e1 tem 99 c\u00f3pias desta carta.\nVolte quando houver espa\u00e7o."
+                          : u"You already own 99 copies of this card.\nCome back when you have room.";
+    } else {
+        line = portuguese ? u"Bom duelo! Quero te dar esta carta.\n" : u"Good duel! I want you to have this card.\n";
+        line += view<char16_t>(x, cardName);
+        line += portuguese ? u"\nAdicionada \u00e0 cole\u00e7\u00e3o." : u"\nAdded to your collection.";
+    }
+    if (!prepareFieldDialogue(x, line, view<char16_t>(x, characterName))) return false;
+    if (!collectionFull) {
+        if (!partner_gifts::claimGift(x, gift)) {
+            x.callLocal(fn::HeapFree, gFieldDialogueText);
+            gFieldDialogueText = gFieldDialogueSpeaker = 0;
+            return false;
+        }
+        gu::PlaySound(x, 25107);
+    }
+    openCharacterDialogue(x, state, gift.portrait);
+    return true;
+}
+
+// The story runs the selected NPC script first, including introductions and events.
+// Remember only confirmed Talk actions and discard them if free movement resumes elsewhere.
+void queueCampaignReaction(SwapCtx &x, const FieldFlow &state) {
+    using namespace academy_rank;
+    const int32_t character = state.lastCharacter;
+    if (!campaign_active() || state.arguments.flag != 0 || ra_tour_stop() != RaTourStop::None) return;
+    const bool hasGift = partner_gifts::pendingGift(x, character) != nullptr;
+    const bool hasReaction = character == duelist::kRune || (character == duelist::kBastion && use_ra_uniform());
+    if (!hasGift && !hasReaction) return;
+
+    SwapCtx storyContext{};
+    if (!swap_module_ctx("libstory", x.c, storyContext) ||
+        storyContext.callLocal(story::fn::FieldStateMode) != 0) return;
+    if (character == duelist::kRune &&
+        storyContext.callLocal(story::fn::ProgressBit, character - duelist::kFirstCharacterId) == 0) return;
+    gPendingReaction = {character, mapScene(x).mapId};
+}
+
+bool showCampaignReaction(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
+    if (gPendingReaction.character == kNoCharacter) return false;
+    if (!academy_rank::campaign_active() || mapScene(x).mapId != gPendingReaction.map || state.arguments.flag != 0) {
+        gPendingReaction = {};
+        return false;
+    }
+    if (playerAddress == 0 || state.playerArrivedPending != 0 || state.argumentsPending != 0 ||
+        state.dialogPending != 0 || fieldFlags(x).drawing == 0 || fieldFlags(x).fadePending != 0 ||
+        fieldFlags(x).worldMapPending != 0 || x.callLocal(fn::MessageVisible) != 0) return false;
+
+    const int32_t character = gPendingReaction.character;
+    gPendingReaction = {};
+    if (state.character != character) return false;
+    SwapCtx storyContext{};
+    if (!swap_module_ctx("libstory", x.c, storyContext) ||
+        storyContext.callLocal(story::fn::FieldStateMode) != 0) return false;
+    if (const auto *gift = partner_gifts::pendingGift(x, character)) {
+        if (showPartnerGift(x, state, *gift)) return true;
+    }
+    if (character != duelist::kBastion && character != duelist::kRune) return false;
+    const uint32_t day = storyContext.callLocal(story::fn::CurrentDayOfYear);
+    const bool bastion = character == duelist::kBastion;
+    uint32_t &lastDay = bastion ? gBastionReactionDay : gRuneReactionDay;
+    if (day == 0 || day == lastDay) return false;
+    if (bastion) {
+        if (!academy_rank::use_ra_uniform()) return false;
+    } else {
+        buildIslandStandings(x);
+        if (gRankingPlayerPosition == 0 || gRankingPlayerPosition > 10) return false;
+    }
+
+    const bool portuguese = mods_portuguese_active();
+    const char16_t *line = bastion
+        ? (portuguese ? u"J\u00e1 se acostumou com o Ra?\nDepois quero ver como seu baralho evoluiu."
+                      : u"Settling in at Ra Yellow?\nI'd like to see how your deck has come along.")
+        : (portuguese ? u"Voc\u00ea j\u00e1 est\u00e1 entre os dez melhores!\nVou ter que caprichar no meu baralho."
+                      : u"You're already in the top ten!\nI'd better work on my deck.");
+    if (!prepareFieldDialogue(x, line, bastion ? u"Bastion Misawa" : u"Rune")) return false;
+    lastDay = day;
+    openCharacterDialogue(x, state, bastion ? 7 : 0);
+    return true;
 }
 
 bool useRaRoomFixture(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
@@ -1136,9 +1324,9 @@ bool useRaRoomFixture(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
     RaDestination destination = takeRaInteriorDoorApproach(map);
     const bool animatedDoors = raInteriorDoorsActive(map);
     if (animatedDoors) {
-        updateRaInteriorDoors(map, position);
+        updateRaInteriorDoors(x, map, position);
     } else if (map == kRaExteriorMap) {
-        updateRaExteriorDoor(position);
+        updateRaExteriorDoor(x, position);
     } else {
         // Older terrain packs still use their fixed door meshes and passage markers.
         for (const auto &portal : kRaPortals) {
@@ -1224,34 +1412,53 @@ void swap_UpdateFlow(SwapCtx &x) {
                     break;
                 }
                 if (startPromotionWelcome(x, state, playerAddress)) break;
-                if (!useRaRoomFixture(x, state, playerAddress))
+                if (showCampaignReaction(x, state, playerAddress)) break;
+                if (useRaRoomFixture(x, state, playerAddress)) break;
+                gHiddenCardText = tryCollectHiddenCard(x, playerAddress);
+                if (gHiddenCardText != 0) {
+                    x.callLocal(fn::SetMessageMode, 1);
+                    x.callLocal(fn::StartMessage, gHiddenCardText, 0);
+                    state.step = kStepHiddenCardMessage;
+                } else {
                     x.callLocal(fn::WalkingStep, flowAddress(x, offsetof(FieldFlow, step)), flowAddress(x, offsetof(FieldFlow, answer)));
+                }
+                break;
+            case kStepHiddenCardMessage:
+                if (x.callLocal(fn::MessageDone) != 0) {
+                    x.callLocal(fn::CloseMessage);
+                    state.step = kStepHiddenCardClosing;
+                }
+                break;
+            case kStepHiddenCardClosing:
+                if (x.callLocal(fn::MessageVisible) == 0) {
+                    x.callLocal(fn::HeapFree, gHiddenCardText);
+                    gHiddenCardText = 0;
+                    state.step = kStepStart;
+                }
                 break;
             case kStepRaTourGuideLoading:
                 // Match the story's order: complete field actors before requesting the bustup.
-                if (raTourGuideReady(x)) loadRaTourBustup(x, state);
+                if (raTourGuideReady(x)) loadFieldDialoguePortrait(x, state, kRaTourPortraitSlot, gPromotionGuideBustup);
                 break;
-            case kStepRaTourPortraitLoading:
+            case kStepFieldDialoguePortraitLoading:
                 if (x.callAddr(handlers(x)[kLoadBustupHandler].isDone, 0) != 0) {
-                    Indicator &portrait = indicators(x)[kRaTourPortraitSlot];
+                    Indicator &portrait = indicators(x)[gFieldDialoguePortraitSlot];
                     portrait.spriteFlags |= kSpriteUseScreenOffset;
                     portrait.spriteFlags2 |= kSpriteUseScreenOffset;
-                    portrait.spriteOffsetX += kBastionCenterOffsetX;
-                    portrait.spriteOffsetX2 += kBastionCenterOffsetX;
-                    fieldState(x).selected = kRaTourPortraitSlot;
-                    x.callLocal(fn::SetMessageMode, 1);
-                    x.callLocal(fn::StartMessage, gRaTourText, gRaTourSpeaker);
-                    state.step = kStepRaTour;
+                    portrait.spriteOffsetX = kCenteredPortraitOffsetX;
+                    portrait.spriteOffsetX2 = kCenteredPortraitOffsetX;
+                    fieldState(x).selected = gFieldDialoguePortraitSlot;
+                    openFieldDialogue(x, state);
                 }
                 break;
-            case kStepRaTour:
+            case kStepFieldDialogue:
                 if (x.callLocal(fn::MessageDone) != 0) {
                     x.callLocal(fn::CloseMessage);
-                    state.step = kStepRaTourClosing;
+                    state.step = kStepFieldDialogueClosing;
                 }
                 break;
-            case kStepRaTourClosing:
-                if (x.callLocal(fn::MessageVisible) == 0) finishRaTourDialogue(x, state);
+            case kStepFieldDialogueClosing:
+                if (x.callLocal(fn::MessageVisible) == 0) finishFieldDialogue(x, state);
                 break;
             case kStepPromotionAsk: {
                 constexpr uint32_t capacity = 128;
@@ -1320,6 +1527,7 @@ void swap_UpdateFlow(SwapCtx &x) {
                 x.callLocal(fn::HeapFree, gRestQuestion);
                 gRestQuestion = 0;
                 if (reply == 2) {
+                    academy_rank::set_ra_destination(academy_rank::RaDestination::RoomBed);
                     state.answer = kAnswerRest;
                     state.step = kStepAnswer;
                 } else state.step = kStepStart;
@@ -1389,6 +1597,10 @@ void swap_UpdateFlow(SwapCtx &x) {
             case kStepMenuWait: {
                 state.townMenuOpen = 0;
                 if (x.callLocal(fn::TownMenuReady) != 0) {
+                    if (gRankingOpening) {
+                        advanceRankingOpening(x, state);
+                        break;
+                    }
                     static const bool trace = getenv("TF_TOWN_MENU_TRACE") != nullptr;
                     static unsigned choiceTraceCount;
                     const uint32_t cursorBefore = townMenuCursorIndex(x);
@@ -1404,7 +1616,11 @@ void swap_UpdateFlow(SwapCtx &x) {
                                         cursorBefore, selectedTextId);
                         gSelectedTownMenuTextId = 0;
                         gRankingCursor = 0;
-                        if (openRankingWindow(x)) state.step = kStepRanking;
+                        if (openRankingWindow(x)) {
+                            gRankingOpening = true;
+                            // Start the same top-row confirmation animation as Status.
+                            x.callLocal(fn::TownMenuChoice);
+                        }
                         break;
                     }
                     if (trace && confirmPressed && selectedTextId != 55) {
@@ -1444,7 +1660,7 @@ void swap_UpdateFlow(SwapCtx &x) {
                 const uint32_t repeating = view<uint32_t>(x, pad)[3];
                 const uint32_t cancelMask = x.callNid(ehsys::nid::GetButtonMask, 1) & 0xFFFFu;
                 const uint32_t confirmMask = x.callNid(ehsys::nid::GetButtonMask, 0) & 0xFFFFu;
-                if (gRankingReturnFrames == 0 && (pressed & confirmMask) != 0 &&
+                if ((pressed & confirmMask) != 0 &&
                     promotionAvailableToTravel(x) != academy_rank::Promotion::None) {
                     freeRankingWindow(x);
                     x.callLocal(fn::TownMenuClose);
@@ -1453,22 +1669,18 @@ void swap_UpdateFlow(SwapCtx &x) {
                     state.step = kStepPromotionAsk;
                     break;
                 }
-                if ((pressed & cancelMask) != 0 || (repeating & cancelMask) != 0) {
-                    town_rank_trace("[town-rank] RANKING CLOSE requested by Circle pressed=%08x repeating=%08x mask=%08x",
-                                    pressed, repeating, cancelMask);
-                    /* Give the ranking rows the same short five-frame exit
-                       beat before handing control back to the native PDA. */
-                    if (gRankingReturnFrames == 0) gRankingReturnFrames = 5;
-                    break;
-                }
-                if (gRankingReturnFrames != 0) {
-                    --gRankingReturnFrames;
-                    if (gRankingReturnFrames != 0) break;
-                    freeRankingWindow(x);
-                    gSelectedTownMenuTextId = 0;
-                    gRankingCursor = 0;
-                    state.townMenuOpen = 1;
-                    state.step = kStepMenu;
+                if ((pressed & cancelMask) != 0) {
+                    // Status' native cancel handler restores the top menu with
+                    // its own animation, including the previous selected row.
+                    x.callLocal(fn::TownMenuChoice);
+                    if (townMenuCursorIndex(x) == kPdaReturnScreen) {
+                        freeRankingWindow(x);
+                        gSelectedTownMenuTextId = 0;
+                        gRankingCursor = 0;
+                        state.townMenuOpen = 0;
+                        state.step = kStepMenuWait;
+                        town_rank_trace("[town-rank] native ranking return started");
+                    }
                     break;
                 }
                 boot::WindowBlock &window = x.at<boot::WindowBlock>(gRankingWindowAddress);
@@ -1534,6 +1746,7 @@ void swap_UpdateFlow(SwapCtx &x) {
                 break;
             }
             case kStepAnswer:
+                if (state.answer == kAnswerConversation) queueCampaignReaction(x, state);
                 if (isMessageAnswer(state.answer)) {
                     x.callLocal(fn::EndTalk, (uint32_t)state.lastCharacter, playerAddress);
                     state.active = 0;
@@ -1569,7 +1782,10 @@ void swap_UpdateFlowB(SwapCtx &x) {
     if (state.step != kStepWalking) x.callLocal(fn::SetPlayerControl, 0);
     if (!raDoorEntryActive(x)) x.callLocal(fn::UpdatePlayer);
     x.callLocal(fn::UpdateFollower);
-    const bool noCharacter = state.active == 0 || state.character == kNoCharacter || x.callLocal(fn::CharacterShown) == 2 ||
+    const bool showingDialogue = state.step == kStepFieldDialogue || state.step == kStepFieldDialogueClosing ||
+                                state.step == kStepFieldDialoguePortraitLoading;
+    const bool noCharacter = state.active == 0 || state.character == kNoCharacter || state.step == kStepRanking ||
+                             showingDialogue || x.callLocal(fn::CharacterShown) == 2 ||
                              state.step == kStepShopWait || state.step == kStepCallAWait || state.step == kStepCallBWait || state.step == kStepPanelWait;
     if (noCharacter) {
         x.callLocal(fn::HideHudPart);
@@ -1754,6 +1970,28 @@ void swap_DrawFlow(SwapCtx &x) {
 SwapReg reg_DrawFlow({"libfield.DrawFlow", MODULE, offsetOf(0x091D1544), swap_DrawFlow});
 
 }  // namespace
+
+void field::forgetRankingUiResources() {
+    // All of these addresses belonged to the unloaded field's heap.
+    // The next PDA instance must allocate from its new heap.
+    gRankingMenuLabel = 0;
+    gRankingTextBuffers = 0;
+    gRankingWindowAddress = 0;
+    gRankingBlankText = 0;
+    gRankingCursor = 0;
+    gRankingOpening = false;
+    gRankingRowCount = 0;
+    gRankingPlayerPosition = 0;
+    gRankTextFirst = UINT32_MAX;
+    gSelectedTownMenuTextId = 0;
+    gAcademicHistoryOpen = false;
+    gHiddenCardText = 0;
+    gFieldDialogueText = gFieldDialogueSpeaker = 0;
+    gFieldDialoguePortraitSlot = -1;
+    gPendingReaction = {};
+    gBastionReactionDay = gRuneReactionDay = 0;
+    forgetRankingPortraitStorage();
+}
 
 bool field_draw_ranking_row_if_active(SwapCtx &x, uint32_t &list, uint32_t row, int32_t px, int32_t py) {
     (void)x; (void)list; (void)row; (void)px; (void)py;

@@ -39,6 +39,99 @@ static_assert(sizeof(ResourceEntry) == 0x28, "ResourceEntry layout");
 constexpr uint32_t kResourceTable = 0x091FD5F8;
 constexpr int32_t kResourceCount = 9;
 
+uint32_t archiveWord(const uint8_t *bytes) {
+    uint32_t value;
+    memcpy(&value, bytes, sizeof value);
+    return value;
+}
+
+// The PDA's indexed atlas contains three 30x24 frames for each menu icon.
+// Replace only the End Game frames before the engine registers the texture.
+bool replaceRankingIcon(uint8_t *archive, uint32_t bytes) {
+    constexpr char member[] = "pda_pack01.gim";
+    constexpr uint32_t gimSize = 132304, paletteOffset = 128, imageOffset = 1232;
+    constexpr int width = 512, height = 256;
+    constexpr int sourceX = 173, sourceY = 69, sourceW = 12, sourceH = 11;
+    constexpr int iconX = 366, iconY = 120, iconW = 30, iconH = 24;
+    if (bytes < 16 || memcmp(archive, "EHP\x03", 4) != 0) return false;
+    const uint32_t size = archiveWord(archive + 4), count = archiveWord(archive + 12);
+    if (size < 16 || size > bytes || count > (size - 16) / 8) return false;
+
+    uint8_t *gim = nullptr;
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t *entry = archive + 16 + i * 8;
+        const uint32_t nameAt = archiveWord(entry), dataAt = archiveWord(entry + 4);
+        if (nameAt > size || size - nameAt < sizeof member + 4 ||
+            memcmp(archive + nameAt, member, sizeof member) != 0) continue;
+        const uint32_t dataSize = archiveWord(archive + nameAt + sizeof member);
+        if (dataSize != gimSize || dataAt > size || size - dataAt < dataSize) return false;
+        gim = archive + dataAt;
+        break;
+    }
+
+    // Known 8-bit, 16x8-swizzled GIM layout used by the English, German and
+    // Italian atlases. A different format is left to the game's own loader.
+    constexpr uint16_t imageLayout[] = {5, 1, width, height, 8, 16};
+    constexpr uint16_t paletteLayout[] = {3, 0, 256, 1, 32, 16};
+    if (gim == nullptr || memcmp(gim, "MIG.00.1PSP", 11) != 0 ||
+        archiveWord(gim + 48) != 5 || archiveWord(gim + 52) != 1104 ||
+        archiveWord(gim + 60) != 16 || memcmp(gim + 68, paletteLayout, sizeof paletteLayout) != 0 ||
+        archiveWord(gim + 112) != 64 ||
+        archiveWord(gim + 1152) != 4 || archiveWord(gim + 1164) != 16 ||
+        memcmp(gim + 1172, imageLayout, sizeof imageLayout) != 0 || archiveWord(gim + 1216) != 64 ||
+        gim[paletteOffset + 3] != 0) return false;
+
+    const uint8_t *palette = gim + paletteOffset;
+    uint8_t *pixels = gim + imageOffset;
+    const auto pixel = [pixels](int x, int y) -> uint8_t & {
+        const int block = (y / 8) * (width / 16) + x / 16;
+        return pixels[block * 128 + (y % 8) * 16 + x % 16];
+    };
+
+    // Reuse the trophy from the Status win counter, with its own gold shades
+    // and a transparent silhouette instead of the counter's blue backing.
+    uint8_t trophy[sourceH][sourceW]{};
+    bool gold[sourceH][sourceW]{};
+    const uint8_t outline = pixel(176, 69);
+    unsigned goldPixels = 0;
+    for (int y = 0; y < sourceH; ++y) {
+        for (int x = 0; x < sourceW; ++x) {
+            const uint8_t index = pixel(sourceX + x, sourceY + y);
+            const uint8_t *colour = palette + 4 * index;
+            gold[y][x] = colour[3] >= 200 &&
+                ((colour[0] >= 85 && colour[0] > colour[2] + 25 && colour[1] > colour[2] + 12) ||
+                 (colour[0] >= 190 && colour[1] >= 190 && colour[2] >= 120));
+            if (gold[y][x]) {
+                trophy[y][x] = index;
+                ++goldPixels;
+            }
+        }
+    }
+    if (goldPixels < 35 || palette[4 * outline + 3] != 255) return false;
+    for (int y = 0; y < sourceH; ++y) {
+        for (int x = 0; x < sourceW; ++x) {
+            if (gold[y][x]) continue;
+            const bool adjacent = (x > 0 && gold[y][x - 1]) || (x + 1 < sourceW && gold[y][x + 1]) ||
+                                  (y > 0 && gold[y - 1][x]) || (y + 1 < sourceH && gold[y + 1][x]);
+            if (adjacent) trophy[y][x] = outline;
+        }
+    }
+
+    // Nearest-neighbour scaling keeps the original pixel art. The three
+    // native selected-icon frames raise and lower the trophy by two pixels.
+    constexpr int frameY[] = {1, 0, 2};
+    for (int frame = 0; frame < 3; ++frame) {
+        const int left = iconX + frame * iconW;
+        for (int y = 0; y < iconH; ++y)
+            for (int x = 0; x < iconW; ++x)
+                pixel(left + x, iconY + y) = 0;
+        for (int y = 0; y < sourceH * 2; ++y)
+            for (int x = 0; x < sourceW * 2; ++x)
+                pixel(left + (iconW - sourceW * 2) / 2 + x, iconY + frameY[frame] + y) = trophy[y / 2][x / 2];
+    }
+    return true;
+}
+
 /* The field loader reads GIMs through EHSys FileSize/ReadFileAsync, not sceIoOpen.
  * Swap the protagonist's source name here, before either operation sees it. */
 void selectPlayerSprite(SwapCtx &x, uint32_t pathAddress) {
@@ -214,7 +307,14 @@ void swap_OnFileRead(SwapCtx &x) {
     LoaderState &state = loader(x);
     const uint32_t jobAddress = state.queueHead;
     if ((int32_t)x.arg(1) < 1) { x.ret(0); return; }
-    if (x.arg(0) != 0) x.callNid(ehsys::nid::RegisterArchive, 0, x.arg(0));
+    if (x.arg(0) != 0) {
+        const LoadJob &job = *view<LoadJob>(x, jobAddress);
+        if (job.kind == 0 && job.target == guest(x, kResourceTable)) {
+            if (replaceRankingIcon(x.mem(x.arg(0)), x.arg(1)))
+                fprintf(stderr, "[town-rank] native trophy frames loaded\n");
+        }
+        x.callNid(ehsys::nid::RegisterArchive, 0, x.arg(0));
+    }
     view<LoadJob>(x, jobAddress)->state++;
     state.reading = 0;
     x.ret(1);

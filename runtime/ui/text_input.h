@@ -19,8 +19,8 @@ bool text_input_in_game(void);            /* a box drawn by the game is open (th
 /* The text being typed and whether the caret is lit this instant; false when no in-game box is open. */
 bool text_input_live(std::wstring *text, bool *caretLit, std::wstring *description, int *maxLength);
 int text_input_take_horizontal();           /* -1 / +1 for a left/right arrow pressed in the in-game name box */
-void text_input_set_choice_mode(bool on);   /* capture arrows and Enter for the in-game gender selector */
-int text_input_take_choice_key();           /* -1 left, +1 right, 2 confirm */
+void text_input_set_choice_mode(bool on);   /* capture the character selector's keys */
+int text_input_take_choice_key();           /* -1 left, +1 right, 2 confirm, 3 cancel */
 void text_input_finish(bool confirmed);   /* the pad's confirm / cancel buttons end the in-game box too */
 /* WM_KEYDOWN (0x100) / WM_CHAR (0x102) from the game window; true = used by the box. */
 bool text_input_key(unsigned message, unsigned long long wparam);

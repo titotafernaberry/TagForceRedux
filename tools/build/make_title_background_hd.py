@@ -25,7 +25,7 @@ def encode_rgba_texture(image):
             + pack("<4I", 3, len(picture) + 16, 16, 16) + picture)
 
 
-def background_tiles(source):
+def background_tiles(source, prefix="tf_jaden_hd", encode=encode_rgba_texture):
     with Image.open(source) as image:
         background = image.convert("RGBA").resize((2 * TILE_WIDTH, 2 * TILE_HEIGHT), Image.Resampling.LANCZOS)
 
@@ -44,7 +44,7 @@ def background_tiles(source):
         tile = padded.crop((x, y, x + TILE_WIDTH + 2, y + TILE_HEIGHT + 2))
         texture = Image.new("RGBA", (TEXTURE_SIZE, TEXTURE_SIZE), (0, 0, 0, 255))
         texture.paste(tile)
-        yield f"tf_jaden_hd{index}.gim", encode_rgba_texture(texture)
+        yield f"{prefix}{index}.gim", encode(texture)
 
 
 def main():

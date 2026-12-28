@@ -61,3 +61,7 @@ illum 1
 newmtl yellow_edge
 Kd 0.6510 0.5176 0.2588
 illum 1
+
+newmtl lounge_wood_dark
+Kd 0.4627 0.2863 0.1922
+illum 1

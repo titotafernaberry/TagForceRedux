@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -24,16 +26,44 @@ std::wstring code_dir(const std::string &id) { return exe_dir() + L"gen\\" + (is
 
 /* the stamp ties the generated code to the translator that wrote it (tools/translator_version.txt) and to the game version */
 static std::string stamp_want(const std::string &id) { return read_text(exe_dir() + L"tools\\translator_version.txt") + "|" + (id.empty() ? "ULES-00600" : id); }
+static std::wstring module_table(const std::string &id) {
+    return exe_dir() + L"tools\\translator\\" + (is_eu(id) ? L"modules.tsv" : L"modules_" + compact_id(id) + L".tsv");
+}
+
+// Repeated module rows generate a separate C variant for each fixed address.
+// An existing installation must pick up new variants even if the release version is unchanged.
+static bool modules_ready(const std::string &id, const std::wstring &dir) {
+    std::istringstream table(read_text(module_table(id)));
+    std::istringstream generated(read_text(dir + L"modulos.tsv"));
+    std::set<std::string> seen;
+    std::string line;
+    while (std::getline(table, line)) {
+        if (line.empty() || line[0] == '#' || line == "\r") continue;
+        std::istringstream row(line);
+        std::string name, base, path;
+        if (!(row >> name >> base >> path)) return false;
+        if (!seen.insert(name).second) {
+            char suffix[10];
+            snprintf(suffix, sizeof suffix, "_%08x", (unsigned)strtoul(base.c_str(), nullptr, 16));
+            name += suffix;
+        }
+        std::string actual;
+        if (!std::getline(generated, actual)) return false;
+        if (!actual.empty() && actual.back() == '\r') actual.pop_back();
+        if (actual != name + "\t" + path || !file_exists(dir + to_wide(name) + L".c")) return false;
+    }
+    return !seen.empty() && !std::getline(generated, line);
+}
 bool code_ready(const std::string &id) {
     std::wstring d = code_dir(id);
-    return file_exists(d + L"modulos.tsv") && read_text(d + L"translated.stamp") == stamp_want(id);
+    return read_text(d + L"translated.stamp") == stamp_want(id) && modules_ready(id, d);
 }
 
 bool code_prepare(const std::string &id, const std::wstring &data, void (*cb)(double, const wchar_t *, void *), void *ctx, std::wstring *err) {
     auto fail = [&](const std::wstring &m) { if (err) *err = m; fprintf(stderr, "[prepare] %ls\n", m.c_str()); return false; };
     std::wstring tools = exe_dir() + L"tools\\", py = tools + L"python\\python.exe", tr = tools + L"translator\\", script = tr + L"build_modules.py";
     if (!file_exists(py) || !file_exists(script)) return fail(L"The translator is missing (tools\\python, tools\\translator\\build_modules.py): extract the whole release zip.");
-    std::wstring tsv = tr + (is_eu(id) ? L"modules.tsv" : L"modules_" + compact_id(id) + L".tsv");
+    std::wstring tsv = module_table(id);
     if (!file_exists(tsv)) return fail(L"This game version (" + to_wide(id) + L") is not supported by this release yet.");
     int total = 0;
     { std::string t = read_text(tsv); size_t p = 0; while (p < t.size()) { size_t e = t.find('\n', p); if (e == std::string::npos) e = t.size(); if (e > p && t[p] != '#') total++; p = e + 1; } }

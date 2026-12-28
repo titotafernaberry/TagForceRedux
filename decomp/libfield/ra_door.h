@@ -1,12 +1,32 @@
 #pragma once
 
-#include <stdint.h>
+#include "field_data.h"
 
 struct SwapCtx;
 
 namespace field {
 
-struct Vec3;
+enum class RaDoorStyle { Wood, Entrance, Window, DoubleYellow };
+
+struct RaDoorVertex {
+    float u, v;
+    uint32_t colour;
+    Vec3 point;
+};
+static_assert(sizeof(RaDoorVertex) == 24);
+
+struct RaDoorLeaf {
+    Vec3 hinge;
+    float width, height;
+    bool normalX;
+    int8_t outward, side;
+    RaDoorStyle style;
+};
+
+inline constexpr uint32_t kRaDoorLeafVertices = 32 * 6;
+inline constexpr float kRaHallDoorWidth = 1.22f, kRaHallDoorHeight = 1.584f;
+
+void emitRaDoorLeaf(RaDoorVertex *&out, const RaDoorLeaf &leaf, float angle);
 
 // World coordinates on the landing between the corner and the window.
 constexpr float kRaDoorCenterX = 5.27f;
@@ -21,7 +41,8 @@ void startRaDoorEntry();
 bool raDoorEntryActive(SwapCtx &x);
 bool advanceRaDoorEntry(SwapCtx &x, uint32_t player);
 void showRaDoorExit();
-void updateRaExteriorDoor(const Vec3 &position);
+void playRaDoorSound(SwapCtx &x, bool opening);
+void updateRaExteriorDoor(SwapCtx &x, const Vec3 &position);
 uint32_t drawRaDoor(SwapCtx &x, uint32_t list);
 
 } // namespace field

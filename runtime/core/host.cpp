@@ -1,6 +1,7 @@
 /* Host: memoria virtual, despacho de chamadas por endereco, modulos carregados e ligacao dos imports. */
 #include "hle.h"
 #include "hooks.h"
+#include "../../decomp/libfield/ranking_portraits.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -97,6 +98,7 @@ void host_module_add(const GenModule *m) {
     }
 }
 void host_module_remove(const GenModule *m) {
+    if (m->name && !strcmp(m->name, "libfield")) field::forgetRankingUiResources();
     g_modules.erase(std::remove(g_modules.begin(), g_modules.end(), m), g_modules.end());
     for (unsigned i = 0; i < m->nimps; i++) { g_imports.erase(m->imps[i].stub); g_bound.erase(m->imps[i].stub); }
     g_fn_cache.clear();

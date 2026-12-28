@@ -77,6 +77,7 @@ bool text_input_key(unsigned m, unsigned long long w) {
             if (w == VK_LEFT) g_choice_key = -1;
             else if (w == VK_RIGHT) g_choice_key = 1;
             else if (w == VK_RETURN) g_choice_key = 2;
+            else if (w == VK_ESCAPE) g_choice_key = 3;
             return true;
         }
         return m == WM_CHAR;

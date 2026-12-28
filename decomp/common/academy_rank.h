@@ -6,8 +6,8 @@ struct SwapCtx;
 
 namespace academy_rank {
 
-constexpr uint32_t kRaThreshold = 100;
-constexpr uint32_t kObeliskThreshold = 300, kObeliskMinCorrect = 4, kExamQuestions = 5;
+constexpr uint32_t kRaThreshold = 300;
+constexpr uint32_t kObeliskThreshold = 1000, kObeliskMinCorrect = 4, kExamQuestions = 5;
 struct ExamDate { int32_t month, day; };
 constexpr ExamDate kWrittenExamDates[] = {{5, 17}, {6, 6}, {7, 6}};
 constexpr size_t kWrittenExamCount = sizeof kWrittenExamDates / sizeof kWrittenExamDates[0];
@@ -19,7 +19,7 @@ void return_to_title();
 enum class Dormitory : uint8_t { Slifer, Ra, Obelisk, Unassigned };
 enum class Promotion : uint8_t { None, Ra, Obelisk };
 Dormitory duelist_dormitory(SwapCtx &x, uint16_t character);
-void record_duel(int outcome, Dormitory opponent);
+void record_duel(SwapCtx &x, int outcome, uint16_t first_opponent, uint16_t second_opponent = 0);
 void record_written_exam(uint32_t correct, size_t exam = kWrittenExamCount);
 int written_exam_score(size_t exam);
 int best_written_exam();
@@ -65,13 +65,14 @@ constexpr int32_t kRaBedX = 4, kRaBedZ = 6;
 constexpr int32_t kRaBedFirstZ = 5, kRaBedLastZ = 8;
 enum class RaDestination {
     Exterior, Room, Door, HallEntry, HallBedroom, HallDining, Dining, LoungeFromOutside, LoungeFromHall,
-    RoomWardrobe,
+    RoomWardrobe, RoomBed,
 };
 
 constexpr int32_t ra_destination_map(RaDestination destination) {
     switch (destination) {
     case RaDestination::Room:
-    case RaDestination::RoomWardrobe: return kRaRoomMap;
+    case RaDestination::RoomWardrobe:
+    case RaDestination::RoomBed: return kRaRoomMap;
     case RaDestination::HallEntry:
     case RaDestination::HallBedroom:
     case RaDestination::HallDining: return kRaHallMap;

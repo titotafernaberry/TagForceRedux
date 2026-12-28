@@ -149,7 +149,6 @@ static void swap_RunScreen(SwapCtx &x) {
     GuestStack frame(x, 32);
     const uint32_t slot = frame.addr() + 28;   /* the command list value lives here, its address is passed to PollLoad */
     uint32_t list = x.callNid(nid::BeginList, 0, 0);
-    if (nameGenderChoiceActive()) list = x.callNid(nid::SetClearColor, list, 0xFF000000u);
     list = x.callNid(nid::Clear, list, 23);
     list = x.callLocal(fn::SetupDrawState, list, 0);
     list = x.callNid(nid::SetBlendColor, list, 0xFFFFFFFFu);
@@ -157,14 +156,16 @@ static void swap_RunScreen(SwapCtx &x) {
     x.callNid(nid::SetUiFlag4, 1);
 
     const int16_t code = state(x).publishedScreen;
-    if (code == 4) x.callLocal(fn::LeaveLogoScreen);
-    else if (const uint32_t function = screenFunction(code)) list = x.callLocal(function, list);
+    bool drewCreation = false;
+    if (code == kScreenTitle) list = drawCharacterCreation(x, list, drewCreation);
+    if (!drewCreation) {
+        if (code == 4) x.callLocal(fn::LeaveLogoScreen);
+        else if (const uint32_t function = screenFunction(code)) list = x.callLocal(function, list);
+    }
     x.at<uint32_t>(slot) = list;
 
     if (x.callNid(nid::DrawFade, slot) == 1 && s.phase == 1) s.phase = 2;
     x.callNid(nid::EndList, x.at<uint32_t>(slot));
-
-    updateGenderChoiceOverlay();
 
     /* some screens tell the flow to move on once their step is reached */
     auto arg0 = [&] { return state(x).arg0; };   /* read when tested: advancing can change them */

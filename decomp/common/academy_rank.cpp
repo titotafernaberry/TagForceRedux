@@ -16,6 +16,14 @@ namespace {
 
 constexpr char kMagic[8] = "TFRANK1";
 constexpr wchar_t kFile[] = L"ms0/TagForceRecomp/ULES006000001_RANK.BIN";
+constexpr uint32_t kWinPoints[] = {10, 15, 20, 10};
+constexpr uint32_t kDrawPoints = 3;
+// Both axes use Slifer, Ra, Obelisk. Rows are the player's current dormitory.
+constexpr uint32_t kLossPoints[3][3] = {
+    {10,  6,  3},
+    {15, 10,  6},
+    {22, 15, 10},
+};
 struct RankFile {
     char magic[8];
     uint32_t points;
@@ -213,21 +221,38 @@ Dormitory duelist_dormitory(SwapCtx &x, uint16_t character) {
     }
 }
 
-void record_duel(int outcome, Dormitory opponent) {
-    constexpr uint32_t winSlifer = 10, winRa = 15, winObelisk = 20, draw = 3;
-    const uint32_t win = opponent == Dormitory::Obelisk ? winObelisk
-                       : opponent == Dormitory::Ra ? winRa : winSlifer;
-    const uint32_t reward = outcome == 1 ? win : outcome == 3 ? draw : 0;
-    if (!active || reward == 0) return;
+static Dormitory opponent_loss_tier(uint16_t character, Dormitory dormitory) {
+    using namespace duelist;
+    if (character >= kFirstCharacterId && character < kFirstCharacterId + kMainDuelists)
+        return Dormitory::Obelisk;
+    return dormitory == Dormitory::Unassigned ? Dormitory::Ra : dormitory;
+}
+
+void record_duel(SwapCtx &x, int outcome, uint16_t first_opponent, uint16_t second_opponent) {
+    if (!active || outcome < 1 || outcome > 3) return;
     RankFile update = rank;
-    const uint32_t maximum = std::numeric_limits<uint32_t>::max();
-    if (update.points > maximum - reward) return;
-    update.points += reward;
-    if (save(update)) {
-        rank = update;
-        fprintf(stderr, "[academy] duel outcome=%d dorm=%u award=%u points=%u\n",
-                outcome, (unsigned)opponent, reward, rank.points);
+    const Dormitory player = resides_at_obelisk() ? Dormitory::Obelisk
+                           : resides_at_ra() ? Dormitory::Ra : Dormitory::Slifer;
+    const Dormitory first = duelist_dormitory(x, first_opponent);
+    const Dormitory second = second_opponent ? duelist_dormitory(x, second_opponent) : Dormitory::Unassigned;
+    int delta = 0;
+    if (outcome == 2) {
+        auto opponent = opponent_loss_tier(first_opponent, first);
+        if (second_opponent) opponent = std::max(opponent, opponent_loss_tier(second_opponent, second));
+        const uint32_t penalty = std::min(update.points, kLossPoints[(unsigned)player][(unsigned)opponent]);
+        update.points -= penalty;
+        delta = -(int)penalty;
+    } else {
+        const uint32_t reward = outcome == 3 ? kDrawPoints
+                              : std::max(kWinPoints[(unsigned)first], kWinPoints[(unsigned)second]);
+        if (update.points > std::numeric_limits<uint32_t>::max() - reward) return;
+        update.points += reward;
+        delta = (int)reward;
     }
+    if (delta != 0 && !save(update)) return;
+    rank = update;
+    fprintf(stderr, "[academy] duel outcome=%d player_dorm=%u opponents=%u,%u delta=%+d points=%u\n",
+            outcome, (unsigned)player, (unsigned)first_opponent, (unsigned)second_opponent, delta, rank.points);
 }
 
 void mark_introduction_seen() {

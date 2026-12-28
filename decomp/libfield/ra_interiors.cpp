@@ -82,77 +82,14 @@ uint32_t wardrobeTextures[2]{};
 float doorHeightScale = 1.0f;
 RaDestination requested = RaDestination::Exterior;
 
-struct DoorVertex {
-    float u, v;
-    uint32_t colour;
-    Vec3 point;
-};
-static_assert(sizeof(DoorVertex) == 24);
-
-constexpr uint32_t colour(uint8_t r, uint8_t g, uint8_t b) {
-    return 0xff000000u | (uint32_t)b << 16 | (uint32_t)g << 8 | r;
-}
-
-void emitDoorLeaf(DoorVertex *&out, const RaPortal &portal, float hinge, int side, float width, float fraction) {
-    const float angle = 1.68f * fraction * fraction * (3.0f - 2.0f * fraction);
-    const float sine = std::sin(angle), cosine = std::cos(angle);
-    const bool yellow = portal.style == RaDoorStyle::DoubleYellow;
-    const bool glazed = portal.style != RaDoorStyle::Wood;
-    const float height = portal.height * doorHeightScale;
-    const uint32_t edge = yellow ? colour(112, 79, 29) : colour(76, 45, 28);
-    const uint32_t main = yellow ? colour(219, 160, 53) : colour(146, 95, 60);
-    const uint32_t bevel = yellow ? colour(245, 188, 79) : colour(188, 134, 86);
-    const uint32_t inset = yellow ? colour(204, 143, 52) : colour(125, 77, 48);
-    const auto vertex = [&](float across, float y, float depth, uint32_t tint) {
-        const float normal = portal.plane + portal.outward * (depth * cosine - across * sine);
-        const float tangent = hinge + side * (across * cosine + depth * sine);
-        return DoorVertex{across / .56f, y / 1.48f, tint,
-                          portal.normalX ? Vec3{normal, y, tangent} : Vec3{tangent, y, normal}};
-    };
-    const auto quad = [&](const DoorVertex &a, const DoorVertex &b, const DoorVertex &c, const DoorVertex &d) {
-        *out++ = a; *out++ = b; *out++ = c;
-        *out++ = a; *out++ = c; *out++ = d;
-    };
-    const auto rectangle = [&](float left, float bottom, float right, float top, float depth, uint32_t tint) {
-        quad(vertex(left, bottom, depth, tint), vertex(right, bottom, depth, tint),
-             vertex(right, top, depth, tint), vertex(left, top, depth, tint));
-    };
-    constexpr float thickness = .031f;
-    const float bottom = .031f * doorHeightScale;
-    for (float l : {0.0f, width}) {
-        quad(vertex(l, bottom, -thickness, edge), vertex(l, bottom, thickness, edge),
-             vertex(l, height, thickness, edge), vertex(l, height, -thickness, edge));
-    }
-    quad(vertex(0, height, -thickness, bevel), vertex(width, height, -thickness, bevel),
-         vertex(width, height, thickness, bevel), vertex(0, height, thickness, bevel));
-
-    for (float face : {-1.0f, 1.0f}) {
-        rectangle(0, bottom, width, height, face * thickness, main);
-        const float border = std::min(.096f, width * .17f);
-        rectangle(border, .15f * height, width - border, .90f * height, face * .036f, bevel);
-        rectangle(border + .022f, .168f * height, width - border - .022f, .883f * height, face * .042f, inset);
-        if (glazed) {
-            const float light = yellow ? .66f : .55f;
-            rectangle(border, light * height, width - border, .87f * height, face * .047f, edge);
-            rectangle(border + .021f, (light + .025f) * height, width - border - .021f, .85f * height,
-                      face * .051f, colour(104, 151, 171));
-            rectangle(border + .026f, .811f * height, width - border - .026f, .83f * height,
-                      face * .053f, colour(160, 193, 200));
-            if (!yellow) {
-                rectangle(width * .48f, light * height, width * .52f, .87f * height, face * .055f, edge);
-                rectangle(border, .701f * height, width - border, .725f * height, face * .055f, edge);
-            }
-        }
-        const float handle = width - .115f;
-        rectangle(handle - .032f, .47f * height, handle + .030f, .59f * height, face * .050f, edge);
-        rectangle(handle - .017f, .49f * height, handle + .021f, .568f * height, face * .065f,
-                  yellow ? colour(185, 194, 192) : colour(213, 160, 73));
-    }
-}
-
 bool traceDoors() {
     static const bool enabled = std::getenv("TF_RA_DOOR_TRACE") != nullptr;
     return enabled;
+}
+
+bool withinDoorReach(const RaPortal &portal, const Vec3 &position, float radius) {
+    const float normal = portal.approach(position), lateral = portal.lateral(position);
+    return normal >= -.24f && normal * normal + lateral * lateral <= radius * radius;
 }
 } // namespace
 
@@ -318,18 +255,28 @@ void loadRaInteriorDoors(SwapCtx &x, int32_t map, uint32_t archive) {
 
 bool raInteriorDoorsActive(int32_t map) { return map == activeMap; }
 
-void updateRaInteriorDoors(int32_t map, const Vec3 &position) {
+void showRaInteriorArrival(int32_t map, const Vec3 &position) {
+    if (!raInteriorDoorsActive(map) || (map == kRaRoomMap && ra_uniform_pending())) return;
+    // The player has already walked through this door in the adjoining map.
+    for (size_t i = 0; i < kPortalCount; ++i) {
+        if (doors[i].available && withinDoorReach(kRaPortals[i], position, kCloseDistance))
+            doors[i] = {kDoorFrames, true, true};
+    }
+}
+
+void updateRaInteriorDoors(SwapCtx &x, int32_t map, const Vec3 &position) {
     if (!raInteriorDoorsActive(map)) return;
     const bool locked = map == kRaRoomMap && ra_uniform_pending();
     for (size_t i = 0; i < kPortalCount; ++i) {
         DoorState &door = doors[i];
         if (!door.available) continue;
-        const RaPortal &portal = kRaPortals[i];
-        const float normal = portal.approach(position), lateral = portal.lateral(position);
         const float radius = door.opening ? kCloseDistance : kOpenDistance;
-        const bool near = !locked && normal >= -.24f && normal * normal + lateral * lateral <= radius * radius;
-        if (near != door.opening && traceDoors())
-            std::fprintf(stderr, "[ra-door] map=%d portal=%zu %s\n", map, i, near ? "opening" : "closing");
+        const bool near = !locked && withinDoorReach(kRaPortals[i], position, radius);
+        if (near != door.opening) {
+            playRaDoorSound(x, near);
+            if (traceDoors())
+                std::fprintf(stderr, "[ra-door] map=%d portal=%zu %s\n", map, i, near ? "opening" : "closing");
+        }
         door.opening = near;
         door.frame = near ? std::min(kDoorFrames, door.frame + 1) : std::max(0, door.frame - 1);
     }
@@ -362,7 +309,6 @@ RaDestination takeRaInteriorDoorApproach(int32_t map) {
 
 uint32_t drawRaInteriorDoors(SwapCtx &x, uint32_t list, int32_t map) {
     if (!raInteriorDoorsActive(map)) return list;
-    constexpr uint32_t kVerticesPerLeaf = 32 * 6;
     uint32_t leaves = 0;
     for (size_t i = 0; i < kPortalCount; ++i)
         if (kRaPortals[i].map == map) leaves += kRaPortals[i].style == RaDoorStyle::DoubleYellow ? 2 : 1;
@@ -371,23 +317,30 @@ uint32_t drawRaInteriorDoors(SwapCtx &x, uint32_t list, int32_t map) {
     GuestStack cursor(x, 16);
     uint32_t &current = *view<uint32_t>(x, cursor.addr());
     current = list;
-    const uint32_t vertices = gu::ReserveListData(x, cursor.addr(), leaves * kVerticesPerLeaf * sizeof(DoorVertex));
+    const uint32_t vertices = gu::ReserveListData(x, cursor.addr(), leaves * kRaDoorLeafVertices * sizeof(RaDoorVertex));
     if (vertices == 0) return current;
-    auto *const start = view<DoorVertex>(x, vertices);
+    auto *const start = view<RaDoorVertex>(x, vertices);
     auto *out = start;
 
     for (size_t i = 0; i < kPortalCount; ++i) {
         const RaPortal &portal = kRaPortals[i];
         if (portal.map != map) continue;
         const float open = doors[i].frame / (float)kDoorFrames;
-        const float left = portal.centre - portal.width * .5f;
+        const float swing = portal.swingsTowardDestination ? -1.68f : 1.68f;
+        const float angle = swing * open * open * (3.0f - 2.0f * open);
+        const float half = portal.width * .5f;
+        const auto drawLeaf = [&](int8_t side, float width) {
+            const float hinge = portal.centre - side * half;
+            const Vec3 position = portal.normalX ? Vec3{portal.plane, 0, hinge} : Vec3{hinge, 0, portal.plane};
+            emitRaDoorLeaf(out, {position, width, portal.height * doorHeightScale,
+                                portal.normalX, portal.outward, side, portal.style}, angle);
+        };
         if (portal.style == RaDoorStyle::DoubleYellow) {
-            const float half = portal.width * .5f - .009f;
-            emitDoorLeaf(out, portal, left, 1, half, open);
-            emitDoorLeaf(out, portal, portal.centre + portal.width * .5f, -1, half, open);
+            drawLeaf(1, half - .009f);
+            drawLeaf(-1, half - .009f);
         } else {
-            const int side = portal.outward > 0 ? -1 : 1;
-            emitDoorLeaf(out, portal, side == 1 ? left : left + portal.width, side, portal.width, open);
+            const int8_t side = portal.hingeSide != 0 ? portal.hingeSide : -portal.outward;
+            drawLeaf(side, portal.width);
         }
     }
 

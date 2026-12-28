@@ -19,10 +19,12 @@ LANGUAGE_ARCHIVE = re.compile(r"_(?:f|g|i|s|j|fra|ger|ita|spa|jpn)\.ehp$", re.I)
 LANGUAGE_MEMBER = re.compile(r"_(?:f|g|i|s|j)\.bin$", re.I)
 STORY_INDEX = re.compile(r"(.*)Ie\.bin(\.gz)?$")
 # Formatting commands must survive the round trip, including player-name tokens and card references.
-FORMAT = re.compile(
-    r"(\u300a[^\u300b\0]*\u300b|\$C[0-9A-Fa-f]|\$[A-Z][0-9]|\$[A-Za-z]+[0-9]*"
-    r"|%(?:[0-9]+\$)?[-+.0-9]*[a-zA-Z%]|[\r\n\t\x01-\x1f]+)"
-)
+CONTROL = (r"\u300a[^\u300b\0]*\u300b|\$C[0-9A-Fa-f]|\$[A-Z][0-9]|\$[A-Za-z]+[0-9]*|\$[0-9]+"
+           r"|%(?:[0-9]+\$)?[-+.0-9]*[a-zA-Z%]")
+FORMAT = re.compile(r"(" + CONTROL + r"|[\r\n\t\x01-\x1f]+)")
+# Single line breaks often wrap a sentence rather than ending it.
+CONTEXT_FORMAT = re.compile(r"(" + CONTROL + r"|\n{2,}|[\r\t\x01-\x09\x0b-\x1f]+)")
+SENTENCE_END = re.compile(r"[.!?…:][\"'”’]?$")
 HAS_WORD = re.compile(r"[A-Za-z]{2,}")
 QUOTED = re.compile(r'["“]([^"“”]+)["”]')
 ROOT = Path(__file__).resolve().parents[2]
@@ -179,6 +181,54 @@ def collect(base):
     return found, totals
 
 
+def context_key(part):
+    lines = part.strip(" \n\u3000").split("\n")
+    if len(lines) < 2 or not all(line.strip() for line in lines):
+        return None
+    if not SENTENCE_END.search(lines[-1].rstrip()):
+        return None
+    if all(SENTENCE_END.search(line.rstrip()) for line in lines[:-1]):
+        return None
+    return " ".join(" ".join(lines).split())
+
+
+def collect_context(base):
+    found = Counter()
+    for path, _, _, _, tables in archives(base):
+        if path.parts[0] not in ("script", "duel", "duelsys"):
+            continue
+        for _, _, table in tables:
+            for _, text, _ in table.strings():
+                for part in CONTEXT_FORMAT.split(text)[::2]:
+                    key = context_key(part)
+                    if key and eligible(key):
+                        found[key] += 1
+    return found
+
+
+def reflow_context(part, translation):
+    original = part.strip(" \n\u3000")
+    start = part.index(original)
+    lines = original.split("\n")
+    words = translation.split()
+    if len(words) < len(lines) or FORMAT.search(translation):
+        return None
+    # Preserve the number and position of explicit page breaks and distribute
+    # translated words over the original number of lines.
+    result = []
+    for index, line in enumerate(lines[:-1]):
+        remaining = len(lines) - index - 1
+        goal = len(" ".join(words)) * len(line.strip()) / sum(len(s.strip()) for s in lines[index:])
+        count = min(range(1, len(words) - remaining + 1),
+                    key=lambda n: abs(len(" ".join(words[:n])) - goal))
+        result.append(" ".join(words[:count]))
+        words = words[count:]
+    result.append(" ".join(words))
+    if max(map(len, result)) > max(40, max(map(len, lines)) + 5):
+        return None
+    return part[:start] + "\n".join(result) + part[start + len(original):]
+
+
 def load_json(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
@@ -195,28 +245,95 @@ def card_names(base):
     return set(dict(entries)["CARD_Name_E.bin"].decode("utf-16-le").split("\0")) - {""}
 
 
+def substitute_words(text, replacements):
+    words = sorted(replacements, key=len, reverse=True)
+    pattern = re.compile(r"\b(?:" + "|".join(re.escape(word) for word in words) + r")\b", re.I)
+
+    def replace(match):
+        old = match[0]
+        new = replacements[old.lower()]
+        if old.isupper():
+            return new.upper()
+        return new[0].upper() + new[1:] if old[0].isupper() else new
+
+    return pattern.sub(replace, text)
+
+
+BRAZILIAN_WORDS = {
+    "ecrã": "tela", "ecrãs": "telas", "ficheiro": "arquivo", "ficheiros": "arquivos",
+    "equipa": "equipe", "equipas": "equipes", "rapariga": "garota", "raparigas": "garotas",
+    "miúdo": "garoto", "miúda": "garota", "miúdos": "garotos", "miúdas": "garotas",
+    "camião": "caminhão", "camiões": "caminhões", "autocarro": "ônibus", "comboio": "trem",
+    "aceder": "acessar", "acederá": "acessará", "utilizador": "usuário", "utilizadores": "usuários",
+    "actual": "atual", "actualmente": "atualmente", "actualizar": "atualizar",
+    "actualização": "atualização", "colecção": "coleção", "colecções": "coleções",
+    "activar": "ativar", "activação": "ativação", "activado": "ativado", "activada": "ativada",
+    "activamente": "ativamente", "activo": "ativo", "activa": "ativa", "adopção": "adoção",
+    "protecção": "proteção", "selecção": "seleção", "projecto": "projeto", "objecto": "objeto",
+    "objectivo": "objetivo", "objectivos": "objetivos", "correcto": "correto", "correcta": "correta",
+    "incorrecto": "incorreto", "incorrecta": "incorreta", "directamente": "diretamente",
+    "directo": "direto", "directa": "direta", "reacção": "reação", "acção": "ação",
+    "acções": "ações", "facto": "fato", "factos": "fatos",
+    "óptimo": "ótimo", "óptima": "ótima", "óptimos": "ótimos", "óptimas": "ótimas",
+    "fixe": "legal", "fixes": "legais", "chumbei": "reprovei", "chumbou": "reprovou",
+    "noutra": "em outra", "noutro": "em outro",
+    "controlos": "controles", "controlo": "controle",
+    "cafetaria": "refeitório", "cafetarias": "refeitórios", "pequeno-almoço": "café da manhã",
+    "partilhar": "compartilhar", "partilha": "compartilha",
+    "pormenor": "detalhe", "pormenores": "detalhes", "bilhete de identidade": "identidade",
+    "teu": "seu", "teus": "seus", "tua": "sua", "tuas": "suas",
+}
+
+DUEL_WORDS = {
+    "deck de fusão": "baralho de fusão", "deck da fusão": "baralho de fusão",
+    "deck lateral": "baralho auxiliar", "deck lado": "baralho auxiliar", "side deck": "baralho auxiliar",
+    "fusion deck": "baralho de fusão", "deck": "baralho", "decks": "baralhos", "convés": "baralho",
+    "conveses": "baralhos", "duels": "duelos", "duel": "duelo", "duelists": "duelistas",
+}
+
+
 def polish_machine_text(source, target, names):
-    if source in names:
+    if source in names or source.rstrip("!?.") in names:
         return source
     target = re.sub(r" +", " ", target.replace("\u2581", " ")).strip()
+    target = re.sub(r" +([,.;:!?])", r"\1", target)
+    target = substitute_words(target, BRAZILIAN_WORDS)
+    target = substitute_words(target, {
+        "tu tens": "você tem", "tu podes": "você pode", "tu queres": "você quer", "tu vais": "você vai",
+        "tu deves": "você deve", "tu sabes": "você sabe", "tu és": "você é", "tu estás": "você está",
+        "tu foste": "você foi", "tu viste": "você viu", "tu ganhaste": "você ganhou", "tu perdeste": "você perdeu",
+        "estás": "está", "tens": "tem", "podes": "pode", "queres": "quer", "vais": "vai",
+        "deves": "deve", "sabes": "sabe", "ganhaste": "ganhou", "perdeste": "perdeu",
+        "respeites": "respeite", "vamos a isso": "vamos nessa", "vamos a isto": "vamos nessa",
+    })
+    # European Portuguese frequently uses 'estar a' with an infinitive.
+    target = re.sub(r"\b(estou|está|estamos|estão|estava|estavam) a ([a-záéíóúç]+?)(ar|er|ir)\b",
+                    lambda m: m[1] + " " + m[2] + {"ar": "ando", "er": "endo", "ir": "indo"}[m[3]], target, flags=re.I)
+    target = re.sub(r"\b([Oo])s cartões\b", lambda m: ("A" if m[1].isupper() else "a") + "s cartas", target)
+    target = re.sub(r"\b([Oo]) cartão\b(?! de memória)", lambda m: ("A" if m[1].isupper() else "a") + " carta", target)
+    target = re.sub(r"\b(?:cartão|cartões)\b(?! de memória)", lambda m: "carta" if m[0] == "cartão" else "cartas", target)
+    target = re.sub(r"\b(?:Academia (?:de )?Duels?|Duel Academy)\b", "Academia de Duelos", target, flags=re.I)
+    target = substitute_words(target, DUEL_WORDS)
+    if re.search(r"\bspell(?:s)?\b", source, re.I):
+        target = substitute_words(target, {"feitiço": "magia", "feitiços": "magias", "ortográfica": "magia",
+                                           "cartas feiticeiras": "cartas de magia", "feitiço rápido": "magia rápida"})
+    if re.search(r"\bsandwich(?:es)?\b", source, re.I):
+        target = substitute_words(target, {"uma sandes": "um sanduíche", "a sandes": "o sanduíche",
+                                           "as sandes": "os sanduíches", "sandes": "sanduíches"})
+    if re.search(r"\bSlifer\b", source, re.I):
+        target = re.sub(r"\bsalva-vidas\b", "Slifer", target, flags=re.I)
+        target = re.sub(r"\b(?:Slifer Red|vermelho[- ](?:de )?Slifer)\b", "Slifer Vermelho", target, flags=re.I)
+    target = re.sub(r"\b(?:Ra Yellow|amarelo Ra)\b", "Ra Amarelo", target, flags=re.I)
+    target = re.sub(r"\b(?:Obelisk Blue|Obelisco Blue|azul (?:de )?Obelisco)\b", "Obelisco Azul", target, flags=re.I)
+    target = re.sub(r"\bShadow Riders\b", "Cavaleiros das Sombras", target)
+    target = re.sub(r"\bSpirit Keys\b", "Chaves Espirituais", target)
+    # Quoted card names remain consistent with the untranslated card database.
     originals, translated = list(QUOTED.finditer(source)), list(QUOTED.finditer(target))
     if len(originals) == len(translated):
         for original, translation in reversed(list(zip(originals, translated))):
             if original[1] in names:
                 start, end = translation.span(1)
                 target = target[:start] + original[1] + target[end:]
-    target = re.sub(r" +([,.;:!?])", r"\1", target)
-    target = re.sub(r"\b(ecrã|ecrãs)\b", lambda m: "tela" if len(m[0]) == 4 else "telas", target, flags=re.I)
-    target = re.sub(r"\b([Ee])stás\b", lambda m: "Você está" if m[1].isupper() else "está", target)
-    target = re.sub(r"\btu (tens|podes|queres|vais|deves|sabes)\b", lambda m: (
-        "Você " if m[0][0].isupper() else "você ") + {
-        "tens": "tem", "podes": "pode", "queres": "quer", "vais": "vai", "deves": "deve", "sabes": "sabe",
-    }[m[1].lower()], target, flags=re.I)
-    target = re.sub(r"\b([Oo])s cartões\b", lambda m: ("A" if m[1].isupper() else "a") + "s cartas", target)
-    target = re.sub(r"\b([Oo]) cartão\b(?! de memória)", lambda m: ("A" if m[1].isupper() else "a") + " carta", target)
-    target = re.sub(r"\b(?:cartão|cartões)\b(?! de memória)", lambda m: "carta" if m[0] == "cartão" else "cartas", target)
-    target = target.replace("Academia Duel", "Academia de Duelos").replace("Duel Academy", "Academia de Duelos")
-    target = re.sub(r"\bDuel\b", "Duelo", target)
     return target or source
 
 
@@ -236,7 +353,7 @@ def prepare_model(package, destination):
             filename.write_bytes(archive.read(name))
 
 
-def machine_translate(found, memory_path, reviewed, model, workers):
+def machine_translate(found, memory_path, reviewed, model, workers, beam_size=1):
     from ctranslate2 import Translator
     from sentencepiece import SentencePieceProcessor
 
@@ -251,7 +368,7 @@ def machine_translate(found, memory_path, reviewed, model, workers):
     for first in range(0, total, 256):
         batch = pending[first:first + 256]
         inputs = processor.encode(batch, out_type=str)
-        results = translator.translate_batch(inputs, beam_size=1, max_batch_size=1024,
+        results = translator.translate_batch(inputs, beam_size=beam_size, max_batch_size=1024,
                                              batch_type="tokens", max_decoding_length=384)
         for key, result in zip(batch, results):
             text = processor.decode(result.hypotheses[0]).strip()
@@ -285,13 +402,21 @@ def pack_archive(path, original, tag, members, replacements):
     return packed
 
 
-def build(base, output, automatic, reviewed, font):
+def build(base, output, automatic, reviewed, font, contextual=None):
     from localize_ptbr_graphics import localized_graphics
 
     names = card_names(base)
     memory = {key: polish_machine_text(key, text, names) for key, text in automatic.items()} | reviewed
+    context_memory = {}
+    for key, text in (contextual or {}).items():
+        target = polish_machine_text(key, text, names)
+        # Extremely short contextual outputs can drop an entire clause. Keep
+        # the existing fragment translations for those unless manually reviewed.
+        if len(target) >= 0.55 * len(key):
+            context_memory[key] = target
+    context_memory.update(reviewed)
 
-    def translate(source):
+    def translate_fragments(source):
         if source in memory:
             target = memory[source]
             return target if FORMAT.findall(source) == FORMAT.findall(target) else source
@@ -305,11 +430,25 @@ def build(base, output, automatic, reviewed, font):
         target = "".join(split)
         return target if FORMAT.findall(source) == FORMAT.findall(target) else source
 
+    def translate(source):
+        if source in reviewed:
+            return translate_fragments(source)
+        parts = CONTEXT_FORMAT.split(source)
+        for i in range(0, len(parts), 2):
+            part = parts[i]
+            key = context_key(part)
+            target = context_memory.get(key)
+            formatted = reflow_context(part, target) if target and target != key else None
+            parts[i] = formatted if formatted is not None else translate_fragments(part)
+        target = "".join(parts)
+        return target if FORMAT.findall(source) == FORMAT.findall(target) else translate_fragments(source)
+
     counts = Counter()
     for path, raw, tag, members, tables in archives(base):
         replacements = localized_graphics(path, members, font)
         for index, data, table in tables:
-            updated_index, updated_text, changed = table.rebuild(translate)
+            translator = translate if path.parts[0] in ("script", "duel", "duelsys") else translate_fragments
+            updated_index, updated_text, changed = table.rebuild(translator)
             if not changed:
                 continue
             if index == data:
@@ -328,17 +467,18 @@ def build(base, output, automatic, reviewed, font):
         temporary.replace(destination)
     output.mkdir(parents=True, exist_ok=True)
     (output / "mod.txt").write_text(
-        "name=Português (Brasil)\nversion=0.1\ndescription=Localização do Tag Force Redux\n",
+        "name=Português (Brasil)\nversion=0.2\ndescription=Localização do Tag Force Redux\n",
         encoding="utf-8")
     print("Translated strings by area:", dict(counts))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("extract", "model", "translate", "build"))
+    parser.add_argument("action", choices=("extract", "model", "translate", "context", "build"))
     parser.add_argument("--game", type=Path, default=ROOT / "jogo/PSP_GAME/USRDIR")
     parser.add_argument("--model", type=Path, default=ROOT / "gen/ptbr/model")
     parser.add_argument("--memory", type=Path, default=ROOT / "gen/ptbr/memory.json")
+    parser.add_argument("--context-memory", type=Path, default=ROOT / "gen/ptbr/context_memory.json")
     parser.add_argument("--reviewed", type=Path, default=ROOT / "assets/localization/pt-BR.json")
     parser.add_argument("--output", type=Path, default=ROOT / "mods/PortugueseBrazil")
     parser.add_argument("--font", type=Path, default=Path("C:/Windows/Fonts/ariblk.ttf"))
@@ -348,7 +488,18 @@ def main():
     if args.action == "model":
         prepare_model(args.model / "en-pt.argosmodel", args.model)
     elif args.action == "build":
-        build(args.game, args.output, load_json(args.memory), load_json(args.reviewed), args.font)
+        build(args.game, args.output, load_json(args.memory), load_json(args.reviewed), args.font,
+              load_json(args.context_memory))
+    elif args.action == "context":
+        found = collect_context(args.game)
+        reviewed = load_json(args.reviewed) | load_json(args.memory)
+        # Existing complete sentences can be reused without translating them again.
+        context = load_json(args.context_memory)
+        for key in found:
+            if key in reviewed:
+                context.setdefault(key, reviewed[key])
+        save_json(args.context_memory, context)
+        machine_translate(found, args.context_memory, load_json(args.reviewed), args.model, args.workers, beam_size=3)
     else:
         found, totals = collect(args.game)
         print("Text references by area:", dict(totals), flush=True)

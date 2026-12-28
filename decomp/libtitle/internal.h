@@ -15,11 +15,16 @@
 
 bool display_confirm(const wchar_t *text);   /* runtime/ui/display.cpp: Yes/No box, the game waits while it is open */
 void display_quit(void);                     /* runtime/ui/display.cpp: log, pending recordings, then ExitProcess */
-bool stepGenderChoice(SwapCtx &x);            /* asks for protagonist gender before opening the name box */
-void requestGenderChoice();                   /* open the optional selector after the player presses Y */
-bool nameGenderChoiceActive();                /* whether the first-save gender window is currently open */
-bool useFemaleNamePortrait();                  /* New Game selected the female protagonist */
-void updateGenderChoiceOverlay();              /* draw the selection screen after the title draw */
+void resetCharacterCreation();
+void startCharacterCreation(SwapCtx &x);
+bool stepCharacterCreation(SwapCtx &x);
+uint32_t drawCharacterCreation(SwapCtx &x, uint32_t list, bool &drawn);
+bool useFemaleNamePortrait();
+enum class CreationAction { Waiting, Back, Confirm };
+void beginStarterDeckChoice(SwapCtx &x);
+CreationAction stepStarterDeckChoice(SwapCtx &x);
+void initializeStarterDeckSave(SwapCtx &x);
+uint32_t drawStarterDeckChoice(SwapCtx &x, uint32_t list);
 
 #define MODULE "libtitle"
 using namespace libtitle;
