@@ -9,6 +9,7 @@
  * so traz PTS no 1o quadro de cada GOP, os outros sao calculados (29,97 fps = 3003); audio = 2048 amostras = 4180. */
 #include "hle.h"
 #include "ffmpeg_dec.h"
+#include "mods.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -22,7 +23,6 @@
 #define MPEG_NO_DATA 0x80618001u
 static const bool g_mtrace = getenv("MPEG_TRACE") != nullptr;
 uint64_t display_frames(void);
-void mods_movie_hd_files(std::vector<std::wstring> &out);
 
 /* ---- video substituto em alta resolucao (mod): <mod>\movie\<nome>.h264 acompanha o filme <nome>.pmf quadro a quadro. Cada quadro que o
  * decodificador original entrega faz o decodificador HD entregar o proximo quadro dele (1920x1088); o display_present mostra essa imagem no lugar
@@ -39,13 +39,7 @@ static uint32_t g_hd_devidos;   /* quadros que o decodificador original ja entre
 static bool g_created;   /* sceMpegCreate ja foi chamado (o jogo cria o mpeg ANTES de abrir o arquivo) */
 bool mpeg_active(void) { return g_created; }   /* a movie is being played: its decoder state is not part of a saved state (savestate.cpp) */
 void mpeg_movie_opened(uint32_t lba) {   /* chamado em todo sceIoOpen de arquivo do disco; o achado vale ate o proximo sceMpegCreate */
-    std::vector<std::wstring> files; mods_movie_hd_files(files);
-    for (auto &f : files) {
-        size_t a = f.find_last_of(L"\\/") + 1, b = f.find_last_of(L'.'); std::string stem;
-        for (size_t i = a; i < b; i++) stem += (char)f[i];
-        uint32_t l = 0, sz = 0; bool dir;
-        if (iso_find("PSP_GAME/USRDIR/movie/" + stem + ".pmf", &l, &sz, &dir) == 0 && l == lba) H.pending = f;   /* o ultimo mod vence */
-    }
+    mods_movie_hd_path(lba, H.pending);
     if (g_created && !H.pending.empty() && !H.on) hd_open();
 }
 static void hd_close(void) {

@@ -25,6 +25,8 @@ struct Mod { std::wstring dir, label, detail, texext; std::string name, folder; 
 static std::vector<Mod> g_mods;
 using ModFiles = std::map<uint32_t, ModFile>;
 static ModFiles g_by_lba, g_with_portuguese;
+static std::map<uint32_t, std::wstring> g_movie_by_lba;
+static bool g_movie_index_valid;
 static bool g_portuguese_available, g_portuguese_requested, g_portuguese_active;
 static const ModFiles &active_files() { return g_portuguese_active ? g_with_portuguese : g_by_lba; }
 
@@ -155,6 +157,7 @@ static void migrate_renamed_mods(void) {
     if (!order.empty()) write_order_file(mods_root(), order);
 }
 void mods_init(void) {
+    g_movie_index_valid = false;
     migrate_renamed_mods();
     {   /* migracao: o mod embutido antigo desligava com [mods] caixa_booster=0 no .ini; hoje e o plugin mods/BoosterBox */
         const std::wstring ini = app_ini_path();
@@ -187,6 +190,16 @@ void mods_init(void) {
             const ModFile file{m.dir + L"\\" + fp.first, fp.second, lba, size, idx, iso};
             g_with_portuguese[lba] = file;
             if (!portuguese) g_by_lba[lba] = file;
+            // ReduxLume adds the card atlas to both editions of the deck archive.
+            if (d == "ReduxLume" && isolow == "psp_game/usrdir/deck/all_e.ehp") {
+                ModFile brazilian = file;
+                brazilian.host = m.dir + L"\\deck_all_ptbr.ehp";
+                WIN32_FILE_ATTRIBUTE_DATA info{};
+                if (GetFileAttributesExW(brazilian.host.c_str(), GetFileExInfoStandard, &info)) {
+                    brazilian.size = (uint64_t(info.nFileSizeHigh) << 32) | info.nFileSizeLow;
+                    g_with_portuguese[lba] = brazilian;
+                }
+            }
             if (fp.second != size) fprintf(stderr, "[mods] %s: %s tem %llu bytes (original %u)\n", m.name.c_str(), iso.c_str(), (unsigned long long)fp.second, size);
             n++;
         }
@@ -313,6 +326,7 @@ void mods_set_enabled(int i, bool on) {
     std::wstring marker = g_mods[i].dir + L"\\disabled";
     if (on) DeleteFileW(marker.c_str());
     else if (FILE *f = _wfopen(marker.c_str(), L"wb")) { fputs("Mod switched off in the Mods menu. Delete this file (or use the menu) to switch it on.\n", f); fclose(f); }
+    if (g_mods[i].enabled != on) g_movie_index_valid = false;
     g_mods[i].enabled = on;
 }
 void mods_open_folder(void) {
@@ -345,6 +359,31 @@ void mods_movie_hd_files(std::vector<std::wstring> &out) {
         do out.push_back(m.dir + L"\\movie\\" + fd.cFileName); while (FindNextFileW(h, &fd));
         FindClose(h);
     }
+}
+bool mods_movie_hd_path(uint32_t lba, std::wstring &path) {
+    // The deck editor opens the same disc archive hundreds of times.
+    // Index the movie replacements once instead of probing every mod directory on each open.
+    if (!g_movie_index_valid) {
+        g_movie_by_lba.clear();
+        std::vector<std::wstring> files;
+        mods_movie_hd_files(files);
+        for (const auto &file : files) {
+            const size_t start = file.find_last_of(L"\\/") + 1;
+            const size_t end = file.find_last_of(L'.');
+            if (end == std::wstring::npos || end <= start) continue;
+            const std::string stem = to_utf8(file.substr(start, end - start));
+            uint32_t sector, size;
+            bool directory;
+            if (iso_find("PSP_GAME/USRDIR/movie/" + stem + ".pmf", &sector, &size, &directory) == 0 && !directory)
+                g_movie_by_lba[sector] = file; // Later mods retain their existing priority.
+        }
+        g_movie_index_valid = true;
+        fprintf(stderr, "[mods] HD movie index: %zu replacements\n", g_movie_by_lba.size());
+    }
+    auto it = g_movie_by_lba.find(lba);
+    if (it == g_movie_by_lba.end()) return false;
+    path = it->second;
+    return true;
 }
 bool mods_enabled_has_file(const char *relative) {
     const std::wstring rel = to_wide(relative);

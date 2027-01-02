@@ -6,6 +6,7 @@
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "rain_shelter.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -39,23 +40,6 @@ constexpr RaResident kRaResidents[] = {
     {kRaDiningMap, duelist::kMarcel, 12, 9, 1},
 };
 
-// Records accepted by the original field handler 8. The handler owns the
-// asynchronous sprite requests and copies the position before returning.
-struct WalkerLoadRecord {
-    uint32_t character, kind, flags;
-    uint32_t homeX, homeZ, cellX, cellZ;
-    uint32_t visible, fixedSpot, radius, direction;
-    uint32_t interactionNames[2], shadowType, path, pathCount;
-};
-static_assert(sizeof(WalkerLoadRecord) == 0x40);
-
-struct WalkerLoadArgs {
-    uint32_t records, count;
-    int32_t companionId;
-    uint32_t companionFlags;
-};
-static_assert(sizeof(WalkerLoadArgs) == 0x10);
-
 constexpr uint32_t kLoadWalkersHandler = 8;
 constexpr uint32_t kWalkerCompanion = 0x0920B628;
 
@@ -79,6 +63,7 @@ DoorState doors[kPortalCount]{};
 int32_t activeMap = -1;
 uint32_t woodTexture = 0;
 uint32_t wardrobeTextures[2]{};
+uint32_t achievementTexture = 0;
 float doorHeightScale = 1.0f;
 RaDestination requested = RaDestination::Exterior;
 
@@ -110,10 +95,18 @@ bool nearRaWardrobe(const Vec3 &position) {
            position.z >= 4.04f && position.z <= 4.52f;
 }
 
+uint32_t raAchievementTexture() { return achievementTexture; }
+
+bool nearRaAchievementShelf(const Vec3 &position) {
+    // The walkable aisle in front of the wall shelf, to the right of the desk.
+    return position.x >= 4.55f && position.x < 5.50f &&
+           position.z >= 1.00f && position.z < 1.76f;
+}
+
 void loadRaResidents(SwapCtx &x, int32_t map, uint32_t startHandler) {
     if (map == kRaRoomMap || walkers(x)[0].object.present != 0) return;
 
-    GuestStack block(x, sizeof(WalkerLoadArgs) + sizeof(kRaResidents) / sizeof(RaResident) * sizeof(WalkerLoadRecord));
+    GuestStack block(x, sizeof(WalkerLoadArgs) + kWalkerCount * sizeof(WalkerLoadRecord));
     auto &args = x.at<WalkerLoadArgs>(block.addr());
     args = {block.addr() + uint32_t(sizeof(WalkerLoadArgs)), 0, -1, 1};
     auto *records = view<WalkerLoadRecord>(x, args.records);
@@ -132,6 +125,7 @@ void loadRaResidents(SwapCtx &x, int32_t map, uint32_t startHandler) {
         record.visible = 1;
         record.direction = resident.direction;
     }
+    appendRainVisitors(x, map, records, args.count);
     if (args.count != 0) x.callAddr(startHandler, block.addr());
 }
 
@@ -223,6 +217,7 @@ void resetRaInteriorDoors() {
     activeMap = -1;
     woodTexture = 0;
     wardrobeTextures[0] = wardrobeTextures[1] = 0;
+    achievementTexture = 0;
     doorHeightScale = 1.0f;
     requested = RaDestination::Exterior;
 }
@@ -236,6 +231,8 @@ void loadRaInteriorDoors(SwapCtx &x, int32_t map, uint32_t archive) {
             std::strcpy((char *)x.mem(name.addr()), names[i]);
             wardrobeTextures[i] = gu::FindTexture(x, archive, name.addr(), 0);
         }
+        std::memcpy(x.mem(name.addr()), "ra_achievements.gim", sizeof "ra_achievements.gim");
+        achievementTexture = gu::FindTexture(x, archive, name.addr(), 0);
     }
     std::memcpy(x.mem(name.addr()), "ra_doors.bin", sizeof "ra_doors.bin");
     const uint32_t size = name.addr() + 24;
@@ -361,6 +358,53 @@ uint32_t drawRaInteriorDoors(SwapCtx &x, uint32_t list, int32_t map) {
     list = gu::DepthMask(x, list, 0);
     list = gu::SetColor(x, list, 0xffffffff);
     list = gu::DrawArray(x, list, 3, 0x19f, (uint32_t)(out - start), 0, vertices);
+    list = gu::DepthMask(x, list, 1);
+    list = gu::DisableState(x, list, gu::kTexture2D);
+    list = gu::EnableState(x, list, kLighting);
+    list = gu::EnableState(x, list, gu::kCullFace);
+    return gu::EnableState(x, list, gu::kStencilTest);
+}
+
+uint32_t drawRaAchievementShelf(SwapCtx &x, uint32_t list) {
+    if (achievementTexture == 0) return list;
+    const bool unlocked[] = {earned_ra_badge(), earned_island_top_ten()};
+    const uint32_t count = static_cast<uint32_t>(unlocked[0]) + static_cast<uint32_t>(unlocked[1]);
+    if (count == 0) return list;
+
+    GuestStack cursor(x, 16);
+    x.at<uint32_t>(cursor.addr()) = list;
+    const uint32_t vertices = gu::ReserveListData(x, cursor.addr(), count * 6 * sizeof(RaDoorVertex));
+    list = x.at<uint32_t>(cursor.addr());
+    if (vertices == 0) return list;
+    auto *out = view<RaDoorVertex>(x, vertices);
+    for (unsigned tile = 0; tile < 2; ++tile) {
+        if (!unlocked[tile]) continue;
+        const float centre = tile == 0 ? 4.97f : 5.48f;
+        const float u = tile * .5f;
+        // Cards lean back towards the wall and rest on the textured ledge.
+        const RaDoorVertex topLeft{u, 0, 0xffffffffu, {centre - .205f, 1.535f, .38f}};
+        const RaDoorVertex topRight{u + .5f, 0, 0xffffffffu, {centre + .205f, 1.535f, .38f}};
+        const RaDoorVertex bottomLeft{u, 1, 0xffffffffu, {centre - .205f, 1.052f, .56f}};
+        const RaDoorVertex bottomRight{u + .5f, 1, 0xffffffffu, {centre + .205f, 1.052f, .56f}};
+        for (const auto &vertex : {topLeft, topRight, bottomRight, topLeft, bottomRight, bottomLeft})
+            *out++ = vertex;
+    }
+
+    for (uint32_t mode = 0; mode < 3; ++mode) {
+        x.callNid(engine::nid::MatrixMode, mode);
+        list = x.callNid(engine::nid::UploadMatrix, list);
+    }
+    list = gu::DisableState(x, list, gu::kCullFace);
+    list = gu::DisableState(x, list, gu::kStencilTest);
+    list = gu::DisableState(x, list, kLighting);
+    list = gu::EnableState(x, list, gu::kTexture2D);
+    list = gu::BindTexture(x, list, achievementTexture);
+    list = gu::SetTextureFunction(x, list, 0, 1);
+    list = gu::SetColor(x, list, 0xffffffffu);
+    list = gu::SetBlend(x, list, 0, 2, 3, 0, 0);
+    list = gu::EnableState(x, list, gu::kBlend);
+    list = gu::DepthMask(x, list, 0);
+    list = gu::DrawArray(x, list, 3, 0x19f, count * 6, 0, vertices);
     list = gu::DepthMask(x, list, 1);
     list = gu::DisableState(x, list, gu::kTexture2D);
     list = gu::EnableState(x, list, kLighting);

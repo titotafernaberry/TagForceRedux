@@ -4,6 +4,7 @@
 #include "../common/swap.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "rain_shelter.h"
 #include "../common/academy_rank.h"
 #include <algorithm>
 #include <cmath>
@@ -202,7 +203,8 @@ void playRaDoorSound(SwapCtx &x, bool opening) {
 void updateRaExteriorDoor(SwapCtx &x, const Vec3 &position) {
     const float reach = nearby ? 1.41f : 1.12f;
     const float dx = position.x - kRaDoorCenterX, dz = position.z - kWallZ;
-    const bool near = position.y >= .80f && dz >= .10f && dx * dx + dz * dz <= reach * reach;
+    const bool near = (position.y >= .80f && dz >= .10f && dx * dx + dz * dz <= reach * reach) ||
+                      rainUsesRaDoor(x);
     if (near != nearby) playRaDoorSound(x, near);
     nearby = near;
     proximityFrame = nearby ? std::min(kSwingFrames, proximityFrame + 1) : std::max(0, proximityFrame - 1);

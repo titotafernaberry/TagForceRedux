@@ -901,20 +901,55 @@ const uint32_t *ge_shadow_get(uint32_t addr, uint32_t fmt, int *w, int *h, uint3
  * (leitura ou escrita: jogo, DMA, transferencia do GE, textura renderizada...) cai no tratador de excecao, que reconstroi o quadro
  * nativo a partir da GPU (media N x N), libera as paginas e volta ao modo hibrido (nativo + GPU) por alguns quadros; se foi uma
  * escrita, a GPU e refeita a partir do nativo depois dela (needResync). */
-struct GFbRec { bool used; uint32_t addr, stride, zaddr, zstride; int res, id; bool stale; int ticket; bool ckp; bool prot, needResync, nativeFresh; uint64_t lastFault, lastBad; int nw, nh; bool isRtt; uint64_t lastUse; bool stOk; int stw, sth; uint32_t nat[240 * 136]; };   /* stOk: o buffer de stencil da GPU e igual ao alfa do PSP na regiao [0,stw)x[0,sth) (ver gpu_shadow_pass_impl) */   /* nat: nativo amostrado (1 de cada 2x2) quando a comparacao comecou */
+struct GFbRec {
+    bool used;
+    uint32_t addr, stride, zaddr, zstride;
+    int res, id;
+    bool stale;
+    GpuCheckTicket ticket = -1;
+    uint64_t checkFrame;
+    bool validated, prot, needResync, nativeFresh;
+    uint64_t lastFault, lastBad;
+    int nw, nh;
+    bool isRtt;
+    uint64_t lastUse;
+    bool stOk; // GPU stencil matches PSP alpha in [0, stw) by [0, sth).
+    int stw, sth;
+    uint32_t nat[240 * 136]; // Native samples from the same frame as the check.
+};
 static GFbRec g_gf[4]; static unsigned g_gf_next;
 static GFbRec g_rt[12];   /* alvos de render-to-texture na GPU (o nativo dos alvos e SEMPRE mantido: a imagem da GPU e so uma copia melhor, refeita do nativo se houver duvida) */
 static const bool g_skip_ok = !(getenv("TF_GPU_SKIPNATIVE") && atoi(getenv("TF_GPU_SKIPNATIVE")) == 0);
-static uint64_t g_gpu_faults, g_gpu_skipframes, g_gpu_frames;
-static uint32_t g_small[480 * 272]; static bool g_small_valid;   /* ultima reducao 480x272 (ABGR) recebida da GPU: deteccao da tela de carregamento */
+static uint64_t g_gpu_faults, g_gpu_skipframes, g_gpu_frames, g_gpu_pending_checks;
+static uint32_t g_small[480 * 272]; // Latest completed GPU sample for loading screen detection.
+static uint64_t g_small_frame;
+static int g_ck_pend = -1; // Framebuffer scheduled for sampling after presentation.
 static size_t prot_bytes(const GFbRec &f) { return ((size_t)f.stride * 272 * 4 + 4095) & ~(size_t)4095; }
 static void gpu_materialize(GFbRec &f, bool write = true);
 static const bool g_gpu_dbg = getenv("TF_GPU_DEBUG") != nullptr;
 static const char *const g_gpu_why[] = {"", "pontos/linhas", "stencil", "mascara de escrita", "blend abs", "fator 2*dst", "fator 2*src com outro alfa", "duas cores fixas", "textura", "textura grande"};
 static uint64_t g_gpu_stat[16], g_gpu_prims, g_gpu_verts;
 void interp_reset(void); void interp_taint(int); void interp_record(const GpuState &, const GpuVtx *, int, bool, int); bool interp_enabled(void); void interp_fb_drawn(int); bool interp_hold_ok(void);
-static void gpu_reset_fbs(void) { interp_reset(); hdfont_reset(); for (auto &f : g_gf) { if (f.used) { gpu_materialize(f); gpu_fb_destroy(f.id); } f = GFbRec(); } for (auto &f : g_rt) { if (f.used) gpu_fb_destroy(f.id); f = GFbRec(); } }
-static void gpu_fb_resync(GFbRec &f) { interp_taint(f.id); gpu_fb_upload(f.id, (const uint32_t *)mem_ptr(f.addr), f.stride, (const uint16_t *)mem_ptr(f.zaddr), f.zstride); f.stale = false; f.stOk = false; }   /* refazer zera o stencil da GPU */
+static void gpu_reset_fbs(void) {
+    interp_reset();
+    hdfont_reset();
+    g_ck_pend = -1;
+    g_small_frame = 0;
+    for (auto &f : g_gf) {
+        if (f.used) { gpu_materialize(f); gpu_fb_destroy(f.id); }
+        f = GFbRec();
+    }
+    for (auto &f : g_rt) {
+        if (f.used) gpu_fb_destroy(f.id);
+        f = GFbRec();
+    }
+}
+static void gpu_fb_resync(GFbRec &f) {
+    interp_taint(f.id);
+    gpu_fb_upload(f.id, (const uint32_t *)mem_ptr(f.addr), f.stride, (const uint16_t *)mem_ptr(f.zaddr), f.zstride);
+    f.stale = f.stOk = f.validated = false;
+    f.ticket = -1;
+}
 static GFbRec *gpu_fb_for(uint32_t addr, uint32_t stride, uint32_t zaddr, uint32_t zstride) {
     bool known = false; for (uint32_t a : g_disp_addrs) if (a == addr) known = true;
     if (!known) return nullptr;
@@ -978,13 +1013,14 @@ static void gpu_materialize(GFbRec &f, bool write) {
     if (!f.prot) return;
     double t0 = gpu_now_us();
     DWORD old; VirtualProtect(mem_ptr(f.addr), prot_bytes(f), PAGE_READWRITE, &old);   /* antes de escrever, senao a escrita cairia aqui de novo */
-    f.prot = false; f.ckp = false;
+    f.prot = false;
+    f.ticket = -1;
     /* so escrita/estado sem suporte mantem o buffer no modo hibrido por alguns quadros; uma leitura (ex.: o jogo copia o quadro com uma
      * transferencia do GE) deixa o nativo valido ("fresh") so ate a proxima primitiva, que reprotege as paginas */
     if (write) f.lastFault = display_frames(); else f.nativeFresh = true;
     static std::vector<uint32_t> small(480 * 272);   /* reducao N x N feita na GPU: so 480x272 sobe para a CPU */
-    int t = gpu_check_start(f.id);
-    if (t >= 0 && gpu_check_get(t, small.data())) {
+    const GpuCheckTicket ticket = gpu_check_start(f.id, GpuCheckMode::Wait);
+    if (gpu_check_get(ticket, small.data(), GpuCheckMode::Wait) == GpuCheckResult::Ready) {
         uint32_t *dst = (uint32_t *)mem_ptr(f.addr);
         for (int y = 0; y < 272; y++) memcpy(dst + (size_t)y * f.stride, &small[(size_t)y * 480], 480 * 4);
     }
@@ -1432,8 +1468,12 @@ bool ge_gpu_skip_active(uint32_t addr) {   /* o nativo deste buffer esta invalid
     for (auto &c : g_gf) if (c.used && c.res == g_ge_res && c.addr == addr) return c.prot;
     return false;
 }
-const uint32_t *ge_gpu_small(void) { return g_small_valid ? g_small : nullptr; }
-static int g_ck_pend = -1;   /* quadro (indice em g_gf) cuja reducao para a comparacao com o nativo ficou para ge_gpu_frame_post */
+const uint32_t *ge_gpu_small(void) {
+    extern uint64_t display_frames(void);
+    // Do not keep reporting a loading screen if its sample has stopped updating.
+    constexpr uint64_t kMaxSampleAge = 6;
+    return g_small_frame && display_frames() - g_small_frame <= kMaxSampleAge ? g_small : nullptr;
+}
 /* SUBIDA ANTECIPADA (2026-10-15): as texturas usadas nas ultimas sessoes ja estao na RAM (pre-carregamento do texrepl), mas so iam para a GPU no
  * quadro em que a cena as pedia: 20-60 MB de uma vez e o intermediario do 60 FPS esperava a copia (o tranco ao entrar numa tela, sessao 205658).
  * Agora sobem aos poucos (ate ~4 MB por quadro, no fim do display_present, depois do intermediario) como texturas HD compartilhadas sem dono (g_hd);
@@ -1453,11 +1493,24 @@ static void hd_preupload(void) {
         g_hd[k] = {id, nb, display_frames(), 0}; g_hd_of[id] = k; sent += b;
     }
 }
+static void start_frame_check(GFbRec &f, uint64_t frame, GpuCheckMode mode) {
+    if (f.ticket >= 0) return;
+    f.ticket = gpu_check_start(f.id, mode);
+    if (f.ticket < 0) return;
+    f.checkFrame = frame;
+    if (f.prot) return;
+    const uint32_t *native = (const uint32_t *)mem_ptr(f.addr);
+    for (int y = 0; y < 272; y += 2)
+        for (int x = 0; x < 480; x += 2)
+            f.nat[(y >> 1) * 240 + (x >> 1)] = native[(size_t)y * f.stride + x];
+}
 void ge_gpu_frame_post(void) {
     hd_preupload();
-    const int i = g_ck_pend; g_ck_pend = -1;
-    if (i < 0 || !g_gf[i].used) return;
-    const int t = gpu_check_start(g_gf[i].id); if (t >= 0) { g_gf[i].ticket = t; g_gf[i].ckp = true; }
+    const int index = g_ck_pend;
+    g_ck_pend = -1;
+    if (index < 0 || !g_gf[index].used) return;
+    extern uint64_t display_frames(void);
+    start_frame_check(g_gf[index], display_frames(), GpuCheckMode::Poll);
 }
 int ge_gpu_frame(uint32_t addr, uint32_t fmt) {
     extern uint64_t display_frames(void);
@@ -1479,7 +1532,11 @@ int ge_gpu_frame(uint32_t addr, uint32_t fmt) {
     if (g_gpu_dbg && fr % 600 == 0) {
         fprintf(stderr, "[gpu] quadro %llu: %llu prims na GPU (%llu vertices), texturas %zu; sem raster nativo em %llu de %llu quadros, %llu acessos a VRAM protegida (%.2f ms); stale:", (unsigned long long)fr, (unsigned long long)g_gpu_prims, (unsigned long long)g_gpu_verts, g_gtex.size(),
                 (unsigned long long)g_gpu_skipframes, (unsigned long long)g_gpu_frames, (unsigned long long)g_gpu_faults, g_gpu_us[5] / 1e3);
-        fprintf(stderr, " [ms/quadro: passe %.2f flush %.2f downsample %.2f present %.2f nativo %.2f]", g_gpu_us[3] / 600e3, g_gpu_us[0] / 600e3, g_gpu_us[1] / 600e3, g_gpu_us[2] / 600e3, g_gpu_us[4] / 600e3); memset(g_gpu_us, 0, sizeof g_gpu_us);
+        fprintf(stderr, " [ms/quadro: passe %.2f flush %.2f downsample %.2f present %.2f nativo %.2f; consultas pendentes %llu]",
+                g_gpu_us[3] / 600e3, g_gpu_us[0] / 600e3, g_gpu_us[1] / 600e3, g_gpu_us[2] / 600e3, g_gpu_us[4] / 600e3,
+                (unsigned long long)g_gpu_pending_checks);
+        memset(g_gpu_us, 0, sizeof g_gpu_us);
+        g_gpu_pending_checks = 0;
         for (int i = 1; i < 10; i++) if (g_gpu_stat[i]) fprintf(stderr, " %s=%llu", g_gpu_why[i], (unsigned long long)g_gpu_stat[i]);
         { int q = 0, rd = 0; uint64_t ld = 0, fl = 0, dr = 0; texrepl_stats(&q, &rd, &ld, &fl, &dr);
           fprintf(stderr, " [texturas GPU: %llu MB, %llu falhas; PNG: fila %d, prontas %d, lidas %llu, falhas %llu, descartadas %llu]", (unsigned long long)(g_tex_bytes >> 20), (unsigned long long)g_tex_fail, q, rd, (unsigned long long)ld, (unsigned long long)fl, (unsigned long long)dr); }
@@ -1493,20 +1550,28 @@ int ge_gpu_frame(uint32_t addr, uint32_t fmt) {
     if (!f) return -1;
     for (auto &r : g_gf) if (r.used && r.needResync && !r.prot) { gpu_fb_resync(r); r.needResync = false; }   /* escrita da CPU num quadro sem raster nativo */
     gpu_flush();
-    if (f->stale) { gpu_fb_resync(*f); f->lastBad = fr; f->ckp = false; if (g_gpu_dbg) fprintf(stderr, "[gpu] quadro sombra refeito do nativo (estado sem suporte)\n"); return f->id; }
-    /* Comparacao com o nativo, assincrona: o resultado do quadro anterior DESTE buffer (chegou 1-2 quadros atras, sem esperar a GPU) e
-     * conferido agora. Se a sombra estava fora de sincronia (algo escreveu no quadro sem passar pelo GE: filme, copia da CPU), ela e
-     * refeita a partir do nativo e este quadro sai em resolucao nativa (retorno -1). No modo sem raster nativo nao ha o que comparar
-     * (a escrita cai no tratador de excecao); a reducao so serve para a deteccao da tela de carregamento (ge_gpu_small).
-     * TF_GPU_SYNC=1: compara no proprio quadro. */
+    if (f->stale) { gpu_fb_resync(*f); f->lastBad = fr; if (g_gpu_dbg) fprintf(stderr, "[gpu] quadro sombra refeito do nativo (estado sem suporte)\n"); return f->id; }
+    // Keep an unfinished check and its matching native snapshot until the GPU copy is ready.
+    // GPU-only frames use the sample solely for loading detection. TF_GPU_SYNC waits for diagnostics.
     static const bool sync = getenv("TF_GPU_SYNC") != nullptr;
     static std::vector<uint32_t> ds(480 * 272);
     bool native = false;
-    auto check = [&](GFbRec &r) {
-        if (!r.ckp) return;
-        r.ckp = false;
-        if (!gpu_check_get(r.ticket, ds.data())) return;
-        if (r.prot) { memcpy(g_small, ds.data(), sizeof g_small); g_small_valid = true; return; }
+    auto check = [&](GFbRec &r, GpuCheckMode mode) {
+        if (r.ticket < 0) return;
+        const auto result = gpu_check_get(r.ticket, ds.data(), mode);
+        if (result == GpuCheckResult::Pending) {
+            ++g_gpu_pending_checks;
+            return;
+        }
+        r.ticket = -1;
+        if (result != GpuCheckResult::Ready) return;
+        if (r.prot) {
+            if (r.checkFrame >= g_small_frame) {
+                memcpy(g_small, ds.data(), sizeof g_small);
+                g_small_frame = r.checkFrame;
+            }
+            return;
+        }
         int bad = 0, tot = 0;
         for (int y = 0; y < 272; y += 2) for (int x = 0; x < 480; x += 2) {
             uint32_t sv = ds[(size_t)y * 480 + x], n = r.nat[(y >> 1) * 240 + (x >> 1)];
@@ -1515,24 +1580,28 @@ int ge_gpu_frame(uint32_t addr, uint32_t fmt) {
         }
         if (bad * 100 > tot * 6) {
             if (g_gpu_dbg) fprintf(stderr, "[gpu] quadro %llu: sombra fora de sincronia (%d de %d): refeita do nativo\n", (unsigned long long)fr, bad, tot);
-            gpu_fb_resync(r); r.lastBad = fr; native = true;
+            gpu_fb_resync(r);
+            r.lastBad = fr;
+            native = true;
+        } else {
+            r.validated = true;
         }
     };
-    check(*f);   /* resultado da comparacao anterior deste buffer */
-    if (!f->prot) {
-        const uint32_t *fbm = (const uint32_t *)mem_ptr(addr);
-        for (int y = 0; y < 272; y += 2) for (int x = 0; x < 480; x += 2) f->nat[(y >> 1) * 240 + (x >> 1)] = fbm[(size_t)y * f->stride + x];
+    const GpuCheckMode mode = sync ? GpuCheckMode::Wait : GpuCheckMode::Poll;
+    check(*f, mode);
+    if (sync) {
+        start_frame_check(*f, fr, mode);
+        check(*f, mode);
     }
-    /* a reducao le o quadro real: fica para ge_gpu_frame_post, depois do intermediario (com ela aqui o quadro real retido na fila saia antes dele) */
-    if (sync) { int t = gpu_check_start(f->id); if (t >= 0) { f->ticket = t; f->ckp = true; check(*f); } }
-    else g_ck_pend = (int)(f - g_gf);
-    /* entra no modo sem raster nativo depois de 3 quadros sem acesso nem divergencia */
+    // Keep the native buffer until at least one matching sample has been checked.
     if (g_skip_ok) for (auto &r : g_gf) {
-        if (!r.used || r.prot || r.stale || r.needResync || !skip_eligible(r) || fr < std::max(r.lastFault, r.lastBad) + 3) continue;
-        if (&r == f && native) continue;
-        DWORD old; if (!VirtualProtect(mem_ptr(r.addr), prot_bytes(r), PAGE_NOACCESS, &old)) continue;
-        r.prot = true; r.ckp = false;
+        if (!r.used || r.prot || !r.validated || r.ticket >= 0 || r.stale || r.needResync ||
+            !skip_eligible(r) || fr < std::max(r.lastFault, r.lastBad) + 3) continue;
+        DWORD old;
+        if (VirtualProtect(mem_ptr(r.addr), prot_bytes(r), PAGE_NOACCESS, &old)) r.prot = true;
     }
+    // Sample the real frame after any interpolated frame has been presented.
+    if (!sync) g_ck_pend = (int)(f - g_gf);
     return native ? -1 : f->id;
 }
 void ge_set_gpu(bool on) {
@@ -1540,7 +1609,7 @@ void ge_set_gpu(bool on) {
     if (!on) { gpu_reset_fbs(); gpu_tex_clear(); }
     g_gpu_on = on;
     if (on) { static bool h; if (!h) { h = true; AddVectoredExceptionHandler(1, vram_fault); } }
-    g_small_valid = false;
+    g_small_frame = 0;
     for (auto &s : g_sh) s = Shadow();
     fprintf(stderr, "[gpu] renderizador por GPU %s\n", on ? "ligado" : "desligado");
 }
@@ -1838,6 +1907,5 @@ void ge_state_load(const std::shared_ptr<void> &p) {   /* after memory is restor
     g_ge_depth = 0; g_ge_finished.clear();
     texcache_flush(); g_ep_tr++;
     for (auto &sh : g_sh) sh = Shadow();
-    g_small_valid = false;
     gpu_reset_fbs();   /* drops the GPU frame buffers (and the 60/120 FPS interpolation history): they are rebuilt from VRAM on the next primitive */
 }

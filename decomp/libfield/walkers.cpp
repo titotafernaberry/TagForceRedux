@@ -4,6 +4,7 @@
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "rain_shelter.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -26,7 +27,10 @@ bool hasResource(SwapCtx &x, const SceneObject &object) {
 }
 
 /* ---- FUN_091ca240: clears the walkers and spots ---- */
-void swap_ResetWalkers(SwapCtx &x) { memset(x.mem(guest(x, kWalkers) - 0x10), 0, 0x5020); }
+void swap_ResetWalkers(SwapCtx &x) {
+    resetRainShelters();
+    memset(x.mem(guest(x, kWalkers) - 0x10), 0, 0x5020);
+}
 SwapReg reg_ResetWalkers({"libfield.ResetWalkers", MODULE, offsetOf(0x091CA240), swap_ResetWalkers});
 
 /* Picks a neighbour cell at random (and turns the walker towards it) until one is close enough to home, free and walkable; gives up after ten rolls.
@@ -62,6 +66,7 @@ int32_t chooseStep(SwapCtx &x, Walker &walker) {
 /* ---- FUN_091ca320: one frame of every walker and spot ---- */
 void swap_UpdateWalkers(SwapCtx &x) {
     const FieldState &state = fieldState(x);
+    updateRainShelters(x);
     for (int32_t i = 0; i < kWalkerCount; i++) {
         Walker &walker = walkers(x)[i];
         if (!isLiveObject(walker.object)) continue;
@@ -91,7 +96,12 @@ void swap_UpdateWalkers(SwapCtx &x) {
                     }
                 }
             } else if (walker.object.mode == 0 && state.mapIdle != 0) {
-                if (walker.wait < 1) {
+                const RainStep rainStep = chooseRainStep(x, i, walker);
+                if (rainStep == RainStep::Walk) {
+                    walker.object.mode = 1;
+                    walker.progress = 0;
+                    markCell(x, walker.targetX, walker.targetZ, kCellWalker);
+                } else if (rainStep == RainStep::Native && walker.wait < 1) {
                     const int32_t tries = chooseStep(x, walker);
                     if (tries < kTries) {
                         walker.object.mode = 1;
@@ -100,12 +110,13 @@ void swap_UpdateWalkers(SwapCtx &x) {
                         walker.object.mode = 0;
                         walker.wait = (int32_t)((x.callNid(ehsys::nid::NextRandom) & 0xFFFF) % kWaitRange + kWaitMin);
                     }
-                } else {
+                } else if (rainStep == RainStep::Native) {
                     walker.wait--;
                 }
             }
             cellX = walker.cellX;
         }
+        if (rainWalkerAway(i, walker)) continue;
         markCell(x, cellX, walker.cellZ, kCellWalker);
         if (walker.object.kind == kSpecialKind) {
             for (int32_t a = -3; a < 2; a++)
@@ -123,8 +134,9 @@ SwapReg reg_UpdateWalkers({"libfield.UpdateWalkers", MODULE, offsetOf(0x091CA320
 /* ---- FUN_091ca704: draws the walkers and spots whose resource is loaded ---- */
 void swap_DrawWalkers(SwapCtx &x) {
     for (int32_t i = 0; i < kWalkerCount; i++) {
-        const SceneObject &object = walkers(x)[i].object;
-        if (isLiveObject(object) && hasResource(x, object)) x.callLocal(fn::DrawObject, guest(x, kWalkers) + i * sizeof(Walker));
+        const Walker &walker = walkers(x)[i];
+        if (isLiveObject(walker.object) && !rainWalkerAway(i, walker) && hasResource(x, walker.object))
+            x.callLocal(fn::DrawObject, guest(x, kWalkers) + i * sizeof(Walker));
     }
     for (int32_t i = 0; i < kSpotCount; i++) {
         const SceneObject &object = spots(x)[i].object;
@@ -144,7 +156,7 @@ void swap_WalkerAt(SwapCtx &x) {
     for (int32_t i = 0; i < kWalkerCount; i++) {
         Walker &walker = walkers(x)[i];
         const uint32_t walkerAddress = guest(x, kWalkers) + i * sizeof(Walker);
-        if (!isLiveObject(walker.object)) continue;
+        if (!isLiveObject(walker.object) || rainWalkerAway(i, walker)) continue;
         if (x.callLocal(fn::PointHitsCell, unused, walkerAddress + offsetof(SceneObject, position), point, walkerAddress) != 0) found = *view<uint32_t>(x, walkerAddress);
         if (walker.path != 0) {
             for (int32_t k = 0; k < walker.pathCount; k++) {

@@ -205,8 +205,9 @@ def extend(gim, filetbl, cardm_tf3, gids):
     pages that receive faces get a new palette (median cut of old and new colors). Returns (cis_all.gim, fileTbl.dat)"""
     a = Atlas(gim)
     ids = list(struct.unpack_from("<%dH" % (len(filetbl) // 2 - 2), filetbl, 4))
-    count0, n_new = len(ids), len(gids)
-    total = count0 + n_new
+    # The native list includes the card-back cell at index zero.
+    count0 = len(ids) + 1
+    total = count0 + len(gids)
     pages = -(-total // PER_PAGE)
     rgb = []
     for p in range(a.n):
@@ -236,5 +237,5 @@ def extend(gim, filetbl, cardm_tf3, gids):
                 pl = np.zeros((256, 3), np.uint8)
         pal.append(np.concatenate([pl, np.full((256, 1), 255, np.uint8)], axis=1).tobytes())
     pix = b"".join(_swizzle(l, PAGE, PAGE) for l in lin)
-    ft = struct.pack("<HH", len(ids), 0) + struct.pack("<%dH" % len(ids), *ids)
+    ft = struct.pack("<HH", len(ids) + 1, 0) + struct.pack("<%dH" % len(ids), *ids)
     return _gim_blocks(gim, pages, pix, b"".join(pal)), ft

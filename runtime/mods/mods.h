@@ -34,4 +34,7 @@ void mods_sync_portuguese(unsigned nativeLanguage); /* reconcile the package wit
 void mods_set_enabled(int i, bool on);    /* grava/apaga mods/<pasta>/disabled; vale no proximo inicio */
 void mods_texture_dirs(std::vector<std::wstring> &out);   /* pastas de texturas substitutas dos mods ligados */
 bool mods_enabled_has_file(const char *relative);   /* algum mod ligado tem este arquivo (ex.: marca "menu_estilo_pc.txt" do Enhanced) */
+// HD replacements are indexed by the LBA of their original PMF.
+void mods_movie_hd_files(std::vector<std::wstring> &out);
+bool mods_movie_hd_path(uint32_t lba, std::wstring &path);
 void mods_open_folder(void);              /* abre mods/ no Explorer (cria com LEIA-ME se faltar) */

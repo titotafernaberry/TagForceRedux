@@ -188,6 +188,22 @@ struct Walker {
     int32_t pathCount;        /* +0xEC */
 };
 static_assert(sizeof(Walker) == 0xF0, "Walker layout");
+
+// Field handler 8 copies these records into its sprite loading requests.
+struct WalkerLoadRecord {
+    uint32_t character, kind, flags;
+    uint32_t homeX, homeZ, cellX, cellZ;
+    uint32_t visible, fixedSpot, radius, direction;
+    uint32_t interactionNames[2], shadowType, path, pathCount;
+};
+static_assert(sizeof(WalkerLoadRecord) == 0x40);
+struct WalkerLoadArgs {
+    uint32_t records, count;
+    int32_t companionId;
+    uint32_t companionFlags;
+};
+static_assert(sizeof(WalkerLoadArgs) == 0x10);
+
 struct Spot { SceneObject object; uint32_t unknown9C; };   /* a fixed character on the map */
 static_assert(sizeof(Spot) == 0xA0, "Spot layout");
 constexpr uint32_t kWalkers = 0x09206620, kSpots = 0x09208420;

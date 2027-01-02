@@ -48,6 +48,7 @@ if [ -z "$OUT" ]; then
   mkdir -p $PKG/assets/ui $PKG/assets/field $PKG/assets/title
   cp -u assets/ui/*.png $PKG/assets/ui/
   cp -u assets/title/character_selector.ehp $PKG/assets/title/
+  cp -u assets/field/lume.ehp $PKG/assets/field/
   cp -ru assets/field/uniforms $PKG/assets/field/
   for room in ra_room ra_bedroom_hall ra_dining ra_lounge; do
     for archive in "$room.ehp" "${room}_textured.ehp"; do

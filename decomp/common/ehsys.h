@@ -37,6 +37,7 @@ constexpr uint32_t BindTexture = 0x9EA6989A;   /* texture handle */
 constexpr uint32_t BuildSavePath = 0x68728B41;   /* (buffer, device, name) joins the device path and a file name */
 constexpr uint32_t CardName = 0xAD0E1E03;
 constexpr uint32_t OwnedCardCopies = 0xD092D1BD;
+constexpr uint32_t RelationshipPoints = 0xFDEAEA61;   /* (character ID) native affinity score */
 constexpr uint32_t ChangeOwnedCardCopies = 0xCAE5E2ED;  /* (id, 1 adds / 0 removes) one copy */
 constexpr uint32_t CardAttribute = 0xE62CCE79;   /* (card id) attribute: 1 light, 2 dark, 3 water, 4 fire, 5 earth, 6 wind, 8 spell, 9 trap */
 constexpr uint32_t CardIcon = 0xA72D71BF;   /* (card id) icon/type code; 2 selects the field-spell zone in the duel engine */

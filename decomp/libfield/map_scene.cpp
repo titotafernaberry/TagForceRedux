@@ -7,7 +7,9 @@
 #include "field_functions.h"
 #include "ra_door.h"
 #include "ra_interiors.h"
+#include "weather.h"
 #include "hidden_cards.h"
+#include "lume.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -257,7 +259,11 @@ void swap_DrawMapScene(SwapCtx &x) {
         list = drawRaDoor(x, list);
     else if (academy_rank::is_ra_interior_map(mapId))
         list = drawRaInteriorDoors(x, list, mapId);
+    if (mapId == academy_rank::kRaRoomMap)
+        list = drawRaAchievementShelf(x, list);
     list = drawHiddenCards(x, list);
+    list = drawLume(x, list);
+    list = drawRainSplashes(x,list);
     list = x.callLocal(fn::MarkerState, list);
     const uint32_t marker = frame.addr() + 0x20, markerCell = frame.addr() + 0x30;
     if (mapId == kHarbourMap) {

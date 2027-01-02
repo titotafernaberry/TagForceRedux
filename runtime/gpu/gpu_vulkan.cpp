@@ -762,14 +762,36 @@ static void vk_fb_upload(int id, const uint32_t *col, uint32_t cstride, const ui
     full_draw(cb, g_pResync, g_plB, g_natSet, p0, 0, 0, f.w, f.h, f.w, f.h);
     end_render();
 }
-/* comparacao assincrona com o nativo: a reducao e a copia para um buffer do host entram no command buffer do quadro (sem esperar);
- * o resultado e lido 1-2 quadros depois, quando a fence do slot que a continha ja passou */
-struct Ck { Buf rb; int slot; uint64_t serial; bool used; };
-static Ck g_ck[4]; static int g_ckNext;
-static int vk_check_start(int id) {
+// Check the submission that owns the copy before reading or reusing its buffer.
+struct Ck { Buf rb; int slot; uint64_t serial; GpuCheckTicket ticket = -1; };
+constexpr int kPollReadbacks = 4;
+static Ck g_ck[kPollReadbacks + 1];
+static int g_ckNext;
+static GpuCheckTicket g_nextCheckTicket;
+static VkResult vk_check_status(const Ck &c, GpuCheckMode mode) {
+    if (c.slot == g_cur && S().cbRec && c.serial == g_serial) {
+        if (mode == GpuCheckMode::Poll) return VK_NOT_READY;
+        record_pend();
+        submit_slot(true);
+        return VK_SUCCESS;
+    }
+    const Slot &s = g_slot[c.slot];
+    if (s.serial != c.serial) return VK_SUCCESS;
+    if (c.slot == g_held) {
+        if (mode == GpuCheckMode::Poll) return VK_NOT_READY;
+        submit_held();
+    }
+    if (!s.inflight) return VK_SUCCESS;
+    if (mode == GpuCheckMode::Poll) return vkGetFenceStatus(g_dev, s.fence);
+    return vkWaitForFences(g_dev, 1, &s.fence, VK_TRUE, ~0ull);
+}
+static GpuCheckTicket vk_check_start(int id, GpuCheckMode mode) {
     if (id < 0 || id >= kMaxFb || !g_fb[id].used) return -1;
+    const int index = mode == GpuCheckMode::Wait ? kPollReadbacks : g_ckNext;
+    Ck &c = g_ck[index];
+    if (c.ticket >= 0 && vk_check_status(c, mode) != VK_SUCCESS) return -1;
+    if (mode == GpuCheckMode::Poll) g_ckNext = (g_ckNext + 1) % kPollReadbacks;
     record_pend(); ensure_nat(); end_render();
-    int e = g_ckNext; g_ckNext = (g_ckNext + 1) & 3; Ck &c = g_ck[e];
     if (!c.rb.b && !make_buf(c.rb, 480 * 272 * 4, VK_BUFFER_USAGE_TRANSFER_DST_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) { free_buf(c.rb); return -1; }
     VkCommandBuffer cb = cbuf(); FbRec &f = g_fb[id];
     to_layout(cb, f.col, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
@@ -783,17 +805,24 @@ static int vk_check_start(int id) {
     vkCmdCopyImageToBuffer(cb, g_downT.i, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, c.rb.b, 1, &r);
     VkMemoryBarrier2 mb = {VK_STRUCTURE_TYPE_MEMORY_BARRIER_2}; mb.srcStageMask = ST_TR; mb.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT; mb.dstStageMask = VK_PIPELINE_STAGE_2_HOST_BIT; mb.dstAccessMask = VK_ACCESS_2_HOST_READ_BIT;
     VkDependencyInfo di = {VK_STRUCTURE_TYPE_DEPENDENCY_INFO}; di.memoryBarrierCount = 1; di.pMemoryBarriers = &mb; vkCmdPipelineBarrier2(cb, &di);
-    c.slot = g_cur; c.serial = g_serial; c.used = true;   /* este command buffer sera enviado com serial = g_serial (ver submit_slot) */
-    return e;
+    c.slot = g_cur;
+    c.serial = g_serial; // The current command buffer will be submitted with this serial.
+    return c.ticket = g_nextCheckTicket++;
 }
-static bool vk_check_get(int e, uint32_t *out) {
-    if (e < 0 || e > 3 || !g_ck[e].used) return false;
-    Ck &c = g_ck[e]; double t0 = gpu_now_us();
-    if (c.slot == g_cur && S().cbRec && c.serial == g_serial) { record_pend(); submit_slot(true); }   /* ainda nao enviado (uso no mesmo quadro): envia e espera */
-    else { Slot &s = g_slot[c.slot]; if (s.inflight && s.serial == c.serial) vkWaitForFences(g_dev, 1, &s.fence, VK_TRUE, ~0ull); }
-    c.used = false;
-    memcpy(out, c.rb.p, 480 * 272 * 4); g_gpu_us[1] += gpu_now_us() - t0;
-    return true;
+static GpuCheckResult vk_check_get(GpuCheckTicket ticket, uint32_t *out, GpuCheckMode mode) {
+    if (ticket < 0) return GpuCheckResult::Unavailable;
+    for (auto &c : g_ck) {
+        if (c.ticket != ticket) continue;
+        const double t0 = gpu_now_us();
+        const VkResult result = vk_check_status(c, mode);
+        if (result == VK_NOT_READY) return GpuCheckResult::Pending;
+        c.ticket = -1;
+        if (result != VK_SUCCESS) return GpuCheckResult::Unavailable;
+        memcpy(out, c.rb.p, 480 * 272 * 4);
+        g_gpu_us[1] += gpu_now_us() - t0;
+        return GpuCheckResult::Ready;
+    }
+    return GpuCheckResult::Unavailable;
 }
 static bool vk_fb_readback(int id, std::vector<uint32_t> &out, int *w, int *h) {
     if (id < 0 || id >= kMaxFb || !g_fb[id].used) return false;
@@ -1015,6 +1044,7 @@ static void destroy_all(void) {
     if (g_qp) { vkDestroyQueryPool(g_dev, g_qp, nullptr); g_qp = VK_NULL_HANDLE; }
     if (g_pcache) vkDestroyPipelineCache(g_dev, g_pcache, nullptr); g_pcache = VK_NULL_HANDLE;
     for (auto &c : g_ck) { free_buf(c.rb); c = Ck(); }
+    g_ckNext = 0;
     for (auto &a : g_acqSem) if (a) { vkDestroySemaphore(g_dev, a, nullptr); a = VK_NULL_HANDLE; }
     for (auto &s : g_slot) { free_buf(s.vb); free_buf(s.st); if (s.fence) vkDestroyFence(g_dev, s.fence, nullptr); if (s.acquire) vkDestroySemaphore(g_dev, s.acquire, nullptr); if (s.pool) vkDestroyCommandPool(g_dev, s.pool, nullptr); s = Slot(); }
     for (auto &m : g_sm) if (m) { vkDestroyShaderModule(g_dev, m, nullptr); m = VK_NULL_HANDLE; }

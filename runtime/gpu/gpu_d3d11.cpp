@@ -305,14 +305,26 @@ void d3d_fb_upload(int id, const uint32_t *col, uint32_t cstride, const uint16_t
     g_ctx->Draw(3, 0);
     ID3D11ShaderResourceView *nul[2] = {nullptr, nullptr}; g_ctx->PSSetShaderResources(0, 2, nul);
 }
-static ID3D11Texture2D *g_ckStage[4]; static bool g_ckUsed[4]; static int g_ckNext;
-int d3d_check_start(int id) {
+struct CheckReadback {
+    ID3D11Texture2D *staging = nullptr;
+    GpuCheckTicket ticket = -1;
+};
+constexpr int kPollReadbacks = 4;
+static CheckReadback g_checks[kPollReadbacks + 1]; // The last slot is reserved for immediate reads.
+static int g_nextCheck;
+static GpuCheckTicket g_nextCheckTicket;
+
+static GpuCheckTicket d3d_check_start(int id, GpuCheckMode mode) {
     if (id < 0 || id >= kMaxFb || !g_fb[id].used) return -1;
+    const int index = mode == GpuCheckMode::Wait ? kPollReadbacks : g_nextCheck;
+    if (mode == GpuCheckMode::Poll) g_nextCheck = (g_nextCheck + 1) % kPollReadbacks;
+    CheckReadback &check = g_checks[index];
+    // The immediate context orders copies to the same texture. Any previous ticket now expires.
     d3d_flush(); ensure_nat(); GFb &f = g_fb[id]; resolve_fb(f);
-    int e = g_ckNext; g_ckNext = (g_ckNext + 1) & 3;
-    if (!g_ckStage[e]) {
+    if (!check.staging) {
         D3D11_TEXTURE2D_DESC d = {}; d.Width = 480; d.Height = 272; d.MipLevels = 1; d.ArraySize = 1; d.SampleDesc.Count = 1; d.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-        d.Usage = D3D11_USAGE_STAGING; d.CPUAccessFlags = D3D11_CPU_ACCESS_READ; if (FAILED(g_dev->CreateTexture2D(&d, nullptr, &g_ckStage[e]))) return -1;
+        d.Usage = D3D11_USAGE_STAGING; d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        if (FAILED(g_dev->CreateTexture2D(&d, nullptr, &check.staging))) return -1;
     }
     full_pass_prep();
     g_ctx->OMSetRenderTargets(1, &g_downR, nullptr); g_ctx->OMSetDepthStencilState(g_dsOff, 0);
@@ -321,16 +333,27 @@ int d3d_check_start(int id) {
     g_ctx->Draw(3, 0);
     ID3D11ShaderResourceView *nul = nullptr; g_ctx->PSSetShaderResources(0, 1, &nul);
     g_ctx->OMSetRenderTargets(0, nullptr, nullptr);
-    g_ctx->CopyResource(g_ckStage[e], g_downT);
-    g_ckUsed[e] = true; return e;
+    g_ctx->CopyResource(check.staging, g_downT);
+    return check.ticket = g_nextCheckTicket++;
 }
-bool d3d_check_get(int e, uint32_t *out) {
-    if (e < 0 || e > 3 || !g_ckUsed[e]) return false;
-    double t0 = gpu_now_us(); g_ckUsed[e] = false;
-    D3D11_MAPPED_SUBRESOURCE m; if (FAILED(g_ctx->Map(g_ckStage[e], 0, D3D11_MAP_READ, 0, &m))) return false;
-    for (int y = 0; y < 272; y++) memcpy(out + (size_t)y * 480, (const uint8_t *)m.pData + (size_t)y * m.RowPitch, 480 * 4);
-    g_ctx->Unmap(g_ckStage[e], 0); g_gpu_us[1] += gpu_now_us() - t0;
-    return true;
+static GpuCheckResult d3d_check_get(GpuCheckTicket ticket, uint32_t *out, GpuCheckMode mode) {
+    if (ticket < 0) return GpuCheckResult::Unavailable;
+    for (auto &check : g_checks) {
+        if (check.ticket != ticket) continue;
+        const double t0 = gpu_now_us();
+        const UINT flags = mode == GpuCheckMode::Poll ? D3D11_MAP_FLAG_DO_NOT_WAIT : 0;
+        D3D11_MAPPED_SUBRESOURCE m;
+        const HRESULT result = g_ctx->Map(check.staging, 0, D3D11_MAP_READ, flags, &m);
+        if (result == DXGI_ERROR_WAS_STILL_DRAWING) return GpuCheckResult::Pending;
+        check.ticket = -1;
+        if (FAILED(result)) return GpuCheckResult::Unavailable;
+        for (int y = 0; y < 272; y++)
+            memcpy(out + (size_t)y * 480, (const uint8_t *)m.pData + (size_t)y * m.RowPitch, 480 * 4);
+        g_ctx->Unmap(check.staging, 0);
+        g_gpu_us[1] += gpu_now_us() - t0;
+        return GpuCheckResult::Ready;
+    }
+    return GpuCheckResult::Unavailable;
 }
 bool d3d_fb_readback(int id, std::vector<uint32_t> &out, int *w, int *h) {
     if (id < 0 || id >= kMaxFb || !g_fb[id].used) return false;
@@ -682,7 +705,8 @@ static void d3d_destroy_all(void) {
     for (auto &t : g_tex) rel(t.srv); g_tex.assign(1, GTex{}); g_tex_free.clear();
     for (auto &kv : g_bsMap) kv.second->Release(); g_bsMap.clear();
     for (auto &kv : g_dsMap) kv.second->Release(); g_dsMap.clear();
-    for (auto &s : g_ckStage) rel(s); for (auto &u : g_ckUsed) u = false;
+    for (auto &check : g_checks) { rel(check.staging); check.ticket = -1; }
+    g_nextCheck = 0;
     ring_free_all();
     rel(g_natC); rel(g_natZ); rel(g_downT); rel(g_downStage); rel(g_natCs); rel(g_natZs); rel(g_downR);
     rel(g_bsOpaque); rel(g_dsOff); rel(g_rsFull); rel(g_dsAlways); rel(g_rsScissor); rel(g_bsAlpha);

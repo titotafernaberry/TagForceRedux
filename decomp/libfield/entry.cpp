@@ -9,6 +9,9 @@
 #include "field_functions.h"
 #include "ra_door.h"
 #include "ra_interiors.h"
+#include "rain_shelter.h"
+#include "weather.h"
+#include "lume.h"
 #include "../../runtime/mods/hooks.h"
 #include <string.h>
 
@@ -83,6 +86,8 @@ SwapReg reg_Start({"libfield.Start", MODULE, offsetOf(0x091D01B4), swap_Start});
 
 /* ---- FUN_091d0b64: clears every part of the field ---- */
 void swap_ResetAll(SwapCtx &x) {
+    resetWeather();
+    resetLume();
     x.callLocal(fn::ResetCameraShake);
     x.callLocal(fn::ResetEffects);
     x.callLocal(fn::ResetWorldMap);
@@ -100,7 +105,7 @@ SwapReg reg_ResetAll({"libfield.ResetAll", MODULE, offsetOf(0x091D0B64), swap_Re
 
 /* ---- campo_atualizar_quadro: one frame of the field ---- */
 void swap_FrameUpdate(SwapCtx &x) {
-    if (fieldFlags(x).started == 0) return;
+    if (fieldFlags(x).started == 0) { resetWeather(); return; }
     x.callLocal(fn::UpdateDp);
     x.callLocal(fn::PumpLoader);
     x.callLocal(fn::UpdateMessage);
@@ -116,6 +121,8 @@ void swap_FrameUpdate(SwapCtx &x) {
     x.callLocal(fn::UpdateBanner);
     x.callLocal(fn::UpdateScreenFade);
     x.callLocal(fn::CheckHandlersDone);
+    updateWeather(x);
+    updateLume(x);
     fieldState(x).frame++;
 }
 SwapReg reg_FrameUpdate({"libfield.FrameUpdate", MODULE, offsetOf(0x091D0304), swap_FrameUpdate});
@@ -152,6 +159,7 @@ void swap_FrameDraw(SwapCtx &x) {
     x.callLocal(fn::DrawIndicators);
     x.callLocal(fn::DrawWalkers);
     x.callLocal(fn::DrawEffects);
+    drawWeather(x);
     x.callLocal(fn::DrawDialog);
     x.callLocal(fn::DrawBanner);
 }
@@ -184,6 +192,21 @@ void swap_Invoke(SwapCtx &x) {
         args[0] = targetMap;
         args[1] = args[2] = 0;
         x.callAddr(start, room.addr());
+    } else if (handler == kLoadWalkersHandler && hasRainVisitors(x, mapScene(x).mapId)) {
+        const WalkerLoadArgs native = x.at<WalkerLoadArgs>(argument);
+        if (native.count >= kWalkerCount || (native.count != 0 && native.records == 0)) {
+            x.callAddr(start, argument);
+        } else {
+            GuestStack block(x, sizeof(WalkerLoadArgs) + kWalkerCount * sizeof(WalkerLoadRecord));
+            auto &args = x.at<WalkerLoadArgs>(block.addr());
+            args = native;
+            args.records = block.addr() + sizeof(WalkerLoadArgs);
+            auto *records = view<WalkerLoadRecord>(x, args.records);
+            if (native.count != 0)
+                memcpy(records, x.mem(native.records), native.count * sizeof(WalkerLoadRecord));
+            appendRainVisitors(x, mapScene(x).mapId, records, args.count);
+            x.callAddr(start, block.addr());
+        }
     } else if (handler == kSpawnPlayerHandler &&
                (insideRa || (mapScene(x).mapId == kRaExteriorMap && target == RaDestination::Door))) {
         GuestStack spawn(x, 16);

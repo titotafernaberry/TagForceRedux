@@ -5,6 +5,10 @@
 #include "../common/ehsys.h"
 #include "../common/campaign_stats.h"
 #include "../common/academy_rank.h"
+#include "../common/affinity_encounters.h"
+#include "../common/side_quests.h"
+#include "../common/duelists.h"
+#include "../libduel_mgr/duel_records.h"
 #include "story_data.h"
 #include "story_functions.h"
 #include "../../runtime/mods/hooks.h"
@@ -46,6 +50,7 @@ void recordNativeWrittenExam(SwapCtx &x, size_t exam = academy_rank::kWrittenExa
     uint32_t correct = 0;
     while ((grade >> correct) != 1) ++correct;
     academy_rank::record_written_exam(correct, exam);
+    if (exam < academy_rank::kWrittenExamCount) side_quests::recordExam(correct, exam);
 }
 
 // Opcode C351 displays the closing line after the actual grading branches.
@@ -85,6 +90,10 @@ constexpr uint32_t kFieldCallbacks[6] = {0x08F08F20, 0x08EFF060, 0x08F04018, 0x0
 void swap_FieldSetup(SwapCtx &x) {
     if (x.callLocal(fn::FieldStateMode) != 0) x.callLocal(fn::Fun08EFED34, x.callLocal(fn::Fun08F096D8));
     const uint32_t flag = x.callLocal(fn::StoryMode) == 2 || stepState(x).scene == 2 ? 1 : 0;
+    if (!flag) {
+        const uint32_t day = x.callLocal(fn::CurrentDayOfYear);
+        academy_rank::refresh_rivalries(x, day);
+    }
     GuestStack block(x, 96);
     uint32_t *arguments = (uint32_t *)x.mem(block.addr());
     x.callLocal(fn::DateFieldPointers, block.addr());
@@ -263,12 +272,50 @@ void swap_AdvanceTime(SwapCtx &x) {
         }
     }
     x.callLocal(fn::LoadAllCharacters, mode);
+    const uint32_t day = x.callLocal(fn::CurrentDayOfYear);
+    academy_rank::refresh_rivalries(x, day);
 }
 SwapReg reg_AdvanceTime({"libstory.AdvanceTime", MODULE, offsetOf(0x08F05F50), swap_AdvanceTime});
 
 /* ---- FUN_08f05aec: one step of the story's state machine. Most steps run a function and leave the step as it is; the module steps (0xD .. 0x2D, three per
  * place module) load a module and move on, or unload it and go back to step 4. ---- */
 constexpr uint32_t kFirstModuleStep = 0xD, kLastModuleStep = 0x2D, kStepsPerModule = 3, kIdleStep = 4, kMapStepAfterAnswer = 0x33, kMapStepEnd = 0xC;
+void launchAffinityDuel(SwapCtx &x, StepState &state, const affinity::Encounter &encounter) {
+    using namespace duel_mgr;
+    // The native solo field duel uses two player records and its usual rules.
+    // Deck 354 loads the player's equipped deck. The other slot uses the story opponent's deck.
+    constexpr uint32_t kSetupSize = kDuelSlotBase + 4 * kPlayerRecordSize;
+    constexpr uint32_t kDeckId = 4;
+    constexpr uint32_t kStopField = offsetOf(0x08F075E4);
+    constexpr uint32_t kStoryControl = 0x13A4081A;
+    constexpr uint32_t kDeckForCharacter = offsetOf(0x08F0F3AC);
+    constexpr uint32_t kDuelScratchReset = offsetOf(0x08F0E590);
+    const uint32_t nativeDeck = x.callLocal(kDeckForCharacter, encounter.character - duelist::kFirstCharacterId);
+    const uint32_t opponentDeck = duelist::IsDeckOf(encounter.character, nativeDeck)
+        ? nativeDeck : duelist::FirstDeck(encounter.character);
+    x.callLocal(kStopField);
+    x.callLocal(kDuelScratchReset);
+    GuestStack setup(x, kSetupSize);
+    const uint32_t address = setup.addr();
+    memset(x.mem(address), 0, kSetupSize);
+    x.at<uint32_t>(address + 0x110) = x.callNid(ehsys::nid::RandomNumber);
+    x.at<uint32_t>(address + 0x114) = x.callNid(ehsys::nid::RandomNumber) & 1;
+    auto &settings = x.at<SettingsBlock>(address);
+    settings.duelKind = settings.resultMode = settings.teamMode = 1;
+    x.at<uint8_t>(address + 0x11C) = 1;
+    const uint32_t player = address + kDuelSlotBase;
+    const uint32_t opponent = player + kPlayerRecordSize;
+    x.at<uint16_t>(player) = 1;
+    x.at<uint16_t>(player + kDeckId) = duelist::kSpecialDeckNoVariant;
+    x.at<uint16_t>(opponent) = encounter.character;
+    x.at<uint16_t>(opponent + kDeckId) = (uint16_t)opponentDeck;
+    x.callNid(ehsys::nid::PrepareDuel, address);
+    x.callNid(kStoryControl, 0);
+    x.callLocal(fn::SetOverlayState, 1, 1, 0);
+    x.callLocal(fn::SetStoryMode, 4);
+    state.step = kMapStepEnd;
+}
+
 void swap_Step(SwapCtx &x) {
     StepState &state = stepState(x);
     const uint32_t step = state.step;
@@ -286,6 +333,10 @@ void swap_Step(SwapCtx &x) {
     case 4: x.callLocal(fn::StepRunner04); break;
     case 5: x.callLocal(fn::StepRunner05); break;
     case 6:
+        if (const auto *encounter = affinity::takeDuelRequest()) {
+            launchAffinityDuel(x, state, *encounter);
+            break;
+        }
         // The original handler consumes the field's travel answer, fades
         // out, and converts its map selection into the story place.
         x.callLocal(fn::StepRunner06);
@@ -315,6 +366,7 @@ SwapReg reg_Step({"libstory.Step", MODULE, offsetOf(0x08F05AEC), swap_Step});
 
 /* ---- FUN_08efcaf0: zeroes every part of the story: the heaps, the characters' scripts, the registers, the mail, the lessons... ---- */
 void swap_ResetAll(SwapCtx &x) {
+    affinity::resetMail();
     static const uint32_t kResets[] = {0x08F05128, 0x08F0B11C, 0x08F053E4, 0x08F0F284, 0x08EFECFC, 0x08EFCC70, 0x08F0BCF0, 0x08F03DE4, 0x08EFF418, 0x08F094D8,
                                        0x08F0C2A0, 0x08F0E098, 0x08F0C678, 0x08F0E548, 0x08F0EFEC, 0x08F0FBE8, 0x08F09718, 0x08F0FEF4, 0x08F101B8, 0x08F10324};
     for (uint32_t reset : kResets) x.callLocal(offsetOf(reset));
@@ -414,6 +466,11 @@ void swap_Start(SwapCtx &x) {
     case 3: state.step = kStepAfterAnswer; break;
     case 4: case 5: {
         prepareStartRecord();
+        if (affinity::isFriendlyDuel() || affinity::isRivalDuel() || affinity::returningFromDuel()) {
+            affinity::handleDuelReturn();
+            state.step = kStepContinue;
+            break;
+        }
         const uint32_t record = x.callNid(ehsys::nid::GetStartRequest);
         const uint32_t place = placeForKind(x.at<uint32_t>(record + 0x20));
         x.callLocal(fn::Fun08EFF2E8, x.at<uint32_t>(record + 0x24));

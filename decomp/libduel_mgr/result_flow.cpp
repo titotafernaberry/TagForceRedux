@@ -3,6 +3,8 @@
 #include "../common/campaign_stats.h"
 #include "../common/academy_rank.h"
 #include "../common/partner_gifts.h"
+#include "../common/affinity_encounters.h"
+#include "../common/side_quests.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -28,7 +30,18 @@ void DuelResult::Start() {
         ? played.roundOutcome
         : GetDuelOutcome();
     campaign_stats::record_outcome(outcome);
-    if (awardsRank) {
+    const bool rivalryChallenge = affinity::isRivalDuel();
+    if (rivalryChallenge || affinity::isFriendlyDuel()) {
+        const uint32_t opponent = ehsys::GetSettingsBlock(x_) + kDuelSlotBase + kPlayerRecordSize;
+        const uint16_t character = x_.at<uint16_t>(opponent);
+        if (affinity::recordDuelResult(character, outcome) && rivalryChallenge) {
+            academy_rank::record_duel(x_, outcome, character, 0, true);
+            if (outcome == 1) {
+                partner_gifts::recordWin(x_, character);
+                side_quests::recordWin(x_, character);
+            }
+        }
+    } else if (awardsRank && !affinity::returningFromDuel()) {
         const bool tag = mode.teamMode == kTeamModeFour;
         const uint32_t slots = ehsys::GetSettingsBlock(x_) + kDuelSlotBase;
         const uint16_t first = x_.at<uint16_t>(slots + kPlayerRecordSize);
@@ -37,6 +50,7 @@ void DuelResult::Start() {
         if (outcome == 1) {
             partner_gifts::recordWin(x_, first);
             if (tag) partner_gifts::recordWin(x_, second);
+            else side_quests::recordWin(x_, first);
         }
     }
     const uint32_t heap = x_.callNid(kGetDuelHeap);

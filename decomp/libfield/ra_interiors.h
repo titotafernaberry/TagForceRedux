@@ -80,6 +80,9 @@ void restoreRaTourGuide(SwapCtx &x);
 
 uint32_t raWardrobeTexture(bool female);
 bool nearRaWardrobe(const Vec3 &position);
+uint32_t raAchievementTexture();
+bool nearRaAchievementShelf(const Vec3 &position);
+uint32_t drawRaAchievementShelf(SwapCtx &x, uint32_t list);
 bool raInteriorDoorsActive(int32_t map);
 void showRaInteriorArrival(int32_t map, const Vec3 &position);
 void updateRaInteriorDoors(SwapCtx &x, int32_t map, const Vec3 &position);

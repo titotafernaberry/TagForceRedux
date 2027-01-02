@@ -58,12 +58,14 @@ using Picture = std::array<uint8_t, kPortraitSize>;
 constexpr unsigned kPortraitCount = sizeof kSources / sizeof kSources[0];
 static_assert(kPortraitSize % 16 == 0, "GU texture alignment");
 
-struct PortraitCache {
-    std::array<Picture, kPortraitCount> images{};
-    std::array<uint32_t, kLastCharacterId + 1> offsets{};
-    unsigned count = 0;
+struct CachedPortrait {
+    Picture image{};
+    bool attempted = false;
+    bool available = false;
+    bool uploaded = false;
 };
 
+std::array<CachedPortrait, kPortraitCount> portraits{};
 uint32_t portraitStorage = 0;
 
 uint32_t word(const uint8_t *data) {
@@ -106,42 +108,43 @@ bool readPortrait(const PortraitSource &source, Picture &picture) {
     return false;
 }
 
-const PortraitCache &portraits() {
-    static const PortraitCache cache = [] {
-        PortraitCache result;
-        for (const PortraitSource &source : kSources) {
-            if (!readPortrait(source, result.images[result.count])) continue;
-            result.offsets[source.character] = ++result.count;
-        }
-        return result;
-    }();
-    return cache;
-}
-
 } // namespace
 
-unsigned loadRankingPortraits(SwapCtx &x) {
-    const PortraitCache &cache = portraits();
-    if (cache.count == 0) return 0;
-    const uint32_t bytes = cache.count * kPortraitSize;
-    if (portraitStorage == 0) portraitStorage = x.callLocal(fn::HeapAlloc, bytes);
-    if (portraitStorage == 0) return 0;
-    memcpy(x.mem(portraitStorage), cache.images.data(), bytes);
-    return cache.count;
+bool allocateRankingPortraits(SwapCtx &x) {
+    if (portraitStorage == 0)
+        portraitStorage = x.callLocal(fn::HeapAlloc, kPortraitCount * kPortraitSize);
+    return portraitStorage != 0;
 }
 
 void freeRankingPortraits(SwapCtx &x) {
     if (portraitStorage != 0) x.callLocal(fn::HeapFree, portraitStorage);
-    portraitStorage = 0;
+    forgetRankingPortraitStorage();
 }
 
-void forgetRankingPortraitStorage() { portraitStorage = 0; }
+void forgetRankingPortraitStorage() {
+    portraitStorage = 0;
+    for (CachedPortrait &portrait : portraits) portrait.uploaded = false;
+}
 
-uint32_t rankingPortrait(uint16_t character, bool femalePlayer) {
+uint32_t rankingPortrait(SwapCtx &x, uint16_t character, bool femalePlayer) {
     if (portraitStorage == 0 || character > kLastCharacterId) return 0;
     if (character == 0 && femalePlayer) character = kAlexis;
-    const uint32_t index = portraits().offsets[character];
-    return index == 0 ? 0 : portraitStorage + (index - 1) * kPortraitSize;
+    for (unsigned i = 0; i < kPortraitCount; ++i) {
+        if (kSources[i].character != character) continue;
+        CachedPortrait &portrait = portraits[i];
+        if (!portrait.attempted) {
+            portrait.available = readPortrait(kSources[i], portrait.image);
+            portrait.attempted = true;
+        }
+        if (!portrait.available) return 0;
+        const uint32_t address = portraitStorage + i * kPortraitSize;
+        if (!portrait.uploaded) {
+            memcpy(x.mem(address), portrait.image.data(), kPortraitSize);
+            portrait.uploaded = true;
+        }
+        return address;
+    }
+    return 0;
 }
 
 } // namespace field

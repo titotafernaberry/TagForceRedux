@@ -32,13 +32,19 @@ extern double g_gpu_us[8];                          /* tempo acumulado (us) por 
 extern double g_gpu_wait_ms;                        /* ms esperando a GPU terminar um gpu_kick (gpu_wait_kicked) */
 extern double g_gpu_pipe_ms;                        /* ms gastos criando pipelines (compilacao de sombreadores no driver); o display.cpp mostra nos quadros pesados */
 double gpu_now_us(void);
+using GpuCheckTicket = int64_t;
+enum class GpuCheckMode { Poll, Wait };
+enum class GpuCheckResult { Unavailable, Pending, Ready };
+
 /* backend de GPU: Direct3D 11 (gpu_d3d11.cpp) ou Vulkan (gpu_vulkan.cpp); as funcoes gpu_* (gpu.cpp) chamam o backend escolhido */
 struct GpuBackend {
     const char *name;
     bool (*init)(HWND); bool (*ready)(void); void (*release_swapchain)(void); const char *(*adapter_name)(void);
     int (*fb_create)(int, int, int); void (*fb_destroy)(int);
     void (*fb_upload)(int, const uint32_t *, uint32_t, const uint16_t *, uint32_t);
-    int (*check_start)(int); bool (*check_get)(int, uint32_t *); bool (*fb_readback)(int, std::vector<uint32_t> &, int *, int *);
+    GpuCheckTicket (*check_start)(int, GpuCheckMode);
+    GpuCheckResult (*check_get)(GpuCheckTicket, uint32_t *, GpuCheckMode);
+    bool (*fb_readback)(int, std::vector<uint32_t> &, int *, int *);
     void (*draw)(const GpuState &, const GpuVtx *, int); void (*flush)(void);
     uint32_t (*tex_create)(int, int, const uint32_t *, bool); void (*tex_release)(uint32_t);
     void (*present_fb)(int); void (*present_pixels)(const uint32_t *, int, int); void (*present_last)(void); void (*set_overlay)(const uint32_t *);
@@ -68,8 +74,9 @@ int  gpu_fb_create(int nw, int nh, int res);         /* quadro sombra de nw x nh
 void gpu_fb_destroy(int fb);
 /* refaz o quadro sombra a partir do quadro nativo (cor 8888 com passo em pixels, profundidade 16 bits) */
 void gpu_fb_upload(int fb, const uint32_t *col, uint32_t cstride, const uint16_t *z, uint32_t zstride);
-int gpu_check_start(int fb);                                 /* comeca a reduzir o quadro sombra (media res x res) para comparar com o nativo; NAO espera a GPU; devolve um bilhete (-1 = falhou) */
-bool gpu_check_get(int ticket, uint32_t *out480x272);        /* resultado (ABGR 480x272) do bilhete; espera a GPU se preciso (normalmente ja terminou, 1-2 quadros depois) */   /* media de cada bloco res x res (ABGR), para comparar com o nativo */
+// Poll leaves an unfinished check pending. Wait is for immediate VRAM reads and synchronous diagnostics.
+GpuCheckTicket gpu_check_start(int fb, GpuCheckMode mode);
+GpuCheckResult gpu_check_get(GpuCheckTicket ticket, uint32_t *out480x272, GpuCheckMode mode);
 bool gpu_fb_readback(int fb, std::vector<uint32_t> &out, int *w, int *h);   /* imagem inteira em ABGR */
 
 void gpu_draw(const GpuState &s, const GpuVtx *v, int n);   /* triangulos (lista), em coordenadas nativas */

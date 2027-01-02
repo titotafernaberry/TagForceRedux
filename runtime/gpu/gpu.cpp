@@ -43,8 +43,11 @@ void gpu_release_swapchain(void) { GL; if (g_b) g_b->release_swapchain(); }
 int gpu_fb_create(int nw, int nh, int res) { GL; return g_b ? g_b->fb_create(nw, nh, res) : -1; }
 void gpu_fb_destroy(int fb) { GL; if (g_b) g_b->fb_destroy(fb); }
 void gpu_fb_upload(int fb, const uint32_t *col, uint32_t cs, const uint16_t *z, uint32_t zs) { GL; if (g_b) g_b->fb_upload(fb, col, cs, z, zs); }
-int gpu_check_start(int fb) { GL; return g_b ? g_b->check_start(fb) : -1; }
-bool gpu_check_get(int t, uint32_t *out) { GL; return g_b && g_b->check_get(t, out); }
+GpuCheckTicket gpu_check_start(int fb, GpuCheckMode mode) { GL; return g_b ? g_b->check_start(fb, mode) : -1; }
+GpuCheckResult gpu_check_get(GpuCheckTicket ticket, uint32_t *out, GpuCheckMode mode) {
+    GL;
+    return g_b ? g_b->check_get(ticket, out, mode) : GpuCheckResult::Unavailable;
+}
 bool gpu_fb_readback(int fb, std::vector<uint32_t> &out, int *w, int *h) { GL; return g_b && g_b->fb_readback(fb, out, w, h); }
 void gpu_draw(const GpuState &s, const GpuVtx *v, int n) { GL; if (g_b) g_b->draw(s, v, n); }
 void gpu_flush(void) { GL; if (g_b) g_b->flush(); }

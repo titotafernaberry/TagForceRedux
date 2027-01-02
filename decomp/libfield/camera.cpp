@@ -4,6 +4,7 @@
 #include "field_data.h"
 #include "field_engine.h"
 #include "field_functions.h"
+#include "weather.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -139,6 +140,7 @@ void swap_SetupLight(SwapCtx &x) {
     if (mode == 2) { red = 0x78; green = 0x8C; blue = 0xFF; }
     else if (mode == 1) { red = 0xFF; green = 200; blue = 0x5A; }
     else if (mode == 0) { red = 0xFF; green = 0xFF; blue = 0xFF; }
+    weatherLight(red,green,blue);
     memset(x.mem(guest(x, kLightBlock)), 0, 0x3C);
     uint32_t drawn = x.callNid(engine::nid::SetLight, list, 0, guest(x, kLightBlock));
     drawn = x.callNid(engine::nid::SetAmbientColour, drawn, (blue & 0xFF) << 16 | (red & 0xFF) | (green & 0xFF) << 8 | 0xFF000000u);

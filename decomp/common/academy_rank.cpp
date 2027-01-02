@@ -1,6 +1,10 @@
 #include "academy_rank.h"
+#include "../libfield/rain_shelter.h"
 #include "campaign_stats.h"
+#include "affinity_encounters.h"
+#include "side_quests.h"
 #include "duelists.h"
+#include "island_standings.h"
 #include "ehsys.h"
 #include <algorithm>
 #include <windows.h>
@@ -24,6 +28,11 @@ constexpr uint32_t kLossPoints[3][3] = {
     {15, 10,  6},
     {22, 15, 10},
 };
+constexpr uint32_t kRivalCooldownDays = 3;
+struct RivalState {
+    uint32_t rankDay, rankPoints, aboveMask, topTenRecognized;
+    RivalRecord entries[duelist::kMainDuelists];
+};
 struct RankFile {
     char magic[8];
     uint32_t points;
@@ -39,10 +48,17 @@ struct RankFile {
     uint32_t obeliskOfferSeen;
     uint32_t obeliskWelcomePending;
     uint32_t examScores[kWrittenExamCount]; // Same encoding as writtenExam, indexed by the lesson schedule.
+    uint32_t affinityInvites;    // One bit per main duelist, set when the invitation is read.
+    uint32_t affinityCompleted;  // One bit per main duelist, set after the last dialogue.
+    RivalState rivals;
+    uint32_t bestIslandPosition; // Zero until the current campaign's standings have been evaluated.
 };
 static_assert(offsetof(RankFile, tourStop) == 32 && offsetof(RankFile, raUniformPending) == 36 &&
               offsetof(RankFile, writtenExam) == 40 && offsetof(RankFile, examScores) == 56 &&
-              sizeof(RankFile) == 68);
+              offsetof(RankFile, affinityInvites) == 68 && offsetof(RankFile, rivals) == 76 &&
+              sizeof(RivalRecord) == 40 && offsetof(RankFile, bestIslandPosition) == 372 &&
+              sizeof(RankFile) == 376);
+constexpr uint32_t kAllAffinityBits = (1u << duelist::kMainDuelists) - 1;
 enum class Transfer { Idle, Requested, Arriving };
 
 RankFile rank{};
@@ -84,6 +100,36 @@ void load_room_archive(RaArchive &archive) {
     if (archive.data.empty()) read_room_archive((base + ".ehp").c_str(), archive.data);
 }
 
+bool validRivals(const RivalState &rivals) {
+    if (rivals.rankDay > 245 || (rivals.aboveMask & ~kAllAffinityBits) != 0 ||
+        rivals.topTenRecognized > 1) return false;
+    return std::all_of(std::begin(rivals.entries), std::end(rivals.entries), [](const RivalRecord &rival) {
+        return rival.streak >= -2 && rival.streak <= 2 && rival.reason <= RivalReason::TopTen &&
+               rival.issueDay <= 245 && rival.nextChallengeDay <= 245 + kRivalCooldownDays &&
+               rival.offeredDay <= 245 && rival.read <= 1 && rival.pending <= 1 &&
+               (!rival.pending || (rival.issueDay != 0 && rival.reason != RivalReason::None));
+    });
+}
+
+bool canChallenge(const RivalRecord &rival, uint32_t day) {
+    return day != 0 && !rival.pending && day >= rival.nextChallengeDay;
+}
+
+void issueChallenge(RivalRecord &rival, RivalReason reason, uint32_t day) {
+    rival.reason = reason;
+    rival.issueDay = day;
+    rival.offeredDay = 0;
+    rival.read = 0;
+    rival.pending = 1;
+    rival.streak = 0;
+}
+
+void issueStreakChallenge(RivalRecord &rival, uint32_t day) {
+    if (!canChallenge(rival, day)) return;
+    if (rival.streak >= 2) issueChallenge(rival, RivalReason::Revenge, day);
+    else if (rival.streak <= -2) issueChallenge(rival, RivalReason::Rematch, day);
+}
+
 bool save(const RankFile &update) {
     static constexpr wchar_t temp[] = L"ms0/TagForceRecomp/ULES006000001_RANK.BIN.tmp";
     std::error_code ec;
@@ -102,6 +148,8 @@ bool save(const RankFile &update) {
 } // namespace
 
 void begin_campaign(bool new_game) {
+    field::resetRainShelterVisits();
+    side_quests::beginCampaign(new_game);
     rank = {};
     memcpy(rank.magic, kMagic, sizeof kMagic);
     if (new_game) {
@@ -115,7 +163,11 @@ void begin_campaign(bool new_game) {
                             bytes == offsetof(RankFile, tourStop) ||
                             bytes == offsetof(RankFile, raUniformPending) ||
                             bytes == offsetof(RankFile, writtenExam) ||
-                            bytes == offsetof(RankFile, examScores) || bytes == sizeof previous) &&
+                            bytes == offsetof(RankFile, examScores) ||
+                            bytes == offsetof(RankFile, affinityInvites) || bytes == offsetof(RankFile, rivals) ||
+                            bytes == offsetof(RankFile, bestIslandPosition) || bytes == sizeof previous) &&
+                           (previous.affinityInvites & ~kAllAffinityBits) == 0 &&
+                           (previous.affinityCompleted & ~previous.affinityInvites) == 0 &&
                            previous.tourStop <= RaTourStop::UniformReminder &&
                            (previous.tourStop != RaTourStop::UniformReminder || previous.raUniformPending != 0) &&
                            previous.raUniformPending <= 1 &&
@@ -138,6 +190,8 @@ void begin_campaign(bool new_game) {
         if (valid) {
             if (bytes == offsetof(RankFile, raInteriorMap) && previous.insideRaRoom != 0)
                 previous.raInteriorMap = kRaRoomMap;
+            if (!validRivals(previous.rivals)) previous.rivals = {};
+            if (previous.bestIslandPosition > duelist::kLastCharacterId) previous.bestIslandPosition = 0;
             rank = previous;
         }
     }
@@ -151,6 +205,7 @@ void begin_campaign(bool new_game) {
 }
 
 void return_to_title() {
+    affinity::clearDuel();
     active = false;
     transfer = Transfer::Idle;
     transferTarget = Promotion::None;
@@ -158,7 +213,101 @@ void return_to_title() {
     for (auto &archive : roomArchives) archive.data.clear();
 }
 bool campaign_active() { return active; }
+
+static uint32_t affinityBit(uint32_t character) {
+    const uint32_t index = character - duelist::kFirstCharacterId;
+    return index < duelist::kMainDuelists ? 1u << index : 0;
+}
+
+bool affinity_invite_read(uint32_t character) { return (rank.affinityInvites & affinityBit(character)) != 0; }
+bool affinity_encounter_done(uint32_t character) { return (rank.affinityCompleted & affinityBit(character)) != 0; }
+
+void read_affinity_invite(uint32_t character) {
+    const uint32_t bit = affinityBit(character);
+    if (!active || bit == 0 || (rank.affinityInvites & bit) != 0) return;
+    RankFile update = rank;
+    update.affinityInvites |= bit;
+    if (save(update)) rank = update;
+}
+
+void finish_affinity_encounter(uint32_t character) {
+    const uint32_t bit = affinityBit(character);
+    if (!active || bit == 0 || (rank.affinityCompleted & bit) != 0 || (rank.affinityInvites & bit) == 0) return;
+    RankFile update = rank;
+    update.affinityCompleted |= bit;
+    if (save(update)) rank = update;
+}
+RivalRecord rival_record(uint32_t character) {
+    const uint32_t index = character - duelist::kFirstCharacterId;
+    return index < duelist::kMainDuelists ? rank.rivals.entries[index] : RivalRecord{};
+}
+
+void read_rival_invite(uint32_t character) {
+    const uint32_t index = character - duelist::kFirstCharacterId;
+    if (!active || index >= duelist::kMainDuelists || !rank.rivals.entries[index].pending ||
+        rank.rivals.entries[index].read) return;
+    RankFile update = rank;
+    update.rivals.entries[index].read = 1;
+    if (save(update)) rank = update;
+}
+
+void mark_rival_offered(uint32_t character, uint32_t day) {
+    const uint32_t index = character - duelist::kFirstCharacterId;
+    if (!active || index >= duelist::kMainDuelists || !rank.rivals.entries[index].pending ||
+        rank.rivals.entries[index].offeredDay == day || day == 0 || day > 245) return;
+    RankFile update = rank;
+    update.rivals.entries[index].offeredDay = day;
+    if (save(update)) rank = update;
+}
+
+void refresh_rivalries(SwapCtx &x, uint32_t day) {
+    if (!active || day == 0 || day > 245) return;
+    const bool unchanged = rank.rivals.rankDay == day && rank.rivals.rankPoints == rank.points;
+    if (unchanged && rank.bestIslandPosition != 0) return;
+    RankFile update = rank;
+    RivalState &rivals = update.rivals;
+    const auto standings = island_standings(x, day);
+    uint32_t position = 0, aboveMask = 0;
+    for (uint32_t i = 0; i < standings.size(); ++i) {
+        const uint32_t character = standings[i].character;
+        if (character == kRankingPlayer) position = i + 1;
+        else if (position != 0) aboveMask |= affinityBit(character);
+    }
+    if (position != 0 && (update.bestIslandPosition == 0 || position < update.bestIslandPosition))
+        update.bestIslandPosition = position;
+    // An older save may already have refreshed rivals for this day and score.
+    if (unchanged) {
+        if (update.bestIslandPosition != 0 && save(update)) rank = update;
+        return;
+    }
+    const uint32_t overtaken = rivals.rankDay != 0 ? aboveMask & ~rivals.aboveMask : 0;
+    for (uint32_t i = 0; i < duelist::kMainDuelists; ++i) {
+        auto &rival = rivals.entries[i];
+        if ((overtaken & (1u << i)) && canChallenge(rival, day))
+            issueChallenge(rival, RivalReason::Overtaken, day);
+        issueStreakChallenge(rival, day);
+    }
+    if (!rivals.topTenRecognized && position != 0 && position <= 10) {
+        for (uint32_t character : {duelist::kZane, duelist::kAlexis, duelist::kBastion, duelist::kChazz}) {
+            auto &rival = rivals.entries[character - duelist::kFirstCharacterId];
+            if (!canChallenge(rival, day)) continue;
+            issueChallenge(rival, RivalReason::TopTen, day);
+            rivals.topTenRecognized = 1;
+            break;
+        }
+    }
+    rivals.rankDay = day;
+    rivals.rankPoints = rank.points;
+    rivals.aboveMask = aboveMask;
+    if (save(update)) rank = update;
+}
+
 uint32_t points() { return rank.points; }
+bool earned_ra_badge() { return active && rank.atRa != 0 && rank.raUniformPending == 0; }
+bool earned_island_top_ten() {
+    return active && (rank.rivals.topTenRecognized != 0 ||
+                      (rank.bestIslandPosition != 0 && rank.bestIslandPosition <= 10));
+}
 bool resides_at_ra() { return rank.atRa != 0 && !resides_at_obelisk(); }
 bool resides_at_obelisk() { return rank.atObelisk != 0; }
 Promotion available_promotion() {
@@ -228,7 +377,7 @@ static Dormitory opponent_loss_tier(uint16_t character, Dormitory dormitory) {
     return dormitory == Dormitory::Unassigned ? Dormitory::Ra : dormitory;
 }
 
-void record_duel(SwapCtx &x, int outcome, uint16_t first_opponent, uint16_t second_opponent) {
+void record_duel(SwapCtx &x, int outcome, uint16_t first_opponent, uint16_t second_opponent, bool rivalryChallenge) {
     if (!active || outcome < 1 || outcome > 3) return;
     RankFile update = rank;
     const Dormitory player = resides_at_obelisk() ? Dormitory::Obelisk
@@ -249,7 +398,23 @@ void record_duel(SwapCtx &x, int outcome, uint16_t first_opponent, uint16_t seco
         update.points += reward;
         delta = (int)reward;
     }
-    if (delta != 0 && !save(update)) return;
+    const uint32_t rivalIndex = first_opponent - duelist::kFirstCharacterId;
+    const bool recordsRival = second_opponent == 0 && rivalIndex < duelist::kMainDuelists;
+    if (recordsRival) {
+        RivalRecord &rival = update.rivals.entries[rivalIndex];
+        uint32_t &total = outcome == 1 ? rival.wins : outcome == 2 ? rival.losses : rival.draws;
+        if (total != UINT32_MAX) ++total;
+        if (rivalryChallenge) {
+            rival.pending = 0;
+            rival.streak = 0;
+            rival.nextChallengeDay = update.rivals.rankDay + kRivalCooldownDays;
+        } else {
+            rival.streak = outcome == 1 ? std::min(2, std::max(0, rival.streak) + 1)
+                         : outcome == 2 ? std::max(-2, std::min(0, rival.streak) - 1) : 0;
+            issueStreakChallenge(rival, update.rivals.rankDay);
+        }
+    }
+    if ((delta != 0 || recordsRival) && !save(update)) return;
     rank = update;
     fprintf(stderr, "[academy] duel outcome=%d player_dorm=%u opponents=%u,%u delta=%+d points=%u\n",
             outcome, (unsigned)player, (unsigned)first_opponent, (unsigned)second_opponent, delta, rank.points);

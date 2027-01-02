@@ -19,12 +19,32 @@ void return_to_title();
 enum class Dormitory : uint8_t { Slifer, Ra, Obelisk, Unassigned };
 enum class Promotion : uint8_t { None, Ra, Obelisk };
 Dormitory duelist_dormitory(SwapCtx &x, uint16_t character);
-void record_duel(SwapCtx &x, int outcome, uint16_t first_opponent, uint16_t second_opponent = 0);
+void record_duel(SwapCtx &x, int outcome, uint16_t first_opponent, uint16_t second_opponent = 0,
+                 bool rivalryChallenge = false);
+
+enum class RivalReason : uint32_t { None, Revenge, Rematch, Overtaken, TopTen };
+struct RivalRecord {
+    uint32_t wins, losses, draws;
+    int32_t streak; // Consecutive results against this rival since the last invitation.
+    RivalReason reason;
+    uint32_t issueDay, nextChallengeDay, offeredDay;
+    uint32_t read, pending;
+};
+RivalRecord rival_record(uint32_t character);
+void refresh_rivalries(SwapCtx &x, uint32_t day);
+void read_rival_invite(uint32_t character);
+void mark_rival_offered(uint32_t character, uint32_t day);
 void record_written_exam(uint32_t correct, size_t exam = kWrittenExamCount);
 int written_exam_score(size_t exam);
 int best_written_exam();
 bool campaign_active();
 uint32_t points();
+bool earned_ra_badge();
+bool earned_island_top_ten();
+bool affinity_invite_read(uint32_t character);
+bool affinity_encounter_done(uint32_t character);
+void read_affinity_invite(uint32_t character);
+void finish_affinity_encounter(uint32_t character);
 bool resides_at_ra();
 bool resides_at_obelisk();
 Promotion available_promotion();

@@ -156,6 +156,9 @@ def main():
         'assets/ui/gender_select_male.png', 'assets/ui/gender_select_female.png',
         'assets/title/title_bg.gim', 'assets/title/title_bg_hd.ehp', 'assets/title/female_name_tiles.ehp',
         'assets/title/character_selector.ehp',
+        'assets/field/lume.ehp',
+        'assets/cards/lume.png',
+        'assets/cards/lume_face.png',
         'tools/build/patch_title_background.py', 'tools/game/ehp.py', 'tools/game/isofs.py',
     ):
         target = os.path.join(pkg, relative)

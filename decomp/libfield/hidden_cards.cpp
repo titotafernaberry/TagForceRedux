@@ -3,6 +3,7 @@
 #include "field_engine.h"
 #include "field_functions.h"
 #include "../common/academy_rank.h"
+#include "../common/side_quests.h"
 #include "../common/ehsys.h"
 #include "../common/swap.h"
 #include "../../runtime/mods/mods.h"
@@ -42,6 +43,19 @@ const HiddenCard *availableCard(SwapCtx &x) {
     return nullptr;
 }
 
+bool availableBox(SwapCtx &x, int32_t &column, int32_t &row) {
+    if (!academy_rank::campaign_active() || side_quests::stage(side_quests::Id::Syrus) != side_quests::Stage::Active ||
+        mapScene(x).mapId != 31 || mapScene(x).layout == 0) return false;
+    // The beach path, near (but separate from) the original hidden card cell.
+    constexpr int32_t cells[][2] = {{32, 35}, {33, 35}, {34, 34}, {35, 35}};
+    for (const auto &cell : cells) {
+        if (x.callLocal(fn::CellIsWalkable, cell[0], cell[1], 0) == 0) continue;
+        column = cell[0]; row = cell[1];
+        return true;
+    }
+    return false;
+}
+
 struct CardVertex {
     float u, v;
     uint32_t colour;
@@ -60,13 +74,21 @@ void cardRectangle(CardVertex *&out, const Vec3 &p, float halfWidth, float halfL
     *out++ = a; *out++ = b; *out++ = c;
     *out++ = a; *out++ = c; *out++ = d;
 }
-} // namespace
 
-uint32_t drawHiddenCards(SwapCtx &x, uint32_t list) {
-    const HiddenCard *card = availableCard(x);
-    if (!card) return list;
+void boxGeometry(CardVertex *&out, const Vec3 &p) {
+    const auto quad = [&](Vec3 a, Vec3 b, Vec3 c, Vec3 d, uint32_t colour) {
+        for (Vec3 v : {a,b,c,a,c,d}) *out++ = {0,0,colour,{p.x+v.x,p.y+v.y,p.z+v.z}};
+    };
+    constexpr float w=.15f, l=.20f, h=.135f, floor=.015f;
+    quad({-w,h,-l},{w,h,-l},{w,h,l},{-w,h,l},0xff72b5c6);
+    quad({-w,floor,l},{-w,h,l},{w,h,l},{w,floor,l},0xff345e78);
+    quad({w,floor,-l},{w,h,-l},{w,h,l},{w,floor,l},0xff274a60);
+    quad({-w,h+.002f,-.065f},{w,h+.002f,-.065f},{w,h+.002f,.065f},{-w,h+.002f,.065f},0xffd8c89d);
+}
+
+uint32_t drawPickup(SwapCtx &x, uint32_t list, int32_t column, int32_t row, bool box) {
     GuestStack scratch(x, 32);
-    x.callLocal(fn::CellToWorld, scratch.addr(), card->column, card->row);
+    x.callLocal(fn::CellToWorld, scratch.addr(), column, row);
     const Vec3 centre = *view<Vec3>(x, scratch.addr());
     const uint32_t cursor = scratch.addr() + 16;
     *view<uint32_t>(x, cursor) = list;
@@ -75,10 +97,13 @@ uint32_t drawHiddenCards(SwapCtx &x, uint32_t list) {
     list = *view<uint32_t>(x, cursor);
     if (!vertices) return list;
     CardVertex *out = view<CardVertex>(x, vertices);
-    cardRectangle(out, centre, .145f, .195f, .065f, 0xff352019);
-    cardRectangle(out, centre, .13f, .18f, .069f, 0xffc5e4f6);
-    cardRectangle(out, centre, .108f, .158f, .073f, 0xff2766b5);
-    cardRectangle(out, centre, .067f, .115f, .077f, 0xff143866);
+    if (box) boxGeometry(out, centre);
+    else {
+        cardRectangle(out, centre, .145f, .195f, .065f, 0xff352019);
+        cardRectangle(out, centre, .13f, .18f, .069f, 0xffc5e4f6);
+        cardRectangle(out, centre, .108f, .158f, .073f, 0xff2766b5);
+        cardRectangle(out, centre, .067f, .115f, .077f, 0xff143866);
+    }
 
     // Use the same camera and native depth-tested render pass as the doors.
     for (uint32_t mode = 0; mode < 3; ++mode) {
@@ -97,6 +122,14 @@ uint32_t drawHiddenCards(SwapCtx &x, uint32_t list) {
     list = gu::EnableState(x, list, gu::kCullFace);
     return gu::EnableState(x, list, gu::kStencilTest);
 }
+} // namespace
+
+uint32_t drawHiddenCards(SwapCtx &x, uint32_t list) {
+    if (const HiddenCard *card = availableCard(x)) list = drawPickup(x, list, card->column, card->row, false);
+    int32_t column, row;
+    if (availableBox(x, column, row)) list = drawPickup(x, list, column, row, true);
+    return list;
+}
 
 uint32_t tryCollectHiddenCard(SwapCtx &x, uint32_t playerAddress) {
     const FieldFlow &state = flow(x);
@@ -105,14 +138,26 @@ uint32_t tryCollectHiddenCard(SwapCtx &x, uint32_t playerAddress) {
         fieldFlags(x).fadePending != 0 || mapScene(x).transitioning != 0) return 0;
     const uint32_t pressed = view<uint32_t>(x, gu::GetInput(x))[1];
     if ((pressed & (gu::GetButtonMask(x, 0) & 0xffffu)) == 0) return 0;
-    const HiddenCard *card = availableCard(x);
-    if (!card) return 0;
     const Vec3 position = view<SceneObject>(x, playerAddress)->position;
-    const float dx = position.x - (.25f + .5f * card->column);
-    const float dz = position.z - (.25f + .5f * card->row);
-    if (dx * dx + dz * dz > .55f * .55f) return 0;
-
     const bool portuguese = mods_portuguese_active();
+    const auto nearby = [&](int32_t column, int32_t row) {
+        const float dx = position.x - (.25f + .5f * column), dz = position.z - (.25f + .5f * row);
+        return dx * dx + dz * dz <= .55f * .55f;
+    };
+    int32_t column, row;
+    if (availableBox(x, column, row) && nearby(column, row)) {
+        const std::u16string message = portuguese ? u"Você encontrou a caixa de baralho de Syrus!\nVolte para entregá-la."
+                                                  : u"You found Syrus's deck box!\nReturn it to him.";
+        const uint32_t bytes = (uint32_t)((message.size()+1)*sizeof(char16_t));
+        const uint32_t text = x.callLocal(fn::HeapAlloc, bytes);
+        if (!text) return 0;
+        if (!side_quests::findBox()) { x.callLocal(fn::HeapFree, text); return 0; }
+        memcpy(x.mem(text), message.c_str(), bytes);
+        gu::PlaySound(x, 25107);
+        return text;
+    }
+    const HiddenCard *card = availableCard(x);
+    if (!card || !nearby(card->column, card->row)) return 0;
     const bool collectionFull = gu::OwnedCardCopies(x, card->card) >= gu::kMaxOwnedCardCopies;
     std::u16string message;
     if (collectionFull) {

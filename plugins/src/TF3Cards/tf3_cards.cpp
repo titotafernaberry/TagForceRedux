@@ -151,6 +151,7 @@ static const uint32_t F_LP_AMOUNTS = 0x09ee3efc, F_FRAME = 0x08833fc4, F_COLLECT
 static std::vector<int> g_cards;   /* force_cards=a,b,c: several cards, force_copies copies of each */
 static int g_card = 7234, g_copies, g_deck_size, g_grant = 3, g_opponent;   /* g_card: a TF1 slot id or a TF3 id of ported.txt */
 static bool g_setup_pending;
+static int g_initial_copies = 3, g_copy_limit = 3, g_campaign_flag = -1;
 
 /* Cards beyond the 2480 indices of the game (tools/mods/tf3_porte_ext.py, ids from 6958 on): the save has no room for their collection records, so the
  * plugin keeps them in PSP memory (4 bytes per card like the game's: byte 0 bits 1-2 = status, byte 1 bits 0-6 = copies, byte 2 bits 0-1 = copy limit),
@@ -168,7 +169,17 @@ static void ext_init(void) {
     if (!g_ext_n) return;
     g_ext = A->guest_alloc(4 * g_ext_n);
     uint8_t *r = A->mem(g_ext);
-    for (uint32_t i = 0; i < g_ext_n; i++) { r[i * 4] = 0x02; r[i * 4 + 1] = 3; r[i * 4 + 2] = 3; r[i * 4 + 3] = 0; }   /* new, 3 copies, limit 3 */
+    for (uint32_t i = 0; i < g_ext_n; i++) {
+        r[i * 4] = g_initial_copies ? 0x02 : 0;
+        r[i * 4 + 1] = (uint8_t)g_initial_copies;
+        r[i * 4 + 2] = (uint8_t)g_copy_limit;
+        r[i * 4 + 3] = 0;
+    }
+    // A unique campaign reward is stored in the native save rather than a shared file.
+    if (g_ext_n == 1 && g_campaign_flag >= 0) {
+        g_ext_writable = false;
+        return;
+    }
     if (FILE *f = _wfopen(ext_path().c_str(), L"rb")) {
         std::vector<uint8_t> b(4 * g_ext_n);
         const size_t n = fread(b.data(), 1, b.size(), f);
@@ -199,6 +210,15 @@ static void ext_save(void) {
 static int hk_collection_entry(TfCpu *c) {
     const uint32_t id = A->reg(c, 4) & 0xffff;
     if (id < EXT_FIRST_ID || id - EXT_FIRST_ID >= g_ext_n) return 0;
+    if (g_ext_n == 1 && g_campaign_flag >= 0) {
+        const bool owned = (*reinterpret_cast<const uint32_t *>(A->mem(SAVE + 4)) &
+                            (1u << g_campaign_flag)) != 0;
+        auto *record = A->mem(g_ext);
+        if (record[1] != static_cast<uint8_t>(owned)) {
+            record[0] = owned ? 2 : 0;
+            record[1] = owned ? 1 : 0;
+        }
+    }
     A->set_reg(c, 2, g_ext + (id - EXT_FIRST_ID) * 4);
     return 1;
 }
@@ -509,6 +529,9 @@ static void cfg_load(void) {
             else if (sscanf(l, "force_copies=%d", &v) == 1) g_copies = v;
             else if (sscanf(l, "force_deck_size=%d", &v) == 1) g_deck_size = v;
             else if (sscanf(l, "grant_copies=%d", &v) == 1) g_grant = v;
+            else if (sscanf(l, "initial_copies=%d", &v) == 1) g_initial_copies = v < 0 ? 0 : v > 99 ? 99 : v;
+            else if (sscanf(l, "campaign_flag=%d", &v) == 1) g_campaign_flag = v >= 0 && v < 32 ? v : -1;
+            else if (sscanf(l, "copy_limit=%d", &v) == 1) g_copy_limit = v < 0 ? 0 : v > 3 ? 3 : v;
             else if (strncmp(l, "force_cards=", 12) == 0) {
                 g_cards.clear();
                 for (const char *q = l + 12; *q;) { char *e; const long id = strtol(q, &e, 10); if (e == q) break; g_cards.push_back((int)id); q = *e ? e + 1 : e; }
@@ -2043,8 +2066,8 @@ extern "C" __declspec(dllexport) int tfmod_init(const TfModApi *api) {
     amt_load();
     stat_load();
     destroy_load();
-    ext_init();
     cfg_load();
+    ext_init();
     const char *off = getenv("TF3_OFF");   /* research aid: letters of the hook groups to leave out (d deck/duel, r record, f frame, c collection, t trunk, s art stream, e tables) */
     const auto on = [&](char k) { return !(off && strchr(off, k)); };
     if (on('d')) { A->hook(F_READ_DECK, hk_read_deck); A->hook(F_PREPARE_DUEL, hk_prepare_duel); }

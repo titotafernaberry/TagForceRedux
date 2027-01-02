@@ -10,6 +10,7 @@
 
 #define MODULE "libfield"
 
+bool field_draw_affinity_choice_row(SwapCtx &x, uint32_t &list, uint32_t row, int32_t px, int32_t py);
 bool field_draw_ranking_row_if_active(SwapCtx &x, uint32_t &list, uint32_t row, int32_t px, int32_t py);
 
 namespace {
@@ -199,7 +200,8 @@ void swap_DrawPopupRow(SwapCtx &x) {
     uint32_t list = x.arg(0);
     const uint32_t row = x.arg(1) & 0xFFFF;
     const int32_t px = (int32_t)x.arg(2), py = (int32_t)x.arg(3);
-    if (field_draw_ranking_row_if_active(x, list, row, px, py)) {
+    if (field_draw_affinity_choice_row(x, list, row, px, py) ||
+        field_draw_ranking_row_if_active(x, list, row, px, py)) {
         x.ret(list);
         return;
     }

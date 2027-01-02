@@ -276,10 +276,12 @@ def main():
         raise ValueError('The room has an invalid HMP walking grid')
     model, textures = compile_model(args.source / f'{args.stem}.obj', args.textured, (width / 2, depth / 2))
     if args.stem == 'quarto_ra':
+        from ra_achievement_icons import achievement_atlas
+        from ra_wardrobe import encode_gim, wardrobe_texture
+
+        textures.append(('ra_achievements.gim', encode_gim(achievement_atlas(), 8)))
         wardrobe = [args.source / f'ra_wardrobe_{choice}.png' for choice in ('male', 'female')]
-        if any(path.is_file() for path in wardrobe):
-            from ra_wardrobe import wardrobe_texture
-            textures.extend((path.with_suffix('.gim').name, wardrobe_texture(path)) for path in wardrobe)
+        textures.extend((path.with_suffix('.gim').name, wardrobe_texture(path)) for path in wardrobe if path.is_file())
     # The engine's map descriptor uses these names for the custom archive's slot.
     slot = 'bg_02_08'
     tma = struct.pack('<4s8I', b'TGMA', 36, 36, 36, 0, 0, 0, 30, 0)

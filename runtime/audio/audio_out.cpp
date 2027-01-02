@@ -24,10 +24,12 @@
 #include <string.h>
 #include <mutex>
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <vector>
 #include <string>
 #include "util.h"
+#include "weather_audio.h"
 
 uint64_t k_now_us(void);
 extern volatile uint64_t g_diag_frames;
@@ -178,17 +180,19 @@ static void render(float *out, uint32_t n, uint32_t dev_rate) {
     const double fade_out = 1.0 / (dev_rate * 0.07), fade_in = 1.0 / (dev_rate * (g_skip ? 0.6 : fade_in_s));
     if (g_hist.empty()) { g_hist_rate = dev_rate; g_hist.assign((size_t)dev_rate * 8 * 2, 0); }
     const size_t hn = g_hist.size() / 2;
+    weather_audio_begin(dev_rate);
     for (uint32_t f = 0; f < n; f++) {
         const uint64_t i = (uint64_t)g_rpos; const double x = g_rpos - (double)i;
         if (g_skip || switching) g_pos = std::max(0.0, g_pos - fade_out); else g_pos = std::min(1.0, g_pos + fade_in);
         const double gain = mute ? 0.0 : g_pos * g_pos * (3.0 - 2.0 * g_pos) / 32768.0;
+        const double ambient = weather_audio_sample() * gain * 32768.0;
         if (ff && g_ff_hop_pos >= g_ff_hop_n) ff_make_hop(dev_rate, head);
         for (int c = 0; c < 2; c++) {
             const double y0 = g_ring[((i - 1) & (RING - 1)) * 2 + c], y1 = g_ring[(i & (RING - 1)) * 2 + c],
                          y2 = g_ring[((i + 1) & (RING - 1)) * 2 + c], y3 = g_ring[((i + 2) & (RING - 1)) * 2 + c];
             /* Catmull-Rom (4-point cubic Hermite) */
             const double v = ff ? (double)g_ff_hop[c][g_ff_hop_pos] : y1 + 0.5 * x * (y2 - y0 + x * (2.0 * y0 - 5.0 * y1 + 4.0 * y2 - y3 + x * (3.0 * (y1 - y2) + y3 - y0)));
-            const float s = (float)std::max(-1.0, std::min(1.0, v * gain));
+            const float s = (float)std::max(-1.0, std::min(1.0, v * gain + ambient));
             out[f * 2 + c] = s;
             g_hist[(size_t)((g_hist_n + f) % hn) * 2 + c] = (int16_t)lrintf(s * 32767.0f);
         }
@@ -200,9 +204,10 @@ static void render(float *out, uint32_t n, uint32_t dev_rate) {
 }
 
 /* ---------------- WASAPI backend ---------------- */
-static HANDLE g_ready;   /* set when a backend is running (or failed) */
-static volatile bool g_quit; static HANDLE g_done;   /* audio_out_shutdown: the WASAPI thread stops the stream, releases it and signals g_done */
-static bool g_wasapi_ok;
+static HANDLE g_ready, g_stop, g_audio_thread;
+static std::atomic<bool> g_wasapi_ok{false};
+
+static bool audio_stopping() { return WaitForSingleObject(g_stop, 0) == WAIT_OBJECT_0; }
 template <class T> static void rel(T *&p) { if (p) { p->Release(); p = nullptr; } }
 static std::wstring default_id(IMMDeviceEnumerator *en) {
     IMMDevice *d = nullptr; std::wstring s;
@@ -240,12 +245,13 @@ static bool wasapi_session(IMMDeviceEnumerator *en, bool first) {
         else fprintf(stderr, "[audio] WASAPI reopened on the default device (%u Hz)\n", rate);
         std::vector<float> tmp((size_t)bufn * 2);
         { BYTE *p = nullptr; if (SUCCEEDED(rc->GetBuffer(bufn, &p))) { memset(p, 0, (size_t)bufn * wf->nBlockAlign); rc->ReleaseBuffer(bufn, 0); } }   /* start from a full buffer of silence */
-        if (FAILED(ac->Start())) break;
+        if (audio_stopping() || FAILED(ac->Start())) break;
         started = true; g_wasapi_ok = true; SetEvent(g_ready);
         double last = 0; uint32_t polls = 0;
+        const HANDLE events[] = {g_stop, ev};
         for (;;) {
-            if (WaitForSingleObject(ev, 200) != WAIT_OBJECT_0) { /* no event for 200 ms: device stalled or gone; checked below */ }
-            if (g_quit) break;
+            const DWORD wake = WaitForMultipleObjects(2, events, FALSE, 200);
+            if (wake == WAIT_OBJECT_0 || wake == WAIT_FAILED) break;
             UINT32 pad = 0;
             if (FAILED(ac->GetCurrentPadding(&pad))) break;   /* AUDCLNT_E_DEVICE_INVALIDATED: unplugged, format changed... */
             const UINT32 nf = bufn - pad;
@@ -254,6 +260,7 @@ static bool wasapi_session(IMMDeviceEnumerator *en, bool first) {
             last = t;
             if (nf) {
                 render(tmp.data(), nf, rate);
+                if (audio_stopping()) break;
                 BYTE *p = nullptr;
                 if (FAILED(rc->GetBuffer(nf, &p))) break;
                 if (is_float) { float *o = (float *)p; for (UINT32 i = 0; i < nf; i++) { for (uint32_t c = 0; c < ch; c++) o[i * ch + c] = c < 2 ? tmp[i * 2 + c] : 0.0f; if (ch == 1) o[i] = 0.5f * (tmp[i * 2] + tmp[i * 2 + 1]); } }
@@ -262,30 +269,38 @@ static bool wasapi_session(IMMDeviceEnumerator *en, bool first) {
             }
             if (++polls % 200 == 0 && default_id(en) != id0) { fprintf(stderr, "[audio] default output device changed\n"); break; }   /* ~2 s */
         }
-        ac->Stop();
+        if (SUCCEEDED(ac->Stop())) ac->Reset();
     } while (false);
     if (wf) CoTaskMemFree(wf);
     rel(rc); rel(ac); rel(dev); if (ev) CloseHandle(ev);
     return started;
 }
 static DWORD WINAPI wasapi_thread(void *) {
-    CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) { SetEvent(g_ready); return 0; }
     pro_audio_priority();
     IMMDeviceEnumerator *en = nullptr;
-    if (FAILED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator), (void **)&en))) { SetEvent(g_ready); return 0; }
-    bool first = true;
-    for (;;) {
-        const bool ok = wasapi_session(en, first);
-        if (g_quit) { rel(en); CoUninitialize(); SetEvent(g_done); return 0; }
-        if (first && !ok) { fprintf(stderr, "[audio] WASAPI could not start\n"); SetEvent(g_ready); rel(en); return 0; }
-        first = false;
-        Sleep(ok ? 100 : 1000);   /* device gone / changed: reopen on the (new) default device */
+    if (FAILED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator), (void **)&en))) {
+        SetEvent(g_ready);
+        CoUninitialize();
+        return 0;
     }
+    bool first = true;
+    while (!audio_stopping()) {
+        const bool ok = wasapi_session(en, first);
+        if (first && !ok) { fprintf(stderr, "[audio] WASAPI could not start\n"); break; }
+        first = false;
+        if (WaitForSingleObject(g_stop, ok ? 100 : 1000) == WAIT_OBJECT_0) break;
+    }
+    rel(en);
+    CoUninitialize();
+    SetEvent(g_ready);
+    return 0;
 }
 
 /* ---------------- waveOut fallback ---------------- */
 static const uint32_t WO_BUFF = 512; static const int WO_NBUF = 6;   /* 6 x 11.6 ms */
 static HWAVEOUT g_wo; static WAVEHDR g_hdr[WO_NBUF]; static int16_t g_wbuf[WO_NBUF][WO_BUFF * 2]; static HANDLE g_wev;
+static void waveout_close();
 static void wo_fill(int i) {
     float tmp[WO_BUFF * 2]; render(tmp, WO_BUFF, RATE);
     for (uint32_t k = 0; k < WO_BUFF * 2; k++) g_wbuf[i][k] = (int16_t)lrintf(tmp[k] * 32767.0f);
@@ -293,40 +308,90 @@ static void wo_fill(int i) {
 }
 static DWORD WINAPI waveout_thread(void *) {
     pro_audio_priority();
-    for (int i = 0; i < WO_NBUF; i++) wo_fill(i);
+    for (int i = 0; i < WO_NBUF && !audio_stopping(); i++) wo_fill(i);
     double last = 0;
-    for (;;) {
-        WaitForSingleObject(g_wev, INFINITE);
+    const HANDLE events[] = {g_stop, g_wev};
+    while (WaitForMultipleObjects(2, events, FALSE, INFINITE) == WAIT_OBJECT_0 + 1) {
         int done = 0;
-        for (int i = 0; i < WO_NBUF; i++) if (g_hdr[i].dwFlags & WHDR_DONE) { g_hdr[i].dwFlags &= ~WHDR_DONE; done++; wo_fill(i); }
+        for (int i = 0; i < WO_NBUF && !audio_stopping(); i++) if (g_hdr[i].dwFlags & WHDR_DONE) { g_hdr[i].dwFlags &= ~WHDR_DONE; done++; wo_fill(i); }
         if (done) { const double t = now_ms(); std::lock_guard<std::mutex> lk(g_mx); g_dev_wakes++; if (done >= WO_NBUF) g_dev_empty++; if (last) g_dev_gap_max = std::max(g_dev_gap_max, t - last); last = t; }
     }
+    waveout_close();
+    return 0;
 }
-static bool waveout_start(void) {
+
+static void waveout_close() {
+    if (g_wo) {
+        waveOutReset(g_wo);
+        for (auto &header : g_hdr)
+            if (header.dwFlags & WHDR_PREPARED) waveOutUnprepareHeader(g_wo, &header, sizeof header);
+        waveOutClose(g_wo);
+        g_wo = nullptr;
+    }
+    if (g_wev) { CloseHandle(g_wev); g_wev = nullptr; }
+}
+
+static bool waveout_start() {
     WAVEFORMATEX wf = {}; wf.wFormatTag = WAVE_FORMAT_PCM; wf.nChannels = 2; wf.nSamplesPerSec = RATE; wf.wBitsPerSample = 16; wf.nBlockAlign = 4; wf.nAvgBytesPerSec = RATE * 4;
     g_wev = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-    if (waveOutOpen(&g_wo, WAVE_MAPPER, &wf, (DWORD_PTR)g_wev, 0, CALLBACK_EVENT) != MMSYSERR_NOERROR) return false;
-    for (int i = 0; i < WO_NBUF; i++) { g_hdr[i] = WAVEHDR{}; g_hdr[i].lpData = (LPSTR)g_wbuf[i]; g_hdr[i].dwBufferLength = WO_BUFF * 4; waveOutPrepareHeader(g_wo, &g_hdr[i], sizeof(WAVEHDR)); }
+    if (!g_wev || waveOutOpen(&g_wo, WAVE_MAPPER, &wf, (DWORD_PTR)g_wev, 0, CALLBACK_EVENT) != MMSYSERR_NOERROR) { waveout_close(); return false; }
+    for (int i = 0; i < WO_NBUF; i++) {
+        g_hdr[i] = WAVEHDR{};
+        g_hdr[i].lpData = (LPSTR)g_wbuf[i];
+        g_hdr[i].dwBufferLength = WO_BUFF * 4;
+        if (waveOutPrepareHeader(g_wo, &g_hdr[i], sizeof(WAVEHDR)) != MMSYSERR_NOERROR) { waveout_close(); return false; }
+    }
+    g_audio_thread = CreateThread(nullptr, 0, waveout_thread, nullptr, 0, nullptr);
+    if (!g_audio_thread) { waveout_close(); return false; }
     fprintf(stderr, "[audio] waveOut: 44100 Hz stereo 16-bit, %d buffers of %u frames (%.1f ms each)\n", WO_NBUF, WO_BUFF, WO_BUFF * 1000.0 / RATE);
-    CreateThread(nullptr, 0, waveout_thread, nullptr, 0, nullptr);
     return true;
 }
 
-/* Called before ExitProcess: with the WASAPI stream still running inside the audio stack, ExitProcess could hang (the test process never ended). */
+static bool join_audio_thread() {
+    if (!g_audio_thread) return true;
+    SetEvent(g_stop);
+    if (WaitForSingleObject(g_audio_thread, 2000) != WAIT_OBJECT_0) {
+        fprintf(stderr, "[audio] output thread did not stop within 2 seconds\n");
+        return false;
+    }
+    CloseHandle(g_audio_thread);
+    g_audio_thread = nullptr;
+    return true;
+}
+
+/* Stop playback before flushing logs or calling ExitProcess. */
 void audio_out_shutdown(void) {
-    if (!g_wasapi_ok || !g_done) return;
-    g_quit = true; WaitForSingleObject(g_done, 500);
+    g_on = false;
+    weather_audio_stop();
+    if (!g_stop || !join_audio_thread()) return;
+    if (g_ready) { CloseHandle(g_ready); g_ready = nullptr; }
+    CloseHandle(g_stop);
+    g_stop = nullptr;
+    g_wasapi_ok = false;
+    fprintf(stderr, "[audio] output closed\n");
 }
 void audio_out_init(void) {
-    if (g_on || getenv("NO_AUDIO") || getenv("NO_PACE")) return;
-    g_on = true;
+    if (g_stop || getenv("NO_AUDIO") || getenv("NO_PACE")) return;
+    g_stop = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    if (!g_stop) return;
     if (!getenv("TF_AUDIO_WAVEOUT")) {
-        g_ready = CreateEventW(nullptr, TRUE, FALSE, nullptr); g_done = CreateEventW(nullptr, TRUE, FALSE, nullptr);
-        CreateThread(nullptr, 0, wasapi_thread, nullptr, 0, nullptr);
-        WaitForSingleObject(g_ready, 3000);
-        if (g_wasapi_ok) return;
+        g_ready = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        if (g_ready) g_audio_thread = CreateThread(nullptr, 0, wasapi_thread, nullptr, 0, nullptr);
+        if (g_audio_thread && WaitForSingleObject(g_ready, 3000) == WAIT_OBJECT_0 && g_wasapi_ok) {
+            g_on = true;
+            return;
+        }
+        // A slow WASAPI start must finish shutting down before fallback opens another stream.
+        if (!join_audio_thread()) return;
+        if (g_ready) { CloseHandle(g_ready); g_ready = nullptr; }
+        g_wasapi_ok = false;
+        ResetEvent(g_stop);
     }
-    if (!waveout_start()) { g_on = false; fprintf(stderr, "[audio] no audio output device\n"); }
+    g_on = waveout_start();
+    if (!g_on) {
+        fprintf(stderr, "[audio] no audio output device\n");
+        audio_out_shutdown();
+    }
 }
 
 /* Writes the last seconds sent to the device as a WAV (stereo 16-bit, device rate); returns the length in s (0 = nothing). */

@@ -1,5 +1,6 @@
 /* HLE: sceUtility (dialogos). Maquina de estados minima; o savedata grava/le em ./ms0/PSP/SAVEDATA/<jogo><save>/<arquivo>. */
 #include "hle.h"
+#include "../../decomp/common/side_quests.h"
 #include <stdio.h>
 #include <string.h>
 #include <string>
@@ -24,12 +25,15 @@ static void mkdirs(const std::string &path) {
 static void savedata_run(uint32_t p) {
     uint32_t mode = rd32(p + 0x30); int32_t result = 0;
     std::string dir = save_dir(p), file = dir + "/" + mem_cstr(p + 0x64);
+    const bool questSave = file == "ms0/PSP/SAVEDATA/ULES006000001/DATA0";
     uint32_t buf = rd32(p + 0x74), bufsz = rd32(p + 0x78), datasz = rd32(p + 0x7c);
     switch (mode) {
     case 0: case 2: case 4: {   /* (auto)load */
         FILE *f = fopen(file.c_str(), "rb");
         if (!f) { result = (int32_t)0x80110306; break; }
-        size_t n = fread(mem_ptr(buf), 1, bufsz, f); fclose(f); wr32(p + 0x7c, (uint32_t)n); break; }
+        size_t n = fread(mem_ptr(buf), 1, bufsz, f); fclose(f);
+        if (questSave && n != 0) side_quests::loadSnapshot(mem_ptr(buf), n);
+        wr32(p + 0x7c, (uint32_t)n); break; }
     case 1: case 3: case 5: {   /* (auto)save */
         /* grava num .tmp e troca no fim: se o jogo fechar/travar no meio, o save anterior continua inteiro */
         mkdirs(dir); std::string tmp = file + ".tmp"; FILE *f = fopen(tmp.c_str(), "wb");
@@ -38,7 +42,9 @@ static void savedata_run(uint32_t p) {
         bool ok = fwrite(mem_ptr(buf), 1, want, f) == want;
         ok = fflush(f) == 0 && _commit(_fileno(f)) == 0 && ok;   /* dados no disco ANTES da troca de nome: numa queda de energia o nome novo nao aponta para um arquivo vazio */
         ok = (fclose(f) == 0) && ok;
+        if (ok && questSave) ok = side_quests::stageSnapshot(mem_ptr(buf), want);
         if (!ok || !MoveFileExA(tmp.c_str(), file.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) { DeleteFileA(tmp.c_str()); result = (int32_t)0x80110307; }
+        else if (questSave) side_quests::commitSnapshot();
         break; }
     case 7: case 9: case 10: RemoveDirectoryA(dir.c_str()); break;
     default: break;   /* SIZES, LIST, FILES...: sem dados por enquanto */

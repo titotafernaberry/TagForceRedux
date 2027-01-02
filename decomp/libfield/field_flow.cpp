@@ -4,7 +4,11 @@
 #include "../common/swap.h"
 #include "../common/ehsys.h"
 #include "../common/academy_rank.h"
+#include "../common/island_standings.h"
 #include "../common/partner_gifts.h"
+#include "../common/affinity_encounters.h"
+#include "../common/side_quests.h"
+#include "../common/lume_events.h"
 #include "../common/duelists.h"
 #include "../libstory/story_functions.h"
 #include "../common/campaign_stats.h"
@@ -16,6 +20,9 @@
 #include "ra_interiors.h"
 #include "ranking_portraits.h"
 #include "hidden_cards.h"
+#include "lume.h"
+#include "weather.h"
+#include "rain_shelter.h"
 #include "../../runtime/mods/hooks.h"
 #include "../../runtime/mods/mods.h"
 #include <algorithm>
@@ -43,6 +50,7 @@ enum FlowStep : int32_t {
     kStepRanking = 24, kStepPromotionAsk = 25, kStepPromotionReply = 26, kStepRestReply = 27, kStepRaDoor = 28,
     kStepRaWardrobe = 29, kStepFieldDialogue = 30, kStepFieldDialogueClosing = 31, kStepRaTourGuideLoading = 32,
     kStepFieldDialoguePortraitLoading = 33, kStepHiddenCardMessage = 34, kStepHiddenCardClosing = 35,
+    kStepAffinityAsk = 36, kStepAffinityActorLoading = 37, kStepRaAchievements = 38,
 };
 constexpr uint32_t kSystemSpriteTexts = 5;                            /* the system sprite archive that holds the field's texts */
 constexpr uint32_t kTextAskTalk = 0x66, kTextAskTalkMore = 0x65;
@@ -63,9 +71,29 @@ uint32_t gFieldDialoguePreviousFade = 0;
 constexpr int32_t kRaTourPortraitSlot = 0;
 // The original dialogue loader resolves this kind to field/bustup/bu_mis.ehp.gz.
 uint32_t gPromotionGuideBustup = 7;
-enum class DialoguePurpose { RaTour, ObeliskWelcome, Reaction };
+enum class DialoguePurpose {
+    RaTour, ObeliskWelcome, Reaction, Affinity, MissionOffer, LumeDiscovery, LumeConversation
+};
 DialoguePurpose gFieldDialoguePurpose = DialoguePurpose::RaTour;
 int32_t gFieldDialoguePortraitSlot = -1;
+size_t gLumePage = 0;
+lume_events::Scene gLumeConversation = lume_events::Scene::Breakfast;
+
+enum class AffinityPhase { Invite, Opening, Choice, Reply, Offer, Closing };
+struct AffinityFlow {
+    const affinity::Encounter *encounter = nullptr;
+    AffinityPhase phase = AffinityPhase::Invite;
+    uint32_t choiceWindow = 0;
+    uint32_t choiceLabels[2]{};
+    uint8_t page = 0, reply = 0;
+    int outcome = -1;
+};
+AffinityFlow gAffinity;
+side_quests::Id gMissionOffer = side_quests::Id::Count;
+uint32_t gMissionOfferDay = 0;
+uint32_t gAffinityOffered = 0;
+int32_t gAffinityMap = -1;
+uint32_t gAffinityDay = 0;
 
 struct PendingReaction {
     int32_t character = kNoCharacter;
@@ -84,141 +112,8 @@ constexpr uint8_t kPdaStatusRow = 1, kPdaTransitionLength = 12;
 bool gAcademicHistoryOpen = false;
 size_t gAcademicSelection = 0;
 
-/* Island standings, ordered by expected duel strength. The first five follow the requested order. */
-struct RankedDuelist { uint16_t character; const char *name; };
-constexpr RankedDuelist kIslandRanking[] = {
-    {duelist::kZane, "Zane Truesdale"},
-    {duelist::kJaden, "Jaden Yuki"},
-    {duelist::kAlexis, "Alexis Rhodes"},
-    {duelist::kBastion, "Bastion Misawa"},
-    {duelist::kChazz, "Chazz Princeton"},
-    {duelist::kAtticus, "Atticus Rhodes"},
-    {duelist::kNightshroud, "Nightshroud"},
-    {duelist::kKagemaru, "Kagemaru"},
-    {duelist::kAmnael, "Amnael"},
-    {duelist::kCamula, "Camula"},
-    {duelist::kTania, "Tania"},
-    {duelist::kZaloog, "Don Zaloog"},
-    {duelist::kTitan, "Titan"},
-    {duelist::kAbidos, "Abidos the Third"},
-    {duelist::kParadoxDox, "Paradox Brothers - Dox"},
-    {duelist::kParadoxPara, "Paradox Brothers - Para"},
-    {duelist::kDamon, "Damon"},
-    {duelist::kCrowler, "Vellian Crowler"},
-    {duelist::kSheppard, "Chancellor Sheppard"},
-    {duelist::kSlade, "Slade Princeton"},
-    {duelist::kJagger, "Jagger Princeton"},
-    {duelist::kBanner, "Lyman Banner"},
-    {duelist::kSyrus, "Syrus Truesdale"},
-    {duelist::kJinzo, "Jinzo"},
-    {duelist::kDarkMagicianGirl, "Dark Magician Girl"},
-    {duelist::kTheGambler, "The Gambler"},
-    {duelist::kWheeler, "Wheeler"},
-    {duelist::kBlair, "Blair"},
-    {duelist::kRei, "Rei"},
-    {duelist::kJasmine, "Jasmine"},
-    {duelist::kMindy, "Mindy"},
-    {duelist::kMimicry, "Mimicry"},
-    {duelist::kWade, "Wade"},
-    {duelist::kGeorg, "Georg"},
-    {duelist::kHose, "Hose"},
-    {duelist::kDean, "Dean"},
-    {duelist::kLioside, "Lioside"},
-    {duelist::kGillian, "Gillian"},
-    {duelist::kKENYoU, "KENYoU"},
-    {duelist::kMoses, "Moses"},
-    {duelist::kTerence, "Terence"},
-    {duelist::kIvan, "Ivan"},
-    {duelist::kGiry, "Giry"},
-    {duelist::kMichael, "Michael"},
-    {duelist::kTaku, "Taku"},
-    {duelist::kBawnji, "Bawnji"},
-    {duelist::kWalter, "Walter"},
-    {duelist::kHayden, "Hayden"},
-    {duelist::kZanny, "Zanny"},
-    {duelist::kNathan, "Nathan"},
-    {duelist::kAlvaro, "Alvaro"},
-    {duelist::kRio, "Rio"},
-    {duelist::kTryston, "Tryston"},
-    {duelist::kLoggy, "Loggy"},
-    {duelist::kKura, "Kura"},
-    {duelist::kAite, "Aite"},
-    {duelist::kSigthor, "Sigthor"},
-    {duelist::kJoshua, "Joshua"},
-    {duelist::kHiro, "Hiro"},
-    {duelist::kLaurence, "Laurence"},
-    {duelist::kKhadim, "Khadim"},
-    {duelist::kShannon, "Shannon"},
-    {duelist::kYan, "Yan"},
-    {duelist::kFaty, "Faty"},
-    {duelist::kCraig, "Craig"},
-    {duelist::kPipin, "Pipin"},
-    {duelist::kDeron, "Deron"},
-    {duelist::kEnzo, "Enzo"},
-    {duelist::kSwin, "Swin"},
-    {duelist::kDeloge, "Deloge"},
-    {duelist::kVyga, "Vyga"},
-    {duelist::kColin, "Colin"},
-    {duelist::kRune, "Rune"},
-    {duelist::kMarcel, "Marcel"},
-    {duelist::kRay, "Ray"},
-    {duelist::kBivin, "Bivin"},
-    {duelist::kPablo, "Pablo"},
-    {duelist::kMathew, "Mathew"},
-    {duelist::kCorey, "Corey"},
-    {duelist::kSimon, "Simon"},
-    {duelist::kNova, "Nova"},
-    {duelist::kRock, "Rock"},
-    {duelist::kDante, "Dante"},
-    {duelist::kTruly, "Truly"},
-    {duelist::kBrown, "Brown"},
-    {duelist::kSeydina, "Seydina"},
-    {duelist::kWoody, "Woody"},
-    {duelist::kHide, "Hide"},
-    {duelist::kJaime, "Jaime"},
-    {duelist::kSyun, "Syun"},
-    {duelist::kAnca, "Anca"},
-    {duelist::kRie, "Rie"},
-    {duelist::kMaki, "Maki"},
-    {duelist::kCelia, "Celia"},
-    {duelist::kDisa, "Disa"},
-    {duelist::kMasha, "Masha"},
-    {duelist::kJewels, "Jewels"},
-    {duelist::kAndrea, "Andrea"},
-    {duelist::kLily, "Lily"},
-    {duelist::kYumi, "Yumi"},
-    {duelist::kInoso, "Inoso"},
-    {duelist::kUmiuma, "Emperor.Umiuma"},
-    {duelist::kMokuma, "Mokuma"},
-    {duelist::kSanzyudai, "Sanzyudai Yuki"},
-    {duelist::kSenjome, "Senjome"},
-    {duelist::kSironos, "Sironos"},
-    {duelist::kChumley, "Chumley Huffington"},
-    {duelist::kKumazo, "Kumazo Huffington"},
-    {duelist::kSadie, "Sadie"},
-    {duelist::kDorothy, "Dorothy"},
-    {duelist::kJabro, "Jabro"},
-    {duelist::kGerard, "Gerard"},
-    {duelist::kFontaine, "Fonda Fontaine"},
-    {duelist::kYasmin, "Yasmin"},
-    {duelist::kBelowski, "Belowski"},
-    {duelist::kDoctor, "Doctor"},
-    {duelist::kSartyr, "Sartyr"},
-    {duelist::kGravekeepers, "Gravekeeper's Chief"},
-    {duelist::kPharaoh, "Pharaoh"},
-    {duelist::kChairman, "Chairman"},
-    {duelist::kResearcher1, "Researcher (4 registros)"},
-};
-constexpr uint32_t kIslandRankingCount = sizeof(kIslandRanking) / sizeof(kIslandRanking[0]);
-constexpr uint16_t kRankingPlayer = 0;
-constexpr uint32_t kFeaturedDuelists = 7;
-struct IslandStanding {
-    uint16_t character;
-    const char *name;
-    uint32_t points;
-    academy_rank::Dormitory dorm;
-};
-IslandStanding gIslandStandings[kIslandRankingCount + 1];
+using academy_rank::IslandStanding;
+std::vector<IslandStanding> gIslandStandings;
 uint32_t gRankingRowCount = 0;
 uint32_t gRankingPlayerPosition = 0;
 uint32_t gRankTextFirst = UINT32_MAX;
@@ -230,6 +125,7 @@ uint32_t gRankingWindowAddress = 0;
 uint32_t gRankingBlankText = 0;
 uint32_t gSelectedTownMenuTextId = 0;
 bool gRankingOpening = false;
+uint32_t gRankingWarmRow = 0;
 
 /* the answers the story gets (flow.answer) */
 enum Answer : int32_t { kAnswerTalk = 1, kAnswerConversation = 2, kAnswerMenuB = 3, kAnswerMenuC = 4, kAnswerMessageA = 5, kAnswerMenu8 = 8, kAnswerMenu9 = 9, kAnswerList = 0x14 };
@@ -299,43 +195,15 @@ void traceTownMenuLabel(SwapCtx &x, uint32_t cursor, uint32_t textId, uint32_t a
 
 void buildIslandStandings(SwapCtx &x) {
     using namespace academy_rank;
-    struct Profile { uint32_t bottom, top, daily; };
-    constexpr Profile profiles[] = {
-        {4, 54, 1}, {85, 125, 2}, {170, 225, 3}, {58, 80, 1}, {270, 350, 4},
-    };
-    constexpr unsigned featured = 4;
-    Dormitory dorms[kIslandRankingCount];
-    unsigned counts[5]{};
-    unsigned indices[5]{};
-    const auto tierOf = [&](uint32_t i) { return i < kFeaturedDuelists ? featured : (unsigned)dorms[i]; };
     const bool campaign = campaign_active();
-    uint32_t days = 0;
+    uint32_t day = 0;
     SwapCtx storyContext{};
-    if (campaign && swap_module_ctx("libstory", x.c, storyContext)) {
-        const uint32_t day = storyContext.callLocal(story::fn::CurrentDayOfYear);
-        if (day > 0 && day <= 245) days = day - 1;
-    }
-    for (uint32_t i = 0; i < kIslandRankingCount; ++i) {
-        dorms[i] = duelist_dormitory(x, kIslandRanking[i].character);
-        ++counts[tierOf(i)];
-    }
-    for (uint32_t i = 0; i < kIslandRankingCount; ++i) {
-        const unsigned tier = tierOf(i);
-        const Profile &profile = profiles[tier];
-        const uint32_t index = indices[tier]++;
-        const uint32_t initial = profile.top - (profile.top - profile.bottom) * index / std::max(1u, counts[tier] - 1);
-        const RankedDuelist &duelist = kIslandRanking[i];
-        gIslandStandings[i] = {duelist.character, duelist.name, initial + days * profile.daily, dorms[i]};
-    }
-    gRankingRowCount = kIslandRankingCount;
+    if (campaign && swap_module_ctx("libstory", x.c, storyContext))
+        day = storyContext.callLocal(story::fn::CurrentDayOfYear);
+    gIslandStandings = island_standings(x, day);
+    gRankingRowCount = (uint32_t)gIslandStandings.size();
     gRankingPlayerPosition = 0;
     if (!campaign) return;
-
-    const Dormitory playerDorm = resides_at_obelisk() ? Dormitory::Obelisk
-                              : resides_at_ra() ? Dormitory::Ra : Dormitory::Slifer;
-    gIslandStandings[gRankingRowCount++] = {kRankingPlayer, nullptr, points(), playerDorm};
-    std::stable_sort(gIslandStandings, gIslandStandings + gRankingRowCount,
-                     [](const IslandStanding &a, const IslandStanding &b) { return a.points > b.points; });
     for (uint32_t i = 0; i < gRankingRowCount; ++i) {
         if (gIslandStandings[i].character != kRankingPlayer) continue;
         gRankingPlayerPosition = i + 1;
@@ -349,13 +217,17 @@ void buildIslandStandings(SwapCtx &x) {
         gRankingPlayerName[length] = name[length];
         ++length;
     }
-    constexpr char16_t marker[] = u" (Voc\u00ea)";
-    constexpr char16_t fallback[] = u"Voc\u00ea";
-    if (length == 0) memcpy(gRankingPlayerName, fallback, sizeof fallback);
-    else memcpy(gRankingPlayerName + length, marker, sizeof marker);
+    const bool portuguese = mods_portuguese_active();
+    const std::u16string_view label = length == 0
+        ? (portuguese ? u"Voc\u00ea" : u"You")
+        : (portuguese ? u" (Voc\u00ea)" : u" (You)");
+    memcpy(gRankingPlayerName + length, label.data(), label.size() * sizeof(char16_t));
+    gRankingPlayerName[length + label.size()] = 0;
     town_rank_trace("[town-rank] standings day=%u player=%u/%u points=%u",
-                    days + 1, gRankingPlayerPosition, gRankingRowCount, points());
+                    day, gRankingPlayerPosition, gRankingRowCount, points());
 }
+
+const char *rankingTitle() { return mods_portuguese_active() ? "Ranking da Ilha" : "Island Ranking"; }
 
 bool openRankingWindow(SwapCtx &x) {
     const uint32_t address = x.callLocal(fn::HeapAlloc, (uint32_t)sizeof(boot::WindowBlock));
@@ -383,7 +255,7 @@ bool openRankingWindow(SwapCtx &x) {
             return false;
         }
     }
-    putAscii((uint16_t *)x.mem(gRankingMenuLabel), "Ranking da Ilha", 32);
+    putAscii((uint16_t *)x.mem(gRankingMenuLabel), rankingTitle(), 32);
     putAscii((uint16_t *)x.mem(gRankingBlankText), "", 32);
     memset(x.mem(address), 0, sizeof(boot::WindowBlock));
     boot::WindowBlock &panel = x.at<boot::WindowBlock>(address);
@@ -428,9 +300,10 @@ bool openRankingWindow(SwapCtx &x) {
     x.callNid(gu::nid::LayoutWindow, address);
     gRankingWindowAddress = address;
     gRankingCursor = 0;
-    const unsigned portraits = loadRankingPortraits(x);
-    town_rank_trace("[town-rank] RANKING WINDOW OPEN native openAnimation=%u closeAnimation=%u portraits=%u",
-                    style.openAnimation, style.closeAnimation, portraits);
+    gRankingWarmRow = 0;
+    const bool portraits = allocateRankingPortraits(x);
+    town_rank_trace("[town-rank] RANKING WINDOW OPEN native openAnimation=%u closeAnimation=%u portraitStorage=%u",
+                    style.openAnimation, style.closeAnimation, (unsigned)portraits);
     return true;
 }
 
@@ -451,6 +324,12 @@ void advanceRankingOpening(SwapCtx &x, FieldFlow &state) {
         return;
     }
     if (x.at<uint8_t>(menu + kPdaTransitionFrame) < kPdaTransitionLength) {
+        // Prepare one visible portrait per native transition update. The
+        // remaining pages acquire their portraits as they come into view.
+        if (gRankingWarmRow < std::min(kRankingPageSize, gRankingRowCount)) {
+            const IslandStanding &standing = gIslandStandings[gRankingWarmRow++];
+            rankingPortrait(x, standing.character, campaign_stats::female_protagonist());
+        }
         x.callLocal(fn::TownMenuChoice);
         return;
     }
@@ -495,16 +374,17 @@ constexpr uint32_t kFooterBadgeFont = 9;
 constexpr uint32_t kNativePdaAtlas = 0x09993618;
 
 struct DormBadge {
-    const char *label;
+    const char *portugueseLabel;
+    const char *englishLabel;
     uint32_t border;
     uint32_t fill;
     uint32_t text;
 };
 constexpr DormBadge kDormBadges[] = {
-    {"Slifer", 0xFF81251Fu, 0xFFC42F28u, 0xFFFFFFFFu},
-    {"Ra", 0xFF705307u, 0xFFB58A13u, 0xFF191304u},
-    {"Obelisco", 0xFF123A78u, 0xFF2262B6u, 0xFFFFFFFFu},
-    {"-", 0xFF47687Au, 0xFFA6C3CEu, 0xFF0B3550u},
+    {"Slifer", "Slifer", 0xFF81251Fu, 0xFFC42F28u, 0xFFFFFFFFu},
+    {"Ra", "Ra", 0xFF705307u, 0xFFB58A13u, 0xFF191304u},
+    {"Obelisco", "Obelisk", 0xFF123A78u, 0xFF2262B6u, 0xFFFFFFFFu},
+    {"-", "-", 0xFF47687Au, 0xFFA6C3CEu, 0xFF0B3550u},
 };
 
 struct RankingRowLayout {
@@ -564,6 +444,7 @@ void refreshRankingPage(SwapCtx &x, uint32_t first) {
     if (gRankTextFirst == first) return;
     gRankTextFirst = first;
     const bool female = campaign_stats::female_protagonist();
+    const bool portuguese = mods_portuguese_active();
     const uint32_t visible = std::min(kRankingPageSize, gRankingRowCount - std::min(first, gRankingRowCount));
     for (uint32_t row = 0; row < visible; ++row) {
         const uint32_t index = first + row;
@@ -575,13 +456,13 @@ void refreshRankingPage(SwapCtx &x, uint32_t first) {
         snprintf(number, sizeof number, "%03u", index + 1);
         snprintf(points, sizeof points, "%u", standing.points);
         setRankingText(x, slot, number);
-        setRankingText(x, slot + 2, dorm.label);
+        setRankingText(x, slot + 2, portuguese ? dorm.portugueseLabel : dorm.englishLabel);
         setRankingText(x, slot + 3, points);
         if (standing.name) setRankingText(x, slot + 1, standing.name);
         else memcpy(x.mem(rankingTextBuffer(slot + 1)), gRankingPlayerName, sizeof gRankingPlayerName);
 
         RankingRowLayout &layout = gRankingRows[row];
-        layout.portrait = rankingPortrait(standing.character, female);
+        layout.portrait = rankingPortrait(x, standing.character, female);
         layout.nameSize = fitRankingName(x, rankingTextBuffer(slot + 1), kRankNameWidth);
         layout.badgeTextX = kRankBadgeX + (kRankBadgeWidth - measureRankingText(x, rankingTextBuffer(slot + 2), 8)) / 2;
         layout.pointsSize = kRankPointsFont;
@@ -591,18 +472,23 @@ void refreshRankingPage(SwapCtx &x, uint32_t first) {
     if (!academy_rank::campaign_active()) return;
 
     char position[24], progress[32];
-    constexpr char16_t player[] = u"Voc\u00ea";
+    const std::u16string_view player = portuguese ? u"Voc\u00ea" : u"You";
     uint16_t *footer = view<uint16_t>(x, rankingTextBuffer(kRankingFooterBuffer));
-    memcpy(footer, player, sizeof player);
+    memcpy(footer, player.data(), player.size() * sizeof(char16_t));
     snprintf(position, sizeof position, " #%03u", gRankingPlayerPosition);
-    putAscii(footer + 4, position, 20);
+    putAscii(footer + player.size(), position, 20);
     const bool ra = academy_rank::resides_at_ra(), obelisk = academy_rank::resides_at_obelisk();
-    setRankingText(x, kRankingFooterBuffer + 1, obelisk ? "Obelisco Azul" : ra ? "Ra Amarelo" : "Slifer Vermelho");
+    const char *dormName = portuguese
+        ? (obelisk ? "Obelisco Azul" : ra ? "Ra Amarelo" : "Slifer Vermelho")
+        : (obelisk ? "Obelisk Blue" : ra ? "Ra Yellow" : "Slifer Red");
+    setRankingText(x, kRankingFooterBuffer + 1, dormName);
 
     const auto promotion = promotionAvailableToTravel(x);
-    if (promotion != academy_rank::Promotion::None)
-        snprintf(progress, sizeof progress, "%s", promotion == academy_rank::Promotion::Ra ? "Mudar p/ Ra" : "Mudar p/ Azul");
-    else if (obelisk)
+    if (promotion != academy_rank::Promotion::None) {
+        const bool toRa = promotion == academy_rank::Promotion::Ra;
+        const char *offer = portuguese ? (toRa ? "Mudar p/ Ra" : "Mudar p/ Azul") : (toRa ? "Move to Ra" : "Move to Blue");
+        snprintf(progress, sizeof progress, "%s", offer);
+    } else if (obelisk)
         snprintf(progress, sizeof progress, "%u pts", academy_rank::points());
     else
         snprintf(progress, sizeof progress, "%u/%u pts", academy_rank::points(),
@@ -1031,7 +917,7 @@ void swap_TownMenuText(SwapCtx &x) {
     }
 
     uint32_t &replacement = gRankingMenuLabel;
-    const char *replacementText = "Ranking da Ilha";
+    const char *replacementText = rankingTitle();
     if (replacement == 0) replacement = x.callLocal(fn::HeapAlloc, 0x40);
     if (replacement != 0) {
         putAscii((uint16_t *)x.mem(replacement), replacementText, 32);
@@ -1103,15 +989,169 @@ void openFieldDialogue(SwapCtx &x, FieldFlow &state) {
     state.step = kStepFieldDialogue;
 }
 
+enum class LumeSpeaker { Player, Lume, System };
+enum class LumeCue { None, Reveal, Reward };
+
+struct LumePage {
+    LumeSpeaker speaker;
+    const char16_t *portuguese;
+    const char16_t *english;
+    LumeCue cue = LumeCue::None;
+};
+
+constexpr LumePage kLumeDiscoveryPages[] = {
+    {LumeSpeaker::Player, u"Ué? Tem uma carta aqui.\nSerá que caiu do meu baralho?",
+                          u"Huh? There's a card here.\nDid it fall out of my deck?"},
+    {LumeSpeaker::Player, u"\"Lume, o Dragão de Giz\"...\nNunca vi essa carta.",
+                          u"\"Lume, the Chalk Dragon\"...\nI've never seen this card before."},
+    {LumeSpeaker::Lume, u"Com licença! Dá pra abaixar a carta?\nVocê tá tapando a minha visão.",
+                        u"Excuse me! Could you lower the card?\nI can't see a thing.", LumeCue::Reveal},
+    {LumeSpeaker::Player, u"...Você acabou de sair daqui?",
+                          u"...Did you just come out of this card?"},
+    {LumeSpeaker::Lume, u"Saí. E você consegue me ouvir mesmo?",
+                        u"I did. Wait, you can actually hear me?"},
+    {LumeSpeaker::Player, u"Consigo. Ou eu já dormi\ne tô sonhando.",
+                          u"I can. Unless I fell asleep\nand I'm dreaming."},
+    {LumeSpeaker::Lume, u"Se estiver sonhando, já vou avisando\nque eu não sei como te acordar.",
+                        u"If you're dreaming, I should warn you:\nI don't know how to wake you up."},
+    {LumeSpeaker::Player, u"Então é você mesmo.\nComo foi parar no meu quarto?",
+                          u"So it really is you.\nHow did you get into my room?"},
+    {LumeSpeaker::Lume, u"Não lembro. Só sei que, quando abri os\nolhos, tava olhando pra parte de baixo\nda sua cama.",
+                        u"I don't remember. When I opened my eyes,\nI was staring at the underside\nof your bed."},
+    {LumeSpeaker::Lume, u"Fechei de novo. A vista era péssima.",
+                        u"I closed them again. The view was awful."},
+    {LumeSpeaker::Player, u"Bom, agora você tá livre.\nTem algum lugar pra ir?",
+                          u"Well, you're free now.\nDo you have somewhere to go?"},
+    {LumeSpeaker::Lume, u"Posso ficar por aqui? Quero ver um\nduelo de perto. Faz tempo que ninguém\nleva a minha carta pra um.",
+                        u"Can I stick around? I want to see\na duel up close. It's been a while\nsince anyone took my card to one."},
+    {LumeSpeaker::Player, u"Pode. Amanhã você vem comigo.",
+                          u"Sure. Come with me tomorrow."},
+    {LumeSpeaker::Lume, u"Fechado. E se alguém armar uma\narmadilha pra destruir seus monstros,\nposso dar uma mão. Quer dizer... uma asa.",
+                        u"Deal. And if someone sets a Trap to\ndestroy your monsters, I can lend\na hand. Or a wing, I guess."},
+    {LumeSpeaker::System, u"Você recebeu Lume, o Dragão de Giz.",
+                          u"You received Lume, the Chalk Dragon.", LumeCue::Reward},
+    {LumeSpeaker::Player, u"Certo, parceiro. Agora eu preciso dormir.",
+                          u"All right, partner. Now I need to sleep."},
+    {LumeSpeaker::Lume, u"Tá bom. Mas amanhã você me mostra\nonde toma café, né? Eu senti cheiro\nde pão no corredor e nem consegui espiar.",
+                        u"Okay. But show me where you eat\nbreakfast tomorrow? I smelled bread\nin the hall and never got a peek."},
+    {LumeSpeaker::Player, u"Você come pão?",
+                          u"You eat bread?"},
+    {LumeSpeaker::Lume, u"Não sei. Amanhã a gente descobre.",
+                        u"I don't know. We'll find out tomorrow."},
+};
+
+constexpr LumePage kLumeConversations[][3] = {
+    { // Breakfast
+        {LumeSpeaker::Lume, u"É esse o pão? Chega ele um pouquinho\nmais perto.",
+                            u"Is that the bread? Bring it a little\ncloser."},
+        {LumeSpeaker::Player, u"E aí? Conseguiu morder?",
+                              u"Well? Did you get a bite?"},
+        {LumeSpeaker::Lume, u"Atravessei a fatia inteira. Mas, enquanto\ntava lá dentro, o cheiro ficou melhor.\nConta?",
+                            u"I went right through the slice. But it\nsmelled better while I was inside.\nDoes that count?"},
+    },
+    { // Storm
+        {LumeSpeaker::Lume, u"Eu não tenho medo de trovão.",
+                            u"I'm not scared of thunder."},
+        {LumeSpeaker::Player, u"Então por que você se escondeu\natrás da minha cabeça?",
+                              u"Then why did you hide behind my head?"},
+        {LumeSpeaker::Lume, u"Porque não adiantava me esconder\natrás da minha.",
+                            u"Because hiding behind my own head\nwouldn't have helped."},
+    },
+    { // Protection
+        {LumeSpeaker::Lume, u"Viu a cara do outro duelista\nquando a armadilha falhou?",
+                            u"Did you see the other duelist's face\nwhen the Trap failed?"},
+        {LumeSpeaker::Player, u"Vi. Eu já tava fazendo as contas\npra jogar sem aquele monstro.",
+                              u"I did. I was already working out\nhow to play without that monster."},
+        {LumeSpeaker::Lume, u"Da próxima vez, faz as contas comigo.",
+                            u"Next time, count me in."},
+    },
+};
+
+bool showLumePage(SwapCtx &x, FieldFlow &state, const LumePage &page) {
+    const bool pt = mods_portuguese_active();
+    std::u16string_view speaker = u"Lume";
+    if (page.speaker == LumeSpeaker::Player) {
+        const uint32_t address = x.callNid(gu::nid::GetPlayerName);
+        const auto *name = address ? view<char16_t>(x, address) : u"";
+        size_t length = 0;
+        while (length < 12 && name[length] != 0) ++length;
+        speaker = std::u16string_view(name, length);
+    } else if (page.speaker == LumeSpeaker::System) {
+        speaker = pt ? u"Sistema" : u"System";
+    }
+    if (!prepareFieldDialogue(x, pt ? page.portuguese : page.english, speaker)) return false;
+
+    if (page.cue == LumeCue::Reveal) revealLume(x);
+    if (page.cue == LumeCue::Reward) unlockLume(x);
+    openFieldDialogue(x, state);
+    return true;
+}
+
+void startLumeDiscovery(SwapCtx &x, FieldFlow &state) {
+    constexpr uint32_t kDiscoveryDay = 4;  // May 4, after three days on the island.
+    SwapCtx storyContext{};
+    if (!academy_rank::campaign_active() || !swap_module_ctx("libstory", x.c, storyContext) ||
+        storyContext.callLocal(story::fn::CurrentDayOfYear) < kDiscoveryDay || !prepareLumeDiscovery(x))
+        return;
+
+    gLumePage = 0;
+    if (showLumePage(x, state, kLumeDiscoveryPages[0]))
+        gFieldDialoguePurpose = DialoguePurpose::LumeDiscovery;
+}
+
+bool lumeConversationReady(SwapCtx &x, const FieldFlow &state, uint32_t player) {
+    const auto &flags = fieldFlags(x);
+    return player != 0 && lumeAccompanying() && state.playerArrivedPending == 0 &&
+           state.argumentsPending == 0 && state.dialogPending == 0 && !flags.mapOnly &&
+           flags.drawing != 0 && flags.fadePending == 0 && flags.worldMapPending == 0 &&
+           !mapScene(x).transitioning;
+}
+
+bool canTalkAtRaCounter(SwapCtx &x, uint32_t player) {
+    if (mapScene(x).mapId != academy_rank::kRaDiningMap || lume_events::seen(lume_events::Scene::Breakfast))
+        return false;
+    // Walkable service aisle immediately in front of the Ra counter.
+    const auto &position = x.at<SceneObject>(player).position;
+    return position.x >= .75f && position.x < 8.0f && position.z >= 2.5f && position.z < 3.0f;
+}
+
+bool startLumeConversation(SwapCtx &x, FieldFlow &state, uint32_t player) {
+    using namespace lume_events;
+    if (!lumeConversationReady(x, state, player)) return false;
+
+    Scene scene = Scene::Breakfast;
+    if (pending(Scene::Protection)) {
+        scene = Scene::Protection;
+    } else if (pending(Scene::Storm) && !outdoorWeatherMap(mapScene(x).mapId)) {
+        scene = Scene::Storm;
+    } else if (!canTalkAtRaCounter(x, player) ||
+               !(view<uint32_t>(x, gu::GetInput(x))[1] & gu::GetButtonMask(x, 0) & 0xffffu)) {
+        return false;
+    }
+
+    SwapCtx story{};
+    if (x.callLocal(fn::MessageVisible) != 0 || !swap_module_ctx("libstory", x.c, story) ||
+        story.callLocal(story::fn::FieldStateMode) != 0) return false;
+
+    if (!showLumePage(x, state, kLumeConversations[static_cast<size_t>(scene)][0])) return false;
+    gLumePage = 0;
+    gLumeConversation = scene;
+    gFieldDialoguePurpose = DialoguePurpose::LumeConversation;
+    return true;
+}
+
 void showRaUniformReminder(SwapCtx &x, FieldFlow &state) {
     gFieldDialoguePurpose = DialoguePurpose::RaTour;
-    constexpr char16_t text[] = u"Interaja com o guarda-roupa para vestir\no uniforme do Ra Amarelo.";
-    gFieldDialogueText = x.callLocal(fn::HeapAlloc, sizeof text);
+    const char16_t *text = mods_portuguese_active()
+        ? u"Interaja com o guarda-roupa para vestir\no uniforme do Ra Amarelo."
+        : u"Interact with the wardrobe to put on\nyour Ra Yellow uniform.";
+    const size_t bytes = (std::char_traits<char16_t>::length(text) + 1) * sizeof(char16_t);
+    gFieldDialogueText = x.callLocal(fn::HeapAlloc, bytes);
     if (gFieldDialogueText == 0) {
         state.step = kStepFieldDialogueClosing;
         return;
     }
-    memcpy(x.mem(gFieldDialogueText), text, sizeof text);
+    memcpy(x.mem(gFieldDialogueText), text, bytes);
     openFieldDialogue(x, state);
 }
 
@@ -1135,18 +1175,28 @@ bool startPromotionWelcome(SwapCtx &x, FieldFlow &state, uint32_t playerAddress)
     }
 
     const char16_t *speaker = obelisk ? (female ? u"Alexis Rhodes" : u"Vellian Crowler") : u"Bastion Misawa";
-    constexpr const char16_t *lines[] = {
-        u"Parab\u00e9ns pela promo\u00e7\u00e3o! Este \u00e9 o Ra Amarelo.\nSou Bastion Misawa. Venha conhecer o dormit\u00f3rio.",
-        u"Esta \u00e9 a sala de conviv\u00eancia. Aqui voc\u00ea pode\nconversar e trocar ideias sobre baralhos.",
-        u"Os quartos dos alunos ficam neste corredor.\nA porta dupla no fim leva ao refeit\u00f3rio.",
-        u"Aqui \u00e9 o refeit\u00f3rio. A gente se re\u00fane para\ncomer e conversar entre as aulas.",
-        u"Este \u00e9 o seu quarto. Use a cama para descansar.\nBoas-vindas ao Ra Amarelo!",
+    constexpr affinity::Text lines[] = {
+        {u"Parab\u00e9ns pela promo\u00e7\u00e3o! Este \u00e9 o Ra Amarelo.\nSou Bastion Misawa. Venha conhecer o dormit\u00f3rio.",
+         u"Congratulations! Welcome to Ra Yellow.\nI am Bastion Misawa. Let me show you around."},
+        {u"Esta \u00e9 a sala de conviv\u00eancia. Aqui voc\u00ea pode\nconversar e trocar ideias sobre baralhos.",
+         u"This is the common room. You can relax here\nand exchange ideas about decks."},
+        {u"Os quartos dos alunos ficam neste corredor.\nA porta dupla no fim leva ao refeit\u00f3rio.",
+         u"The students' rooms are along this hall.\nThe double doors lead to the cafeteria."},
+        {u"Aqui \u00e9 o refeit\u00f3rio. A gente se re\u00fane para\ncomer e conversar entre as aulas.",
+         u"This is the cafeteria. We meet here to eat\nand chat between classes."},
+        {u"Este \u00e9 o seu quarto. Use a cama para descansar.\nBoas-vindas ao Ra Amarelo!",
+         u"This is your room. Use the bed to rest.\nWelcome to Ra Yellow!"},
     };
     static_assert(sizeof lines / sizeof lines[0] == static_cast<unsigned>(RaTourStop::Room));
+    constexpr affinity::Text girlsWelcome{
+        u"Parabéns pela promoção! Sou Alexis Rhodes.\nEsta é a entrada do Obelisco Azul feminino.",
+        u"Congratulations! I'm Alexis Rhodes.\nThis is the Obelisk Blue girls' dorm."};
+    constexpr affinity::Text boysWelcome{
+        u"Sou o professor Vellian Crowler.\nBem-vindo ao Obelisco Azul masculino!",
+        u"I'm Professor Vellian Crowler.\nWelcome to the Obelisk Blue boys' dorm!"};
     const char16_t *line = obelisk
-        ? (female ? u"Parab\u00e9ns pela promo\u00e7\u00e3o! Sou Alexis Rhodes.\nEsta \u00e9 a entrada do Obelisco Azul feminino."
-                  : u"Sou o professor Vellian Crowler.\nBem-vindo ao Obelisco Azul masculino!")
-        : lines[static_cast<unsigned>(stop) - 1];
+        ? (female ? girlsWelcome : boysWelcome).get()
+        : lines[static_cast<unsigned>(stop) - 1].get();
     if (!prepareFieldDialogue(x, line, speaker)) {
         state.step = kStepFieldDialogueClosing;
         return true;
@@ -1174,8 +1224,16 @@ void loadFieldDialoguePortrait(SwapCtx &x, FieldFlow &state, int32_t slot, uint3
     state.step = kStepFieldDialoguePortraitLoading;
 }
 
-void finishFieldDialogue(SwapCtx &x, FieldFlow &state) {
-    using namespace academy_rank;
+void advanceAffinityDialogue(SwapCtx &x, FieldFlow &state);
+bool askAffinity(SwapCtx &x, FieldFlow &state, AffinityPhase phase, std::u16string_view first,
+                 std::u16string_view second, std::u16string_view title);
+
+void releaseFieldDialogueText(SwapCtx &x) {
+    if (gFieldDialogueText != 0) x.callLocal(fn::HeapFree, gFieldDialogueText);
+    gFieldDialogueText = gFieldDialogueSpeaker = 0;
+}
+
+void releaseFieldDialoguePortrait(SwapCtx &x) {
     if (gFieldDialoguePortraitSlot >= 0) {
         x.callLocal(fn::ClearIndicator, guest(x, kIndicatorObjects) + gFieldDialoguePortraitSlot * sizeof(Indicator));
         indicatorHeader(x).fadeInRequest[gFieldDialoguePortraitSlot] = 0;
@@ -1183,8 +1241,44 @@ void finishFieldDialogue(SwapCtx &x, FieldFlow &state) {
         fieldState(x).selected = gFieldDialoguePreviousSpeaker;
         gFieldDialoguePortraitSlot = -1;
     }
-    if (gFieldDialogueText != 0) x.callLocal(fn::HeapFree, gFieldDialogueText);
-    gFieldDialogueText = gFieldDialogueSpeaker = 0;
+}
+
+void finishFieldDialogue(SwapCtx &x, FieldFlow &state) {
+    using namespace academy_rank;
+    releaseFieldDialogueText(x);
+    if (gFieldDialoguePurpose == DialoguePurpose::LumeDiscovery) {
+        ++gLumePage;
+        if (gLumePage < std::size(kLumeDiscoveryPages) &&
+            showLumePage(x, state, kLumeDiscoveryPages[gLumePage])) return;
+        finishLumeDiscovery();
+        state.step = kStepAnswer;
+        return;
+    }
+    if (gFieldDialoguePurpose == DialoguePurpose::LumeConversation) {
+        const auto &pages = kLumeConversations[static_cast<size_t>(gLumeConversation)];
+        ++gLumePage;
+        if (gLumePage < std::size(pages)) {
+            if (showLumePage(x, state, pages[gLumePage])) return;
+        } else {
+            lume_events::finish(gLumeConversation);
+        }
+        state.step = kStepStart;
+        return;
+    }
+    if (gFieldDialoguePurpose == DialoguePurpose::Affinity) {
+        advanceAffinityDialogue(x, state);
+        return;
+    }
+    if (gFieldDialoguePurpose == DialoguePurpose::MissionOffer) {
+        const bool pt = mods_portuguese_active();
+        if (askAffinity(x, state, AffinityPhase::Invite, pt ? u"Aceitar missão" : u"Accept mission",
+                        pt ? u"Agora não" : u"Not now", side_quests::definition(gMissionOffer).title.get())) return;
+        gMissionOffer = side_quests::Id::Count;
+        releaseFieldDialoguePortrait(x);
+        state.step = kStepStart;
+        return;
+    }
+    releaseFieldDialoguePortrait(x);
 
     if (gFieldDialoguePurpose == DialoguePurpose::Reaction) {
         state.step = kStepStart;
@@ -1205,8 +1299,9 @@ void finishFieldDialogue(SwapCtx &x, FieldFlow &state) {
         state.step = kStepStart;
 }
 
-void openCharacterDialogue(SwapCtx &x, FieldFlow &state, uint8_t bustup) {
-    gFieldDialoguePurpose = DialoguePurpose::Reaction;
+void openCharacterDialogue(SwapCtx &x, FieldFlow &state, uint8_t bustup,
+                           DialoguePurpose purpose = DialoguePurpose::Reaction) {
+    gFieldDialoguePurpose = purpose;
     if (bustup != 0) {
         for (int32_t slot = 0; slot < kIndicatorCount; ++slot) {
             const Indicator &indicator = indicators(x)[slot];
@@ -1216,6 +1311,322 @@ void openCharacterDialogue(SwapCtx &x, FieldFlow &state, uint8_t bustup) {
         }
     }
     openFieldDialogue(x, state);
+}
+
+void finishAffinityScene(SwapCtx &x, FieldFlow &state, bool completed) {
+    if (completed && !gAffinity.encounter->competitive) academy_rank::finish_affinity_encounter(gAffinity.encounter->character);
+    releaseFieldDialoguePortrait(x);
+    restoreRaTourGuide(x);
+    gAffinity = {};
+    state.step = kStepStart;
+}
+
+bool showAffinityPage(SwapCtx &x, FieldFlow &state, const affinity::Page &page) {
+    const auto *text = page.text.get();
+    if (text == nullptr) return false;
+    const uint32_t name = x.callNid(gu::nid::GetLanguageText, 0, gAffinity.encounter->character);
+    const std::u16string_view speaker = page.narration || name == 0 ? u"" : view<char16_t>(x, name);
+    if (!prepareFieldDialogue(x, text, speaker)) return false;
+    if (gAffinity.page == 0 && (gAffinity.phase == AffinityPhase::Opening || gAffinity.outcome >= 0))
+        openCharacterDialogue(x, state, gAffinity.encounter->portrait, DialoguePurpose::Affinity);
+    else
+        openFieldDialogue(x, state);
+    return true;
+}
+
+// The field's original written-exam choices (0x091D8364 and 0x091D8628).
+constexpr uint32_t kAffinityChoiceFont = 15;
+constexpr uint32_t kAffinityChoiceTitleFont = 14;
+constexpr int32_t kAffinityChoiceTextInset = 4;
+
+bool askAffinity(SwapCtx &x, FieldFlow &state, AffinityPhase phase, std::u16string_view first,
+                 std::u16string_view second, std::u16string_view title = {}) {
+    const uint32_t textBytes = (uint32_t)((first.size() + second.size() + title.size() + 3) * sizeof(char16_t));
+    const uint32_t address = x.callLocal(fn::HeapAlloc, sizeof(boot::WindowBlock) + textBytes);
+    if (address == 0) return false;
+    auto &window = x.at<boot::WindowBlock>(address);
+    window = {};
+    uint32_t text = address + sizeof(boot::WindowBlock);
+    const auto appendText = [&](std::u16string_view value) {
+        const uint32_t start = text;
+        writePdaText(x, start, value);
+        text += (uint32_t)((value.size() + 1) * sizeof(char16_t));
+        return start;
+    };
+    gAffinity.choiceLabels[0] = appendText(first);
+    gAffinity.choiceLabels[1] = appendText(second);
+
+    window.heap = x.callLocal(fn::HeapHandle);
+    window.style.visible = 1;
+    window.style.frameKind = 0; // Opaque cream frame of the native question dialog.
+    window.style.titleVariant = 2;
+    window.style.fitToText = 1;
+    window.style.y = 160; // Keep the choice panel below the portrait's face.
+    window.style.colour = 0xFFFFFFFFu;
+    window.style.textLeft = window.style.textRight = 1;
+    window.style.textTop = window.style.textBottom = 1;
+    window.style.openAnimation = 1;
+    window.style.closeAnimation = 1;
+    window.style.scaleX = window.style.scaleY = 1.0f;
+    window.style.uiFlag4 = 1;
+    window.style.fontSize = kAffinityChoiceFont;
+    if (!title.empty()) {
+        window.style.titleStrip = 1;
+        window.style.hasTitleText = 1;
+        window.style.title = appendText(title);
+        window.style.titleColour = 0xFFFFFFFFu;
+        window.style.titleFontSize = kAffinityChoiceTitleFont;
+    }
+
+    const uint32_t savedUi = gu::GetUiFlag4(x);
+    const uint32_t savedWide = gu::GetWideScreenFlag(x);
+    gu::SetUiFlag4(x, true);
+    gu::SetWideScreenFlag(x, false);
+    int32_t labelWidth = std::max(measureRankingText(x, gAffinity.choiceLabels[0], kAffinityChoiceFont),
+                                  measureRankingText(x, gAffinity.choiceLabels[1], kAffinityChoiceFont));
+    if (window.style.title != 0)
+        labelWidth = std::max(labelWidth, measureRankingText(x, window.style.title, kAffinityChoiceTitleFont) + 12);
+    gu::SetUiFlag4(x, savedUi);
+    gu::SetWideScreenFlag(x, savedWide);
+
+    window.flags = boot::kCursorByCallback | boot::kNoWrap;
+    window.layoutFlags = 0x10; // Native vertical question list with orange selection.
+    window.cellCount = 2;
+    window.cellStrideX = std::clamp(labelWidth + 2 * kAffinityChoiceTextInset + 2, 100, 430);
+    window.cellStrideY = 19;
+    window.cellHeight = 17;
+    window.cellCallback = guest(x, 0x091DBBB8); // The field's popup row renderer.
+    gu::LayoutWindow(x, address);
+    window.style.x = (480 - window.style.width) / 2;
+    window.selection = phase == AffinityPhase::Choice ? 0 : 1;
+
+    gAffinity.choiceWindow = address;
+    gAffinity.phase = phase;
+    state.step = kStepAffinityAsk;
+    return true;
+}
+
+void stageAffinityActor(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
+    const auto &scene = *gAffinity.encounter;
+    if (playerAddress != 0)
+        positionPromotionGuide(x, x.at<SceneObject>(playerAddress).position, scene.character, scene.portrait + 1);
+    gFieldDialoguePurpose = DialoguePurpose::Affinity;
+    state.step = kStepAffinityActorLoading;
+}
+
+bool startAffinityEncounter(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
+    using namespace academy_rank;
+    if (!campaign_active() || state.arguments.flag != 0 || ra_tour_stop() != RaTourStop::None ||
+        playerAddress == 0 || state.playerArrivedPending != 0 || state.argumentsPending != 0 ||
+        state.dialogPending != 0 || fieldFlags(x).drawing == 0 || fieldFlags(x).fadePending != 0 ||
+        fieldFlags(x).worldMapPending != 0) return false;
+
+    const int32_t map = mapScene(x).mapId;
+    if (affinity::returningFromDuel() && x.callLocal(fn::MessageVisible) == 0) {
+        if (const auto *scene = affinity::takeDuelEpilogue(map, gAffinity.outcome)) {
+            gAffinity.encounter = scene;
+            gAffinity.phase = AffinityPhase::Closing;
+            stageAffinityActor(x, state, playerAddress);
+            return true;
+        }
+        return false;
+    }
+    if (gAffinityMap != map) {
+        gAffinityOffered = 0;
+        gAffinityMap = map;
+    }
+    if (state.arguments.hour == 0) return false;
+    const uint32_t hour = x.at<uint32_t>(state.arguments.hour);
+    for (uint32_t i = 0; i < duelist::kMainDuelists; ++i) {
+        const auto &scene = *affinity::forCharacter(duelist::kFirstCharacterId + i);
+        if (scene.map != map || hour < scene.firstHour || hour >= scene.lastHour ||
+            !affinity_invite_read(scene.character) || affinity_encounter_done(scene.character)) continue;
+        if (x.callLocal(fn::MessageVisible) != 0) return false;
+        SwapCtx storyContext{};
+        if (!swap_module_ctx("libstory", x.c, storyContext) ||
+            storyContext.callLocal(story::fn::FieldStateMode) != 0) return false;
+        const uint32_t day = storyContext.callLocal(story::fn::CurrentDayOfYear);
+        if (gAffinityMap != map || gAffinityDay != day) {
+            gAffinityOffered = 0;
+            gAffinityMap = map;
+            gAffinityDay = day;
+        }
+        if ((gAffinityOffered & (1u << i)) != 0) continue;
+        gAffinity.encounter = &scene;
+        gAffinityOffered |= 1u << i;
+        const uint32_t name = x.callNid(gu::nid::GetLanguageText, 0, scene.character);
+        const bool pt = mods_portuguese_active();
+        std::u16string accept = pt ? u"Encontrar " : u"Meet ";
+        if (name != 0) accept += view<char16_t>(x, name);
+        else accept = pt ? u"Ir ao encontro" : u"Start the meeting";
+        if (askAffinity(x, state, AffinityPhase::Invite, accept, pt ? u"Deixar para depois" : u"Maybe later",
+                        scene.subject.get())) return true;
+        gAffinity = {};
+        return false;
+    }
+    // Read rivalry invitations use the same map/portrait pipeline, with a
+    // dialogue followed directly by the optional competitive duel.
+    for (uint32_t i = 0; i < duelist::kMainDuelists; ++i) {
+        const auto &scene = *affinity::rivalForCharacter(duelist::kFirstCharacterId + i);
+        const auto rival = rival_record(scene.character);
+        if (!rival.pending || !rival.read || scene.map != map ||
+            hour < scene.firstHour || hour >= scene.lastHour) continue;
+        if (x.callLocal(fn::MessageVisible) != 0) return false;
+        SwapCtx storyContext{};
+        if (!swap_module_ctx("libstory", x.c, storyContext) ||
+            storyContext.callLocal(story::fn::FieldStateMode) != 0) return false;
+        const uint32_t day = storyContext.callLocal(story::fn::CurrentDayOfYear);
+        if (gAffinityDay != day) {
+            gAffinityOffered = 0;
+            gAffinityDay = day;
+        }
+        const uint32_t bit = 1u << (i + duelist::kMainDuelists);
+        if (rival.offeredDay == day || (gAffinityOffered & bit) != 0) continue;
+        gAffinityOffered |= bit;
+        mark_rival_offered(scene.character, day);
+        gAffinity.encounter = &scene;
+        gAffinity.phase = AffinityPhase::Opening;
+        stageAffinityActor(x, state, playerAddress);
+        return true;
+    }
+    return false;
+}
+
+void advanceAffinityDialogue(SwapCtx &x, FieldFlow &state) {
+    const auto &scene = *gAffinity.encounter;
+    const bool pt = mods_portuguese_active();
+    switch (gAffinity.phase) {
+    case AffinityPhase::Opening:
+        if (++gAffinity.page < std::size(scene.opening) && scene.opening[gAffinity.page].text.pt) {
+            if (showAffinityPage(x, state, scene.opening[gAffinity.page])) return;
+        } else {
+            if (askAffinity(x, state, AffinityPhase::Choice, scene.choices[0].get(), scene.choices[1].get()))
+                return;
+        }
+        break;
+    case AffinityPhase::Reply:
+        if (gAffinity.page < std::size(scene.replies[0]) && scene.replies[gAffinity.reply][gAffinity.page].text.pt) {
+            if (showAffinityPage(x, state, scene.replies[gAffinity.reply][gAffinity.page++])) return;
+            break;
+        }
+        if (scene.offer == affinity::DuelOffer::AfterChoice) {
+            const bool zane = scene.character == duelist::kZane;
+            const auto *pass = zane ? (pt ? u"Prefiro conversar" : u"I'd rather talk")
+                                    : (pt ? u"Fica pra outra hora" : u"Another time");
+            if (askAffinity(x, state, AffinityPhase::Offer, pt ? u"Vamos duelar" : u"Let's duel", pass,
+                            pt ? u"Duelo amistoso" : u"Friendly duel")) return;
+            break;
+        }
+        gAffinity.phase = AffinityPhase::Closing;
+        if (scene.offer == affinity::DuelOffer::None && scene.win.pt) {
+            if (showAffinityPage(x, state, {scene.win})) return;
+            break;
+        }
+        finishAffinityScene(x, state, true);
+        return;
+    case AffinityPhase::Closing:
+        finishAffinityScene(x, state, gAffinity.outcome != 4);
+        return;
+    default:
+        break;
+    }
+    finishAffinityScene(x, state, false);
+}
+
+void beginAffinityDuel(SwapCtx &x, FieldFlow &state) {
+    const auto &scene = *gAffinity.encounter;
+    finishAffinityScene(x, state, false);
+    affinity::requestDuel(scene);
+    // Send a normal field exit to the story thread. It handles the duel launch.
+    state.answer = -1;
+    state.step = kStepAnswer;
+}
+
+void answerAffinity(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
+    const uint32_t window = gAffinity.choiceWindow;
+    const int32_t reply = gu::UpdateWindow(x, window);
+    if (reply == -1) return;
+    gu::ClearWindow(x, window);
+    x.callLocal(fn::HeapFree, window);
+    gAffinity.choiceWindow = 0;
+    if (gMissionOffer != side_quests::Id::Count) {
+        const auto id = gMissionOffer;
+        gMissionOffer = side_quests::Id::Count;
+        gAffinity = {};
+        if (reply == 0 && side_quests::accept(id, gMissionOfferDay)) {
+            const bool pt = mods_portuguese_active();
+            const uint32_t name = x.callNid(gu::nid::GetLanguageText, 0, side_quests::definition(id).giver);
+            const std::u16string_view speaker = name ? view<char16_t>(x, name) : u"";
+            if (prepareFieldDialogue(x, pt ? u"Missão aceita! Consulte o objetivo e o progresso nos e-mails do PDA."
+                                           : u"Mission accepted! Check the objective and progress in your PDA mail.", speaker)) {
+                gFieldDialoguePurpose = DialoguePurpose::Reaction;
+                gu::PlaySound(x, 25107);
+                openFieldDialogue(x, state);
+                return;
+            }
+        } else {
+            side_quests::defer(id, gMissionOfferDay);
+        }
+        releaseFieldDialoguePortrait(x);
+        state.step = kStepStart;
+        return;
+    }
+    if (reply != 0 && reply != 1) {
+        finishAffinityScene(x, state, false);
+        return;
+    }
+    const bool choseFirst = reply == 0;
+    const auto &scene = *gAffinity.encounter;
+    switch (gAffinity.phase) {
+    case AffinityPhase::Invite:
+        if (!choseFirst) break;
+        gAffinity.phase = AffinityPhase::Opening;
+        stageAffinityActor(x, state, playerAddress);
+        return;
+    case AffinityPhase::Choice:
+        if ((choseFirst && scene.offer == affinity::DuelOffer::FirstChoice) ||
+            (!choseFirst && scene.offer == affinity::DuelOffer::SecondChoice)) {
+            beginAffinityDuel(x, state);
+            return;
+        }
+        gAffinity.phase = AffinityPhase::Reply;
+        gAffinity.reply = (uint8_t)reply;
+        gAffinity.page = 0;
+        advanceAffinityDialogue(x, state);
+        return;
+    case AffinityPhase::Offer:
+        if (choseFirst) {
+            beginAffinityDuel(x, state);
+            return;
+        }
+        if (scene.character == duelist::kZane) {
+            const affinity::Page replyPage = {{u"Ent\u00e3o vamos por partes. Se essa m\u00e3o fosse sua, qual carta voc\u00ea guardaria?",
+                                               u"Then let's take it one step at a time. If this were your hand, which card would you keep?"}};
+            gAffinity.phase = AffinityPhase::Closing;
+            if (showAffinityPage(x, state, replyPage)) return;
+            break;
+        }
+        finishAffinityScene(x, state, true);
+        return;
+    default:
+        break;
+    }
+    finishAffinityScene(x, state, false);
+}
+
+void loadAffinityDialogue(SwapCtx &x, FieldFlow &state) {
+    if (!raTourGuideReady(x)) return;
+    const auto &scene = *gAffinity.encounter;
+    if (gAffinity.phase == AffinityPhase::Opening) {
+        if (showAffinityPage(x, state, scene.opening[0])) return;
+    } else {
+        const auto outcome = gAffinity.outcome;
+        const affinity::Text ending = outcome == 1 ? scene.win : outcome == 2 ? scene.loss : outcome == 3 ? scene.draw :
+            scene.competitive ? affinity::Text{u"Podemos retomar o desafio em outro dia.", u"We can resume the challenge another day."} :
+            affinity::Text{u"Podemos retomar o encontro quando voc\u00ea quiser.", u"We can pick up the meeting whenever you're ready."};
+        if (showAffinityPage(x, state, {ending})) return;
+    }
+    finishAffinityScene(x, state, false);
 }
 
 bool showPartnerGift(SwapCtx &x, FieldFlow &state, const partner_gifts::Gift &gift) {
@@ -1246,6 +1657,47 @@ bool showPartnerGift(SwapCtx &x, FieldFlow &state, const partner_gifts::Gift &gi
     return true;
 }
 
+bool showMissionInteraction(SwapCtx &x, FieldFlow &state, int32_t character, uint32_t day) {
+    using namespace side_quests;
+    if (!hasInteraction(character, day)) return false;
+    const bool pt = mods_portuguese_active();
+    const uint32_t name = x.callNid(gu::nid::GetLanguageText, 0, character);
+    if (name == 0) return false;
+    const std::u16string speaker = view<char16_t>(x, name);
+    if (character == duelist::kJasmine) {
+        if (!prepareFieldDialogue(x, pt ? u"Ah, o envelope da Alexis! Muito obrigada. Avise que já recebi."
+                                       : u"Oh, Alexis's envelope! Thank you. Please let her know I got it.", speaker)) return false;
+        deliver(character);
+        openCharacterDialogue(x, state, 0);
+        return true;
+    }
+    const Id id = forCharacter(character);
+    const Mission &mission = definition(id);
+    std::u16string line;
+    DialoguePurpose purpose = DialoguePurpose::Reaction;
+    if (canOffer(id, day)) {
+        line = mission.offer.get();
+        purpose = DialoguePurpose::MissionOffer;
+    } else if (stage(id) == Stage::Ready) {
+        if (!claim(x, id, line)) {
+            line = pt ? u"Sua coleção está cheia. Volte quando tiver espaço para receber a carta."
+                      : u"Your collection is full. Come back when there's room for the card.";
+        } else {
+            gu::PlaySound(x, 25107);
+        }
+    } else {
+        line = mission.objective.get();
+        line += u"\n" + progress(id);
+    }
+    if (!prepareFieldDialogue(x, line, speaker)) return false;
+    if (purpose == DialoguePurpose::MissionOffer) {
+        gMissionOffer = id;
+        gMissionOfferDay = day;
+    }
+    openCharacterDialogue(x, state, mission.portrait, purpose);
+    return true;
+}
+
 // The story runs the selected NPC script first, including introductions and events.
 // Remember only confirmed Talk actions and discard them if free movement resumes elsewhere.
 void queueCampaignReaction(SwapCtx &x, const FieldFlow &state) {
@@ -1254,11 +1706,13 @@ void queueCampaignReaction(SwapCtx &x, const FieldFlow &state) {
     if (!campaign_active() || state.arguments.flag != 0 || ra_tour_stop() != RaTourStop::None) return;
     const bool hasGift = partner_gifts::pendingGift(x, character) != nullptr;
     const bool hasReaction = character == duelist::kRune || (character == duelist::kBastion && use_ra_uniform());
-    if (!hasGift && !hasReaction) return;
+    const bool hasRainDialogue = rainShelterDialogue(x, character, false) != nullptr;
 
     SwapCtx storyContext{};
     if (!swap_module_ctx("libstory", x.c, storyContext) ||
         storyContext.callLocal(story::fn::FieldStateMode) != 0) return;
+    const bool hasMission = side_quests::hasInteraction(character, storyContext.callLocal(story::fn::CurrentDayOfYear));
+    if (!hasGift && !hasReaction && !hasMission && !hasRainDialogue) return;
     if (character == duelist::kRune &&
         storyContext.callLocal(story::fn::ProgressBit, character - duelist::kFirstCharacterId) == 0) return;
     gPendingReaction = {character, mapScene(x).mapId};
@@ -1283,8 +1737,17 @@ bool showCampaignReaction(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) 
     if (const auto *gift = partner_gifts::pendingGift(x, character)) {
         if (showPartnerGift(x, state, *gift)) return true;
     }
-    if (character != duelist::kBastion && character != duelist::kRune) return false;
     const uint32_t day = storyContext.callLocal(story::fn::CurrentDayOfYear);
+    if (showMissionInteraction(x, state, character, day)) return true;
+    const bool portuguese = mods_portuguese_active();
+    if (const char16_t *line = rainShelterDialogue(x, character, portuguese)) {
+        const uint32_t name = x.callNid(gu::nid::GetLanguageText, 0, character);
+        if (name != 0 && prepareFieldDialogue(x, line, view<char16_t>(x, name))) {
+            openCharacterDialogue(x, state, 0);
+            return true;
+        }
+    }
+    if (character != duelist::kBastion && character != duelist::kRune) return false;
     const bool bastion = character == duelist::kBastion;
     uint32_t &lastDay = bastion ? gBastionReactionDay : gRuneReactionDay;
     if (day == 0 || day == lastDay) return false;
@@ -1295,7 +1758,6 @@ bool showCampaignReaction(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) 
         if (gRankingPlayerPosition == 0 || gRankingPlayerPosition > 10) return false;
     }
 
-    const bool portuguese = mods_portuguese_active();
     const char16_t *line = bastion
         ? (portuguese ? u"J\u00e1 se acostumou com o Ra?\nDepois quero ver como seu baralho evoluiu."
                       : u"Settling in at Ra Yellow?\nI'd like to see how your deck has come along.")
@@ -1341,7 +1803,9 @@ bool useRaRoomFixture(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
                      cellZ >= kRaBedFirstZ && cellZ <= kRaBedLastZ;
     const bool wardrobe = map == kRaRoomMap && nearRaWardrobe(position) &&
                           (changingUniform || raWardrobeTexture(campaign_stats::female_protagonist()) != 0);
-    if (!entrance && !exit && !bed && !wardrobe) return false;
+    const bool achievements = map == kRaRoomMap && raAchievementTexture() != 0 &&
+                              nearRaAchievementShelf(position);
+    if (!entrance && !exit && !bed && !wardrobe && !achievements) return false;
     const uint32_t pressed = view<uint32_t>(x, gu::GetInput(x))[1];
     const uint32_t confirm = gu::GetButtonMask(x, 0) & 0xFFFF;
     if (!(entrance && walkedToDoor) && !(exit && animatedDoors) && (pressed & confirm) == 0) return false;
@@ -1354,6 +1818,8 @@ bool useRaRoomFixture(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
     } else if (wardrobe) {
         if (!changingUniform) state.step = kStepRaWardrobe;
         else if (equip_ra_uniform()) travelWithinRa(state, RaDestination::RoomWardrobe);
+    } else if (achievements) {
+        state.step = kStepRaAchievements;
     } else {
         constexpr uint32_t capacity = 48;
         gRestQuestion = x.callLocal(fn::HeapAlloc, capacity * sizeof(uint16_t));
@@ -1368,6 +1834,7 @@ bool useRaRoomFixture(SwapCtx &x, FieldFlow &state, uint32_t playerAddress) {
 /* ---- FUN_091d0e14: one frame of the flow ---- */
 void swap_UpdateFlow(SwapCtx &x) {
     FieldFlow &state = flow(x);
+    const int32_t previousStep = state.step;
     /* Keep the native PDA row override scoped to the active menu/ranking flow. */
     const uint32_t playerAddress = playerObject(x);
     state.character = (int32_t)x.callLocal(fn::WalkerAt, playerAddress);
@@ -1413,7 +1880,9 @@ void swap_UpdateFlow(SwapCtx &x) {
                 }
                 if (startPromotionWelcome(x, state, playerAddress)) break;
                 if (showCampaignReaction(x, state, playerAddress)) break;
+                if (startAffinityEncounter(x, state, playerAddress)) break;
                 if (useRaRoomFixture(x, state, playerAddress)) break;
+                if (startLumeConversation(x, state, playerAddress)) break;
                 gHiddenCardText = tryCollectHiddenCard(x, playerAddress);
                 if (gHiddenCardText != 0) {
                     x.callLocal(fn::SetMessageMode, 1);
@@ -1440,6 +1909,8 @@ void swap_UpdateFlow(SwapCtx &x) {
                 // Match the story's order: complete field actors before requesting the bustup.
                 if (raTourGuideReady(x)) loadFieldDialoguePortrait(x, state, kRaTourPortraitSlot, gPromotionGuideBustup);
                 break;
+            case kStepAffinityAsk: answerAffinity(x, state, playerAddress); break;
+            case kStepAffinityActorLoading: loadAffinityDialogue(x, state); break;
             case kStepFieldDialoguePortraitLoading:
                 if (x.callAddr(handlers(x)[kLoadBustupHandler].isDone, 0) != 0) {
                     Indicator &portrait = indicators(x)[gFieldDialoguePortraitSlot];
@@ -1478,9 +1949,14 @@ void swap_UpdateFlow(SwapCtx &x) {
                     state.step = kStepWalking;
                     break;
                 }
-                const char16_t *question = promotion == academy_rank::Promotion::Obelisk
-                    ? u"Promo\u00e7\u00e3o para o Obelisco Azul!\nMudar agora? N\u00e3o: mais tarde."
-                    : u"Promo\u00e7\u00e3o para o Ra Amarelo!\nMudar agora? N\u00e3o: mais tarde.";
+                constexpr affinity::Text blueQuestion{
+                    u"Promo\u00e7\u00e3o para o Obelisco Azul!\nMudar agora? N\u00e3o: mais tarde.",
+                    u"Promotion to Obelisk Blue!\nMove now? No: later."};
+                constexpr affinity::Text raQuestion{
+                    u"Promo\u00e7\u00e3o para o Ra Amarelo!\nMudar agora? N\u00e3o: mais tarde.",
+                    u"Promotion to Ra Yellow!\nMove now? No: later."};
+                const char16_t *question = (promotion == academy_rank::Promotion::Obelisk
+                    ? blueQuestion : raQuestion).get();
                 memcpy(x.mem(gPromotionQuestion), question, (std::char_traits<char16_t>::length(question) + 1) * sizeof(char16_t));
                 x.callLocal(fn::OpenAsk, gPromotionQuestion, 3, 2);
                 academy_rank::mark_introduction_seen();
@@ -1516,6 +1992,7 @@ void swap_UpdateFlow(SwapCtx &x) {
                 break;
             }
             case kStepRaWardrobe:
+            case kStepRaAchievements:
                 if (mapScene(x).mapId != academy_rank::kRaRoomMap ||
                     (view<uint32_t>(x, gu::GetInput(x))[1] & gu::GetButtonMask(x, 1)) != 0) {
                     state.step = kStepStart;
@@ -1765,6 +2242,8 @@ void swap_UpdateFlow(SwapCtx &x) {
             } else {
                 state.lastCharacter = state.character;
                 if (state.character == kNoCharacter && isMessageAnswer(state.answer)) state.step = kStepMessage;
+                if (state.answer == kAnswerRest && (previousStep == kStepPanelWait || previousStep == kStepRestReply))
+                    startLumeDiscovery(x, state);
             }
         }
     }
@@ -1785,6 +2264,7 @@ void swap_UpdateFlowB(SwapCtx &x) {
     const bool showingDialogue = state.step == kStepFieldDialogue || state.step == kStepFieldDialogueClosing ||
                                 state.step == kStepFieldDialoguePortraitLoading;
     const bool noCharacter = state.active == 0 || state.character == kNoCharacter || state.step == kStepRanking ||
+                             state.step == kStepAffinityAsk || state.step == kStepAffinityActorLoading ||
                              showingDialogue || x.callLocal(fn::CharacterShown) == 2 ||
                              state.step == kStepShopWait || state.step == kStepCallAWait || state.step == kStepCallBWait || state.step == kStepPanelWait;
     if (noCharacter) {
@@ -1861,11 +2341,13 @@ void drawWardrobeText(SwapCtx &x, int32_t y, uint32_t size, const char16_t *labe
     drawRankingText(x, (480 - width) / 2, y, width + 4, 0xFFFFE8B2u, 255, text.addr(), size);
 }
 
-void drawWardrobe(SwapCtx &x, bool inspection, uint32_t texture, bool changingUniform) {
-    constexpr char16_t title[] = u"Guarda-roupa";
-    constexpr char16_t back[] = u"Voltar";
-    constexpr char16_t prompt[] = u"Abrir guarda-roupa";
-    constexpr char16_t changePrompt[] = u"Vestir uniforme do Ra";
+void drawRaRoomPanel(SwapCtx &x, bool inspection, uint32_t texture, bool changingUniform,
+                     std::u16string_view interaction = {}) {
+    const bool pt = mods_portuguese_active();
+    const char16_t *title = pt ? u"Guarda-roupa" : u"Wardrobe";
+    const char16_t *back = pt ? u"Voltar" : u"Back";
+    const char16_t *prompt = pt ? u"Abrir guarda-roupa" : u"Open wardrobe";
+    const char16_t *changePrompt = pt ? u"Vestir uniforme do Ra" : u"Put on Ra uniform";
     if (inspection) drawDimmer(x, false);
 
     const uint32_t oldUiFlag4 = gu::GetUiFlag4(x);
@@ -1902,13 +2384,82 @@ void drawWardrobe(SwapCtx &x, bool inspection, uint32_t texture, bool changingUn
     list = gu::EnableState(x, list, gu::kDepthTest);
     gu::BeginText(x, list);
     if (inspection) {
-        drawWardrobeText(x, 17, 16, title, sizeof title);
-        drawWardrobeText(x, 224, 10, back, sizeof back);
+        drawWardrobeText(x, 17, 16, title, (std::char_traits<char16_t>::length(title) + 1) * sizeof(char16_t));
+        drawWardrobeText(x, 224, 10, back, (std::char_traits<char16_t>::length(back) + 1) * sizeof(char16_t));
+    } else if (!interaction.empty()) {
+        drawWardrobeText(x, 239, 12, interaction.data(), (interaction.size() + 1) * sizeof(char16_t));
     } else if (changingUniform) {
-        drawWardrobeText(x, 239, 12, changePrompt, sizeof changePrompt);
+        drawWardrobeText(x, 239, 12, changePrompt, (std::char_traits<char16_t>::length(changePrompt) + 1) * sizeof(char16_t));
     } else {
-        drawWardrobeText(x, 239, 12, prompt, sizeof prompt);
+        drawWardrobeText(x, 239, 12, prompt, (std::char_traits<char16_t>::length(prompt) + 1) * sizeof(char16_t));
     }
+    list = gu::EndText(x);
+    gu::SetUiFlag4(x, oldUiFlag4 != 0);
+    gu::SetWideScreenFlag(x, oldWideScreenFlag);
+    gu::EndList(x, list);
+}
+
+void drawRaAchievements(SwapCtx &x, uint32_t texture) {
+    const bool pt = mods_portuguese_active();
+    const bool unlocked[] = {academy_rank::earned_ra_badge(), academy_rank::earned_island_top_ten()};
+    const char16_t *titles[] = {pt ? u"Distintivo do Ra" : u"Ra Yellow Badge", u"Top 10"};
+    const char16_t *requirements[] = {
+        pt ? u"Vista o uniforme amarelo." : u"Put on the Ra Yellow uniform.",
+        pt ? u"Entre os dez primeiros da ilha." : u"Reach the island's top ten.",
+    };
+    constexpr int32_t left = 94, top = 38, width = 292, height = 194;
+    constexpr int32_t rowHeight = 52, rowSpacing = 59;
+    drawDimmer(x, false);
+
+    const uint32_t oldUiFlag4 = gu::GetUiFlag4(x);
+    const uint32_t oldWideScreenFlag = gu::GetWideScreenFlag(x);
+    gu::SetUiFlag4(x, true);
+    gu::SetWideScreenFlag(x, false);
+    uint32_t list = gu::BeginList(x, 3, 0);
+    list = gu::DisableState(x, list, gu::kDepthTest);
+    list = gu::DisableState(x, list, gu::kTexture2D);
+    list = gu::SetBlend(x, list, 0, 2, 3, 0, 0);
+    list = gu::EnableState(x, list, gu::kBlend);
+    const auto fill = [&](uint32_t colour, int32_t x0, int32_t y0, int32_t w, int32_t h) {
+        list = gu::SetColor(x, list, rankingNativeColour(colour));
+        rankingRect(x, list, x0, y0, w, h);
+    };
+    fill(0xFFAACDCFu, left, top, width, height);
+    fill(0xFF253F52u, left + 1, top + 1, width - 2, height - 2);
+    fill(0xFF101E30u, left + 3, top + 3, width - 6, height - 6);
+    fill(0xFFD4AA59u, 218, top, 44, 2);
+    fill(0xFF466276u, left + 14, 75, width - 28, 1);
+    for (int32_t i = 0; i < 2; ++i) {
+        const int32_t rowY = 83 + i * rowSpacing;
+        fill(unlocked[i] ? 0xFF98804Fu : 0xFF405461u, left + 12, rowY, width - 24, rowHeight);
+        fill(0xFF182E42u, left + 13, rowY + 1, width - 26, rowHeight - 2);
+        fill(0xFF0E2132u, left + 17, rowY + 4, 45, 44);
+        fill(unlocked[i] ? 0xFF394634u : 0xFF243749u, left + 193, rowY + 8, 78, 15);
+    }
+
+    list = gu::EnableState(x, list, gu::kTexture2D);
+    list = gu::BindTexture(x, list, texture);
+    list = gu::SetTextureFunction(x, list, 0, 1);
+    list = gu::SetTextureFilter(x, list, 1, 1);
+    for (int32_t i = 0; i < 2; ++i) {
+        list = gu::SetColor(x, list, unlocked[i] ? 0xFFFFFFFFu : rankingNativeColour(0xFF657484u));
+        rankingSprite(x, list, left + 19, 89 + i * rowSpacing, 40, 40, i * 64, 0, 64, 64);
+    }
+    list = gu::EnableState(x, list, gu::kDepthTest);
+    gu::BeginText(x, list);
+    GuestStack label(x, 128);
+    const char16_t *title = pt ? u"Estante de conquistas" : u"Achievement Shelf";
+    drawWardrobeText(x, 50, 17, title, (std::char_traits<char16_t>::length(title) + 1) * sizeof(char16_t));
+    for (int32_t i = 0; i < 2; ++i) {
+        const int32_t rowY = 83 + i * rowSpacing;
+        drawAcademicText(x, label.addr(), left + 72, rowY + 10, 116, titles[i], 13, 0xFFFFE8B2u);
+        drawAcademicText(x, label.addr(), left + 72, rowY + 29, 191, requirements[i], 11, 0xFFC9DFEAu);
+        const char16_t *status = unlocked[i] ? (pt ? u"Conquistado" : u"Earned") : (pt ? u"Pendente" : u"Locked");
+        drawAcademicText(x, label.addr(), left + 198, rowY + 10, 68, status, 10,
+                         unlocked[i] ? 0xFFF6D488u : 0xFFC4D3DCu, true);
+    }
+    const char16_t *back = pt ? u"Voltar" : u"Back";
+    drawWardrobeText(x, 208, 11, back, (std::char_traits<char16_t>::length(back) + 1) * sizeof(char16_t));
     list = gu::EndText(x);
     gu::SetUiFlag4(x, oldUiFlag4 != 0);
     gu::SetWideScreenFlag(x, oldWideScreenFlag);
@@ -1937,7 +2488,17 @@ void swap_DrawFlow(SwapCtx &x) {
         if (!drawMenu) {
             if (step != kStepMenuWait) {
                 if (step == kStepShopWait) gu::EndList(x, x.callLocal(fn::DrawShopStep, gu::BeginList(x, 3, 0)));
-                else if (step == kStepAskTalkWait || step == kStepPromotionReply || step == kStepRestReply) gu::EndList(x, x.callLocal(fn::DrawAsk, gu::BeginList(x, 3, 0)));
+                else if (step == kStepAffinityAsk) {
+                    // Use the question dialog's dimmer behind the portrait.
+                    gu::EndList(x, x.callLocal(fn::DrawFadeQuad, gu::BeginList(x, 3, 0), 0, kDimColour));
+                    // The native choice window is drawn above the portrait, on the message layer.
+                    GuestStack cursor(x, 16);
+                    x.at<uint32_t>(cursor.addr()) = gu::BeginList(x, 4, 0);
+                    x.callNid(gu::nid::DrawWindow, cursor.addr(), gAffinity.choiceWindow);
+                    gu::EndList(x, x.at<uint32_t>(cursor.addr()));
+                } else if (step == kStepAskTalkWait || step == kStepPromotionReply || step == kStepRestReply) {
+                    gu::EndList(x, x.callLocal(fn::DrawAsk, gu::BeginList(x, 3, 0)));
+                }
                 else if (step == kStepWalking && (*view<uint32_t>(x, gu::GetInput(x)) & 0x200) != 0) {
                     uint32_t list = gu::BeginList(x, 4, 0);
                     list = x.callLocal(fn::DrawScroll, list, (uint32_t)state.scrollSpeed);
@@ -1956,15 +2517,27 @@ void swap_DrawFlow(SwapCtx &x) {
     if (state.active != 0 && mapScene(x).mapId == academy_rank::kRaRoomMap) {
         const bool changingUniform = academy_rank::ra_uniform_pending();
         const uint32_t texture = raWardrobeTexture(campaign_stats::female_protagonist());
-        if (!changingUniform && texture != 0 && step == kStepRaWardrobe) {
-            drawWardrobe(x, true, texture, false);
-        } else if ((changingUniform || texture != 0) && step == kStepWalking && state.dialogPending == 0 &&
+        const uint32_t achievements = raAchievementTexture();
+        if (achievements != 0 && step == kStepRaAchievements) {
+            drawRaAchievements(x, achievements);
+        } else if (!changingUniform && texture != 0 && step == kStepRaWardrobe) {
+            drawRaRoomPanel(x, true, texture, false);
+        } else if (step == kStepWalking && state.dialogPending == 0 &&
                    state.playerArrivedPending == 0 && state.argumentsPending == 0 &&
                    fieldFlags(x).fadePending == 0 && fieldFlags(x).drawing != 0) {
             const uint32_t player = playerObject(x);
-            if (player != 0 && nearRaWardrobe(view<SceneObject>(x, player)->position))
-                drawWardrobe(x, false, texture, changingUniform);
+            if (player != 0) {
+                const auto &position = view<SceneObject>(x, player)->position;
+                if ((changingUniform || texture != 0) && nearRaWardrobe(position))
+                    drawRaRoomPanel(x, false, texture, changingUniform);
+                else if (achievements != 0 && nearRaAchievementShelf(position))
+                    drawRaRoomPanel(x, false, 0, false, mods_portuguese_active() ? u"Ver conquistas" : u"Inspect shelf");
+            }
         }
+    } else if (state.active != 0 && step == kStepWalking && mapScene(x).mapId == academy_rank::kRaDiningMap) {
+        const uint32_t player = playerObject(x);
+        if (lumeConversationReady(x, state, player) && canTalkAtRaCounter(x, player))
+            drawRaRoomPanel(x, false, 0, false, mods_portuguese_active() ? u"Conversar com Lume" : u"Talk to Lume");
     }
 }
 SwapReg reg_DrawFlow({"libfield.DrawFlow", MODULE, offsetOf(0x091D1544), swap_DrawFlow});
@@ -1980,6 +2553,7 @@ void field::forgetRankingUiResources() {
     gRankingBlankText = 0;
     gRankingCursor = 0;
     gRankingOpening = false;
+    gRankingWarmRow = 0;
     gRankingRowCount = 0;
     gRankingPlayerPosition = 0;
     gRankTextFirst = UINT32_MAX;
@@ -1988,9 +2562,36 @@ void field::forgetRankingUiResources() {
     gHiddenCardText = 0;
     gFieldDialogueText = gFieldDialogueSpeaker = 0;
     gFieldDialoguePortraitSlot = -1;
+    gLumePage = 0;
     gPendingReaction = {};
     gBastionReactionDay = gRuneReactionDay = 0;
+    gAffinity = {};
+    gMissionOffer = side_quests::Id::Count;
+    gMissionOfferDay = 0;
+    gAffinityMap = -1;
+    gAffinityDay = 0;
+    gAffinityOffered = 0;
     forgetRankingPortraitStorage();
+}
+
+bool field_draw_affinity_choice_row(SwapCtx &x, uint32_t &list, uint32_t row, int32_t px, int32_t py) {
+    if (gAffinity.choiceWindow == 0 || flow(x).step != kStepAffinityAsk || row >= 2) return false;
+
+    const uint32_t savedUi = gu::GetUiFlag4(x);
+    const uint32_t savedWide = gu::GetWideScreenFlag(x);
+    gu::SetUiFlag4(x, true);
+    gu::SetWideScreenFlag(x, false);
+    gu::BeginText(x, list);
+    const auto &window = x.at<boot::WindowBlock>(gAffinity.choiceWindow);
+    const int32_t labelSpace = window.cellWidth - 2 * kAffinityChoiceTextInset;
+    const uint32_t label = gAffinity.choiceLabels[row];
+    const int32_t offset = std::max(0, (labelSpace - measureRankingText(x, label, kAffinityChoiceFont)) / 2);
+    drawRankingText(x, px + kAffinityChoiceTextInset + offset, py + 1, labelSpace - offset, 0xFF000000u, 255,
+                    label, kAffinityChoiceFont);
+    list = gu::EndText(x);
+    gu::SetUiFlag4(x, savedUi);
+    gu::SetWideScreenFlag(x, savedWide);
+    return true;
 }
 
 bool field_draw_ranking_row_if_active(SwapCtx &x, uint32_t &list, uint32_t row, int32_t px, int32_t py) {
